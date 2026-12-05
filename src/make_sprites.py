@@ -628,6 +628,34 @@ icon('skull', dict(w='#e4e8f0', d='#40445a'), [
 "........"])
 
 # ---------------------------------------------------------------- V4 CHUNKY ART (overrides)
+# ---- batch 2 pickup icons
+icon('bolt', dict(p='#4a2f78', P='#8a62c8', c='#7fe0ff', w='#ffffff'), [
+"..pppp..",
+".pPPppp.",
+"pPPcwPpp",
+"pPPcwpp.",
+"ppPwcpPp",
+".pPwcpp.",
+".pppcpp.",
+"..pppp.."])
+icon('shield', dict(d='#1c2a44', B='#4a7ae0', g='#ffd34d'), [
+".dddddd.",
+"dBBBBBBd",
+"dBBgBBBd",
+"dBgggBBd",
+"dBBgBBBd",
+".dBgBBd.",
+"..dBBd..",
+"...dd..."])
+icon('tonic', dict(d='#6a4a28', w='#e4e8f0', G='#3ad07a', g='#1f8f4a'), [
+"...dd...",
+"...dd...",
+"..wwww..",
+"..wGGw..",
+".wGGGGw.",
+".wGgGGw.",
+".wGGGgw.",
+"..wwww.."])
 sys.path.insert(0, SRC)
 import chunky, env3
 for _k, _v in chunky.build_all().items():

@@ -33,6 +33,6 @@ for(let s=0;s<maxFrames;s++){
   const g=nf.G;if(g&&Math.floor(g.t/120)!==lastPrint){lastPrint=Math.floor(g.t/120);console.log('t',g.t.toFixed(0),'en',g.enemies.length,'hp',g.p.hp.toFixed(0),'lvl',g.p.level,'weapons',Object.values(g.weapons).map(w=>w.id+w.stage+'.'+w.lvl).join(','));}
 }
 if(mode==='god'){nf.state='over';}
-console.log('unl',JSON.stringify(nf.save.unl),'ach',Object.keys(nf.save.ach).join(','));
+console.log('elites',JSON.stringify(nf.save.elites),'frenzies',nf.save.stats.frenzies,'seenK',JSON.stringify(nf.save.seen.k));console.log('unl',JSON.stringify(nf.save.unl),'ach',Object.keys(nf.save.ach).join(','));
 step(3);
 console.log('errs',errs);
