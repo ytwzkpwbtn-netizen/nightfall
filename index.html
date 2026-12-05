@@ -170,6 +170,9 @@ const ACH=[
   {id:'curator',name:'Curator',desc:'Fill the entire glossary',rw:'gold:500',rwt:'+500 gold',c:c=>nSeen()>=GLOSS_TOTAL}
 ];
 const BEST_ACH=['naturalist','field_guide','bestiary_full'];
+const ACH_ICON={first_steps:'tree',maxed:'ic_bow',forest_clear:'stag',beast_hunter:'boar',veteran:'ic_boots',brambles:'ic_thorn',spirit_guide:'ic_wisp',
+  second_wind:'ic_heart',trigger_happy:'ic_skull',boar_slayer:'boar_king',captains_end:'captain',untouchable:'ic_regen',piggy:'ic_coin',still_waters:'shroom',
+  evolved:'ic_star',apex:'huntress',eternal:'bat',naturalist:'bat',field_guide:'archer',bestiary_full:'treant',collector:'ic_magnet',curator:'chest'};
 const hasU=k=>!!save.unl[k];
 let toasts=[];
 function unlockAch(a){   // earned: reward is only applied once claimed from the Achievements screen
@@ -1363,7 +1366,7 @@ function renderAch(){
     const got=!!save.ach[a.id],cl=!!save.claimed[a.id],show=got||a.vis;
     uiFrame(rx,y,rw,rh,got?(cl?'done':'evo'):(a.vis?'card':'off'),false,true);
     const ss=40*U;slot(rx+12*U,y+(rh-ss)/2,ss,got);
-    icon(got?'star':'lock',rx+12*U+ss/2,y+rh/2,24*U);
+    if(got)achIcon(a.id,rx+12*U+ss/2,y+rh/2,28*U);else icon('lock',rx+12*U+ss/2,y+rh/2,24*U);
     const tx=rx+12*U+ss+12*U,tw=rw-(tx-rx)-(got&&!cl?102*U:12*U);
     if(show){
       txt(a.name,tx,y+17*U,9.5*U,got?(cl?'#a8ffb8':'#ffe58a'):'#f6ecd0','left');
@@ -1435,14 +1438,15 @@ function renderShop(){
 /* ---- glossary / bestiary ---- */
 let codexTab='g',dexSel=null,dexT=0;
 function achFor(rw){return ACH.find(a=>a.rw===rw)||null;}
+const unlockedKey=k=>!k||hasU(k);
 function glossSections(){
   const wk=['bow','axe','thorn','wisp'],ev=[];
   for(const k of wk)for(const e of WDEF[k].evos)ev.push(e);
   return[
-    {title:'WEAPONS',items:wk.map(k=>({kind:'w',key:k,name:WDEF[k].name,icon:WDEF[k].icon,found:!!save.seen.w[k],ach:WDEF[k].unl?achFor(WDEF[k].unl):null,
+    {title:'WEAPONS',items:wk.map(k=>({kind:'w',key:k,name:WDEF[k].name,icon:WDEF[k].icon,seenRun:!!save.seen.w[k],found:!!save.seen.w[k]||(!!WDEF[k].unl&&hasU(WDEF[k].unl)),ach:WDEF[k].unl?achFor(WDEF[k].unl):null,
       lines:WDEF[k].lv.map((t,i)=>'Lv'+(i+1)+': '+t),free:!WDEF[k].unl}))},
-    {title:'WEAPON EVOLUTIONS',items:ev.map(k=>({kind:'w',key:k,name:EVO[k].name,icon:WDEF[EVO[k].base].icon,found:!!save.seen.w[k],ach:achFor('evo'),lines:[EVO[k].desc,'Evolves from the '+WDEF[EVO[k].base].name+'.'],evo:true}))},
-    {title:'UPGRADES',items:Object.keys(PASS).map(k=>({kind:'p',key:k,name:PASS[k].name,icon:PASS[k].icon,found:!!save.seen.p[k],ach:PASS[k].unl?achFor(PASS[k].unl):null,lines:[PASS[k].desc],free:!PASS[k].unl}))}
+    {title:'WEAPON EVOLUTIONS',items:ev.map(k=>({kind:'w',key:k,name:EVO[k].name,icon:WDEF[EVO[k].base].icon,seenRun:!!save.seen.w[k],found:!!save.seen.w[k]||(hasU('evo')&&(!!save.seen.w[EVO[k].base]||hasU(WDEF[EVO[k].base].unl||'evo'))),ach:achFor('evo'),lines:[EVO[k].desc,'Evolves from the '+WDEF[EVO[k].base].name+'.'],evo:true}))},
+    {title:'UPGRADES',items:Object.keys(PASS).map(k=>({kind:'p',key:k,name:PASS[k].name,icon:PASS[k].icon,seenRun:!!save.seen.p[k],found:!!save.seen.p[k]||(!!PASS[k].unl&&hasU(PASS[k].unl)),ach:PASS[k].unl?achFor(PASS[k].unl):null,lines:[PASS[k].desc],free:!PASS[k].unl}))}
   ];
 }
 function bestSections(){
@@ -1461,6 +1465,10 @@ function milestoneLines(it){
   if(save.claimed[a.id]&&it.kind!=='e')lines.push('Now available. Find it by levelling up.');
   return{title:'???',lines};
 }
+function achIcon(id,cx,cy,box){
+  const nm=ACH_ICON[id]||'ic_star',sp=SPR[nm],S=sp.w*(box/Math.max(sp.w,sp.h));
+  drawPix(nm,nm.indexOf('ic_')===0?0:Math.floor(menuT*6)%4,cx,cy,S,false,false,1);
+}
 function drawCodexIcon(it,cx,cy,box,big){
   if(!it.found){txt('?',cx,cy+box*0.03,box*0.55,'#3c4843');return;}
   const t=Math.floor(menuT*6)%4;
@@ -1476,7 +1484,7 @@ function renderCodex(){
   menuBg();dim(0.66);
   ttl(codexTab==='g'?'Glossary':'Bestiary',W/2,SAT+32*U,40*U,'#ffd86b','center',W-30);
   const secs=codexTab==='g'?glossSections():bestSections();
-  let tot=0,fnd=0;for(const s of secs)for(const it of s.items){tot++;if(it.found)fnd++;}
+  let tot=0,fnd=0;for(const s of secs)for(const it of s.items){it.fresh=it.found&&it.seenRun===false;tot++;if(it.found)fnd++;}
   const tw=Math.min(W-30,360),tx=W/2-tw/2,thh=34*U;
   btn(tx,SAT+58*U,tw/2-4*U,thh,'GLOSSARY',()=>{codexTab='g';scrollY=0;dexSel=null;},{th:codexTab==='g'?'primary':'wood',size:9.5*U});
   btn(tx+tw/2+4*U,SAT+58*U,tw/2-4*U,thh,'BESTIARY',()=>{codexTab='b';scrollY=0;dexSel=null;},{th:codexTab==='b'?'primary':'wood',size:9.5*U});
@@ -1505,6 +1513,7 @@ function renderCodex(){
     else uiFrame(x,y,cw,chh,it.found?(it.evo||it.boss?'evo':'card'):'off',false,true);
     const box=cw*0.52;
     drawCodexIcon(it,x+cw/2,y+chh*0.42,box,false);
+    if(it.fresh){const pw2=24*U,ph2=12*U,px2=x+cw-pw2-3*U,py2=y+3*U;ctx.fillStyle='#090e0b';ctx.fillRect(px2-1,py2-1,pw2+2,ph2+2);ctx.fillStyle=Math.sin(menuT*6)>0?'#ffd34d':'#ffe98a';ctx.fillRect(px2,py2,pw2,ph2);stxt('NEW',px2+pw2/2,py2+ph2/2+1,6*U,'#2a1a05');}
     if(it.found){
       const nm=wrap(it.name,cw-10*U,6.5*U);
       txt(nm[0],x+cw/2,y+chh-(nm[1]?20:15)*U,6.5*U,'#f6ecd0');if(nm[1])txt(nm[1],x+cw/2,y+chh-9*U,6.5*U,'#f6ecd0');
@@ -1526,7 +1535,7 @@ function renderCodex(){
       ttl(it.name,mx+mw/2,ly,26*U,'#ffd86b','center',mw-30);ly+=30*U;
       const lines=[];
       if(it.kind==='e'){txt(it.cat+'   DEFEATED '+it.kills,mx+mw/2,ly,8*U,'#a9c4b0');ly+=22*U;for(const l of wrap(it.lore,mw-40*U,8))lines.push(l);}
-      else for(const l of it.lines)for(const w2 of wrap(l,mw-40*U,7.5))lines.push(w2);
+      else{for(const l of it.lines)for(const w2 of wrap(l,mw-40*U,7.5))lines.push(w2);if(it.fresh)lines.push('','Unlocked! Not found in a run yet.');}
       for(const l of lines){if(ly>my+mh-34*U)break;txt(l,mx+mw/2,ly,7.5*U,'#d9dcc6');ly+=15*U;}
     }else{
       const m=milestoneLines(it);
