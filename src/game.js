@@ -59,14 +59,23 @@ const WDEF={
   thorn:{name:'Thornfield',icon:'thorn',max:6,evos:['briar'],unl:'weapon:thorn',
     lv:['Thorns slow and hurt foes','Bigger patch','+1 patch','More damage','+1 patch','Wider and longer']},
   wisp:{name:'Wisp Guard',icon:'wisp',max:6,evos:['choir'],unl:'weapon:wisp',
-    lv:['Wisps orbit around you','Burn harder','+1 wisp','Wider orbit','+1 wisp','Faster and stronger']}
+    lv:['Wisps orbit around you','Burn harder','+1 wisp','Wider orbit','+1 wisp','Faster and stronger']},
+  lantern:{name:'Ember Lantern',icon:'lantern',max:6,evos:['sunbeacon'],unl:'weapon:lantern',
+    lv:['Pulses of fire burst around you','Pulses faster','Wider pulse','More damage','Pulses faster','Huge, hard-hitting pulse']},
+  crescent:{name:'Crescent Blades',icon:'moon',max:6,evos:['moonstorm'],unl:'weapon:crescent',
+    lv:['A moon blade seeks foes and bounces','Bounces more','+1 blade','More damage','Bounces more','+1 blade, faster']},
+  storm:{name:'Storm Charm',icon:'storm',max:6,evos:['tempest'],unl:'weapon:storm',
+    lv:['Lightning strikes a random foe','Strikes faster','+1 strike','More damage','Wider blasts','+1 strike, faster']}
 };
 const EVO={
   stormbow:{base:'bow',name:'Stormbow',max:4,desc:'A fan of fast piercing arrows'},
   skyfall:{base:'bow',name:'Skyfall',max:4,desc:'Arrow storms and rings of arrows'},
   hatchets:{base:'axe',name:'Whirling Hatchets',max:4,desc:'Huge axes that return to you'},
   briar:{base:'thorn',name:'Briar Garden',max:4,desc:'Giant lasting thorn fields'},
-  choir:{base:'wisp',name:'Spirit Choir',max:4,desc:'A ring of blazing spirits'}
+  choir:{base:'wisp',name:'Spirit Choir',max:4,desc:'A ring of blazing spirits'},
+  sunbeacon:{base:'lantern',name:'Sun Beacon',max:4,desc:'Triple fire pulses that scorch everything'},
+  moonstorm:{base:'crescent',name:'Moonstorm',max:4,desc:'A swarm of blades that bounce for ages'},
+  tempest:{base:'storm',name:'Tempest',max:4,desc:'Chain lightning that rips through crowds'}
 };
 const ST={
   bow:{n:[1,1,2,2,3,3],cd:[1.0,.9,.85,.75,.7,.6],dmg:[10,12,13,15,17,20],pierce:[0,0,0,1,1,2],spd:420,spread:.2},
@@ -77,7 +86,13 @@ const ST={
   thorn:{n:[1,1,2,2,3,3],cd:[3,2.8,2.6,2.4,2.2,2.0],dmg:[6,7,8,9,10,12],r:[34,38,38,40,44,50],dur:[3,3,3.2,3.4,3.6,4.2]},
   briar:{n:[4,5,6,7],cd:[2,1.9,1.8,1.6],dmg:[16,19,23,28],r:[56,60,64,70],dur:[5,5,5.5,6]},
   wisp:{n:[2,2,3,3,4,4],dmg:[7,8,8,9,10,12],rad:[56,56,60,66,66,70],spd:[2.4,2.6,2.6,2.8,3,3.2]},
-  choir:{n:[6,7,8,9],dmg:[22,26,30,35],rad:[80,84,88,92],spd:[3,3.2,3.4,3.6]}
+  choir:{n:[6,7,8,9],dmg:[22,26,30,35],rad:[80,84,88,92],spd:[3,3.2,3.4,3.6]},
+  lantern:{cd:[3.6,3.3,3.0,2.7,2.4,2.1],dmg:[20,25,30,37,44,54],r:[72,80,88,96,106,118]},
+  sunbeacon:{cd:[2.4,2.2,2.0,1.8],dmg:[56,66,78,92],r:[125,135,145,160],echo:1},
+  crescent:{n:[1,1,2,2,3,3],cd:[2.0,1.9,1.8,1.7,1.5,1.4],dmg:[18,21,24,28,32,38],bounce:[2,3,3,4,4,5],spd:340},
+  moonstorm:{n:[3,4,5,6],cd:[1.7,1.5,1.4,1.2],dmg:[34,40,46,54],bounce:[6,7,8,9],spd:400},
+  storm:{n:[1,1,2,2,3,3],cd:[2.4,2.2,2.0,1.8,1.6,1.4],dmg:[26,30,34,40,46,54],r:[28,30,32,34,36,40]},
+  tempest:{n:[4,5,6,7],cd:[1.4,1.3,1.2,1.1],dmg:[50,58,68,80],r:[42,44,46,50],chain:2}
 };
 const PASS={
   might:{name:'Power Tonic',icon:'might',desc:'+15% damage',apply:p=>{p.dmgMul+=0.15;}},
@@ -115,7 +130,7 @@ const BEST=[
   {k:'captain',name:'Hunter Captain',cat:'BOSS',lore:'Commands the hunters. Strikes hard and hates to be flanked.'},
   {k:'stag',name:'The Elder Stag',cat:'BOSS',lore:'The forest itself given form. Its antlers glow with old magic.'}
 ];
-const GLOSS_TOTAL=4+5+6+7;
+const GLOSS_TOTAL=Object.keys(WDEF).length+Object.keys(EVO).length+Object.keys(PASS).length+7;
 
 /* ================= ACHIEVEMENTS ================= */
 const ACH=[
@@ -143,13 +158,16 @@ const ACH=[
   {id:'curator',name:'Curator',desc:'Fill the entire glossary',rw:'gold:500',rwt:'+500 gold',c:c=>nSeen()>=GLOSS_TOTAL}
 ];
 ACH.push(
+  {id:'light_way',vis:1,name:'Light the Way',desc:'Survive for 8 minutes',rw:'weapon:lantern',rwt:'Unlocks Ember Lantern',c:c=>c.t>=480},
+  {id:'moonlit',name:'Moonlit Hunter',desc:'Defeat 300 hunters in total',rw:'weapon:crescent',rwt:'Unlocks Crescent Blades',c:c=>c.life.hunters>=300},
+  {id:'spirit_breaker',vis:1,name:'Spirit Breaker',desc:'Defeat 250 spirits in total',rw:'weapon:storm',rwt:'Unlocks Storm Charm',c:c=>c.life.spirits>=250},
   {id:'elite_hunter',vis:1,name:'Elite Hunter',desc:'Defeat 10 elite enemies',rw:'gold:150',rwt:'+150 gold',c:c=>c.life.elites>=10},
   {id:'prismatic',name:'Prismatic',desc:'Defeat every kind of elite',rw:'gold:300',rwt:'+300 gold',c:c=>Object.keys(save.elites).length>=4},
   {id:'frenzied',name:'Into the Frenzy',desc:'Survive 3 frenzies',rw:'gold:150',rwt:'+150 gold',c:c=>c.life.frenzies>=3});
 const BEST_ACH=['naturalist','field_guide','bestiary_full'];
 const ACH_ICON={first_steps:'tree',maxed:'ic_bow',forest_clear:'stag',beast_hunter:'boar',veteran:'ic_boots',brambles:'ic_thorn',spirit_guide:'ic_wisp',
   second_wind:'ic_heart',trigger_happy:'ic_skull',boar_slayer:'boar_king',captains_end:'captain',untouchable:'ic_regen',piggy:'ic_coin',still_waters:'shroom',
-  evolved:'ic_star',elite_hunter:'ic_bolt',prismatic:'ic_shield',frenzied:'ic_tonic',apex:'huntress',eternal:'bat',naturalist:'bat',field_guide:'archer',bestiary_full:'treant',collector:'ic_magnet',curator:'chest'};
+  evolved:'ic_star',elite_hunter:'ic_bolt',light_way:'ic_lantern',moonlit:'ic_moon',spirit_breaker:'ic_storm',prismatic:'ic_shield',frenzied:'ic_tonic',apex:'huntress',eternal:'bat',naturalist:'bat',field_guide:'archer',bestiary_full:'treant',collector:'ic_magnet',curator:'chest'};
 const hasU=k=>!!save.unl[k];
 let toasts=[];
 function unlockAch(a){   // earned: reward is only applied once claimed from the Achievements screen
@@ -237,6 +255,9 @@ const SFXR={
   ui:[30,()=>{tone(520,0.05,'square',0.02,60);}],
   boss:[500,()=>{tone(82,1.1,'sawtooth',0.1,-24);tone(87,1.1,'sawtooth',0.07,-24);noise(1,0.06,200,80,'lowpass');}],
   dash:[300,()=>{noise(0.4,0.1,300,1400,'bandpass',0,0,1.6);tone(100,0.35,'sawtooth',0.07,60);}],
+  pulse:[200,()=>{tone(90,0.35,'sine',0.14,-50);noise(0.3,0.08,1500,300,'bandpass');}],
+  moon:[80,()=>{const t=AC.currentTime;tone(880,0.25,'sine',0.05,400);tone(1320,0.2,'triangle',0.025,0,t+0.04);}],
+  zap:[90,()=>{noise(0.12,0.12,5000,1500,'highpass');tone(1000,0.15,'sawtooth',0.05,-700);tone(60,0.2,'square',0.06);}],
   pwr:[100,(f)=>{tone(f||600,0.25,'square',0.04,300);tone((f||600)*1.5,0.3,'triangle',0.04,200,AC.currentTime+0.08);}],
   thunder:[300,()=>{noise(0.7,0.18,2500,120,'lowpass');tone(70,0.5,'sawtooth',0.12,-30);noise(0.15,0.15,6000,2000,'highpass');}],
   win:[500,()=>arp([60,64,67,72,76,79,84],0.11,'triangle',0.07,0.45)],
@@ -768,6 +789,73 @@ function updThorn(w,dt){
   }
   w.t=s.cd*p.cdMul;sfx('thorn',200,0.15,'triangle',0.04,100);
 }
+function pulseAt(x,y,r,dmg,col){
+  const g=G;
+  for(const e of g.enemies){
+    if(e.dead)continue;
+    const dx=e.x-x,dy=e.y-y,d=Math.hypot(dx,dy)||1;
+    if(d<r+e.r)hurt(e,dmg,dx/d,dy/d,170);
+  }
+  g.fx.push({k:'disc',x,y,r,t:0.4,max:0.4,c:col});
+  g.fx.push({k:'ring',x,y,r0:r*0.35,r1:r,t:0.4,max:0.4,c:col,w:4});
+  if(g.parts.length<140)for(let i=0;i<14;i++){const a=Math.random()*TAU,s=rnd(60,160);g.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-20,t:0.5,max:0.5,c:i%2?'#ffb04a':'#fff1a8',r:2});}
+}
+function updLantern(w,dt){
+  const g=G,p=g.p,s=wst(w);
+  w.t-=dt;
+  if(w.q&&w.q.length){for(const q of w.q)q.t-=dt;while(w.q.length&&w.q[0].t<=0){const q=w.q.shift();pulseAt(p.x,p.y,s.r*q.m,s.dmg*0.7*p.dmgMul,'#ffb04a');}}
+  if(w.t>0)return;
+  let any=false;for(const e of g.enemies){if(!e.dead&&Math.abs(e.x-p.x)<s.r*1.7&&Math.abs(e.y-p.y)<s.r*1.7){any=true;break;}}
+  if(!any){w.t=0.15;return;}
+  pulseAt(p.x,p.y,s.r,s.dmg*p.dmgMul,'#ff9a3a');
+  if(s.echo)w.q=[{t:0.25,m:1.25},{t:0.5,m:1.5}];
+  w.t=s.cd*p.cdMul;sfx('pulse',90,0.4,'sine',0.1,-40);
+}
+function moonTarget(pr){
+  let best=null,bd=320*320;
+  for(const e of G.enemies){if(e.dead||pr.hitList.indexOf(e)>=0)continue;const dx=e.x-pr.x,dy=e.y-pr.y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=e;}}
+  return best;
+}
+function updCrescent(w,dt){
+  const g=G,p=g.p,s=wst(w);
+  w.t-=dt;if(w.t>0)return;
+  const t=nearest(p.x,p.y,420);
+  if(!t){w.t=0.15;return;}
+  const base=Math.atan2(t.y-p.y,t.x-p.x);
+  for(let i=0;i<s.n;i++){
+    const a=base+(i-(s.n-1)/2)*0.7;
+    g.proj.push({k:'moon',x:p.x,y:p.y,vx:Math.cos(a)*s.spd,vy:Math.sin(a)*s.spd,dmg:s.dmg*p.dmgMul,spd:s.spd,bounce:s.bounce,life:3.2,age:0,r:9,spin:Math.random()*TAU,hitList:[],tgt:null});
+  }
+  w.t=s.cd*p.cdMul;sfx('moon',700,0.2,'sine',0.05,500);
+}
+function strikeAt(e,s,dmg,x,y){
+  const g=G,p=g.p;
+  g.fx.push({k:'strike',x,y,t:0.25,max:0.25});
+  g.fx.push({k:'ring',x,y,r0:4,r1:s.r,t:0.25,max:0.25,c:'#e8d8ff',w:3});
+  for(const o of g.enemies){if(o.dead)continue;const dx=o.x-x,dy=o.y-y;if(dx*dx+dy*dy<(s.r+o.r)*(s.r+o.r))hurt(o,dmg,dx/(Math.hypot(dx,dy)||1),dy/(Math.hypot(dx,dy)||1),60);}
+}
+function updStorm(w,dt){
+  const g=G,p=g.p;
+  w.t-=dt;if(w.t>0)return;
+  const s=wst(w),near=g.enemies.filter(e=>!e.dead&&Math.abs(e.x-p.x)<VW/2&&Math.abs(e.y-p.y)<VH/2);
+  if(!near.length){w.t=0.2;return;}
+  for(let i=0;i<s.n;i++){
+    const e=near[Math.floor(Math.random()*near.length)],ex=e.x,ey=e.y;
+    strikeAt(e,s,s.dmg*p.dmgMul,ex,ey);
+    if(s.chain){
+      let px=ex,py=ey;const used=[e];
+      for(let c=0;c<s.chain;c++){
+        let best=null,bd=150*150;
+        for(const o of near){if(o.dead||used.indexOf(o)>=0)continue;const dx=o.x-px,dy=o.y-py,d=dx*dx+dy*dy;if(d<bd){bd=d;best=o;}}
+        if(!best)break;used.push(best);
+        g.fx.push({k:'arc',x:px,y:py,x2:best.x,y2:best.y,t:0.22,max:0.22});
+        hurt(best,s.dmg*0.6*p.dmgMul,0,0,0);px=best.x;py=best.y;
+      }
+    }
+  }
+  g.flash=Math.max(g.flash,0.06);
+  w.t=s.cd*p.cdMul;sfx('zap',900,0.2,'sawtooth',0.05,-600);
+}
 function updWisp(w,dt){
   const g=G,s=wst(w);
   w.a+=s.spd*dt;w.n=s.n;w.rad=s.rad;
@@ -788,7 +876,7 @@ function wispPos(w,i){
 function updWeapons(dt){
   for(const k in G.weapons){
     const w=G.weapons[k];
-    if(k==='bow')updBow(w,dt);else if(k==='axe')updAxe(w,dt);else if(k==='thorn')updThorn(w,dt);else if(k==='wisp')updWisp(w,dt);
+    if(k==='bow')updBow(w,dt);else if(k==='axe')updAxe(w,dt);else if(k==='thorn')updThorn(w,dt);else if(k==='wisp')updWisp(w,dt);else if(k==='lantern')updLantern(w,dt);else if(k==='crescent')updCrescent(w,dt);else if(k==='storm')updStorm(w,dt);
   }
 }
 
@@ -897,6 +985,12 @@ function update(dt){
         pr.vx=dx/d*380;pr.vy=dy/d*380;if(d<20)pr.life=0;
       }else if(!pr.boom){pr.vy+=240*dt;}
     }
+    if(pr.k==='moon'){
+      pr.age+=dt;pr.spin+=dt*12;
+      if(!pr.tgt||pr.tgt.dead)pr.tgt=moonTarget(pr);
+      if(pr.tgt){const dx=pr.tgt.x-pr.x,dy=pr.tgt.y-pr.y,d=Math.hypot(dx,dy)||1,k2=Math.min(1,dt*9);pr.vx+=(dx/d*pr.spd-pr.vx)*k2;pr.vy+=(dy/d*pr.spd-pr.vy)*k2;}
+      else if(pr.age>0.6)pr.life=Math.min(pr.life,0.5);
+    }
     if(pr.life<=0)continue;
     for(const e of en){
       if(e.dead||pr.life<=0)continue;
@@ -906,6 +1000,10 @@ function update(dt){
         if(pr.hit.indexOf(e)>=0)continue;
         hurt(e,pr.dmg,pr.vx/420,pr.vy/420,90);pr.hit.push(e);
         if(pr.pierce<=0)pr.life=0;else pr.pierce--;
+      }else if(pr.k==='moon'){
+        if(pr.hitList.indexOf(e)>=0)continue;
+        hurt(e,pr.dmg,pr.vx/340,pr.vy/340,70);pr.hitList.push(e);pr.tgt=null;pr.bounce--;
+        if(pr.bounce<0)pr.life=0;
       }else{
         const last=pr.hitMap.get(e);
         if(last===undefined||last<g.t-0.4){hurt(e,pr.dmg,dx/(Math.hypot(dx,dy)||1),dy/(Math.hypot(dx,dy)||1),70);pr.hitMap.set(e,g.t);}
@@ -1285,6 +1383,12 @@ function renderWorld(){
       ctx.beginPath();ctx.moveTo(-10,1);ctx.lineTo(-14,4);ctx.lineTo(-8,4);ctx.lineTo(-5,1);ctx.closePath();ctx.fill();
       ctx.fillStyle='#d8483c';ctx.fillRect(-12,-3,2,1);ctx.fillRect(-12,2,2,1);
       ctx.restore();
+    }else if(pr.k==='moon'){
+      ctx.save();ctx.translate(pr.x,pr.y);
+      const gl=ctx.createRadialGradient(0,0,2,0,0,18);gl.addColorStop(0,'rgba(170,200,255,0.5)');gl.addColorStop(1,'rgba(170,200,255,0)');ctx.fillStyle=gl;ctx.fillRect(-18,-18,36,36);
+      ctx.rotate(pr.spin);ctx.beginPath();ctx.arc(0,0,11,0,TAU);ctx.clip();
+      ctx.fillStyle='#eef4ff';ctx.beginPath();ctx.rect(-12,-12,24,24);ctx.arc(5,0,9.5,0,TAU);ctx.fill('evenodd');
+      ctx.restore();
     }else{
       ctx.save();ctx.translate(pr.x,pr.y);ctx.rotate(pr.spin);
       const s=pr.k==='hatchet'?26:16;
@@ -1294,6 +1398,8 @@ function renderWorld(){
   for(const f of g.fx){
     const k=clamp(f.t/f.max,0,1);
     if(f.k==='ghost'){ctx.globalAlpha=k*0.85;drawPix(f.spr,0,f.x,f.y,f.S*(1+0.3*(1-k)),f.face<0,true);ctx.globalAlpha=1;}
+    else if(f.k==='disc'){const rr=f.r*(0.35+0.65*easeOutCubic(1-k));const gd=ctx.createRadialGradient(f.x,f.y,rr*0.2,f.x,f.y,rr);gd.addColorStop(0,'rgba(255,200,100,0)');gd.addColorStop(1,f.c);ctx.globalAlpha=k*0.5;ctx.fillStyle=gd;ctx.beginPath();ctx.arc(f.x,f.y,rr,0,TAU);ctx.fill();ctx.globalAlpha=1;}
+    else if(f.k==='arc'){ctx.globalAlpha=k;ctx.strokeStyle='#cfe6ff';ctx.lineWidth=2.5*k+1;ctx.beginPath();ctx.moveTo(f.x,f.y);for(let i=1;i<5;i++){const u=i/5;ctx.lineTo(f.x+(f.x2-f.x)*u+rnd(-7,7),f.y+(f.y2-f.y)*u+rnd(-7,7));}ctx.lineTo(f.x2,f.y2);ctx.stroke();ctx.globalAlpha=1;}
     else if(f.k==='strike'){ctx.globalAlpha=k;ctx.strokeStyle='#e8d8ff';ctx.lineWidth=3*k+1;ctx.beginPath();let lx=f.x+rnd(-6,6),ly=f.y-260;ctx.moveTo(lx,ly);for(let i=0;i<7;i++){lx=f.x+rnd(-14,14)*(1-i/7);ly+=(f.y-(f.y-260))/7;ctx.lineTo(lx,ly);}ctx.lineTo(f.x,f.y);ctx.stroke();ctx.globalAlpha=1;}
     else if(f.k==='ring'){ctx.globalAlpha=k;ctx.strokeStyle=f.c;ctx.lineWidth=(f.w||3)*k+1;ctx.beginPath();ctx.arc(f.x,f.y,f.r0+(f.r1-f.r0)*easeOutCubic(1-k),0,TAU);ctx.stroke();ctx.globalAlpha=1;}
   }
@@ -1652,7 +1758,7 @@ let codexTab='g',dexSel=null,dexT=0;
 function achFor(rw){return ACH.find(a=>a.rw===rw)||null;}
 const unlockedKey=k=>!k||hasU(k);
 function glossSections(){
-  const wk=['bow','axe','thorn','wisp'],ev=[];
+  const wk=Object.keys(WDEF),ev=[];
   for(const k of wk)for(const e of WDEF[k].evos)ev.push(e);
   return[
     {title:'WEAPONS',items:wk.map(k=>({kind:'w',key:k,name:WDEF[k].name,icon:WDEF[k].icon,seenRun:!!save.seen.w[k],found:!!save.seen.w[k]||(!!WDEF[k].unl&&hasU(WDEF[k].unl)),ach:WDEF[k].unl?achFor(WDEF[k].unl):null,
@@ -1698,6 +1804,7 @@ function drawCodexIcon(it,cx,cy,box,big){
   }else{
     const nm=it.spr||('ic_'+it.icon),sp=SPR[nm],S=sp.w*(box/Math.max(sp.w,sp.h));
     drawPix(nm,0,cx,cy,S,false,it.found?false:2,1);
+    if(it.evo&&it.found)drawPix('ic_star',0,cx+box*0.42,cy-box*0.42,box*0.36,false,false,1);
   }
 }
 function renderCodex(){

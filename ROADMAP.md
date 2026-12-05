@@ -14,8 +14,8 @@ Manager rules: work top to bottom, one batch at a time, ship each batch live, th
 - [x] New pickups (e.g. magnet pulse, bomb/blast, shield, temporary buff) with matching chunky art; glossary entries
 
 ## Batch 3: New weapons and evolutions
-- [ ] 2 to 3 new weapons (each unlocked via achievements, in glossary), each with 6 levels + an evolution
-- [ ] New passives where it makes sense; new achievements + icons for them
+- [x] 2 to 3 new weapons (each unlocked via achievements, in glossary), each with 6 levels + an evolution
+- [x] New achievements + icons for them (new passives skipped for now)
 
 ## Batch 4: Balance and pacing
 - [ ] Headless balance sim: XP curve, spawn pacing, gold per run, weapon DPS comparison; target = easy first 5 min, tense by 10-15 min
@@ -26,6 +26,7 @@ Save export/import + GitHub sync, Level 2, second character, secrets.
 
 ## Needs owner's eyes
 - Batch 2: elite spawn rate (about 1 per 10-15s mid-run), frenzy/stampede frequency (every ~2 min), pickup drop rates (~1% of kills). Needs playtest feel.
+- Batch 3: power of Ember Lantern / Crescent Blades / Storm Charm vs old weapons. Only tested with a stationary bot. Needs playtest.
 - Batch 1 audio: music tempo/mix and the SFX sound. Needs a listen on the phone (tests only checked levels).
 
 ## Done

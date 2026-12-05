@@ -656,6 +656,34 @@ icon('tonic', dict(d='#6a4a28', w='#e4e8f0', G='#3ad07a', g='#1f8f4a'), [
 ".wGgGGw.",
 ".wGGGgw.",
 "..wwww.."])
+# ---- batch 3 weapon icons
+icon('lantern', dict(d='#3a2a18', y='#ffd34d', Y='#fff1a8', o='#ff8a3a'), [
+"...dd...",
+"..d..d..",
+".dddddd.",
+".dyYYyd.",
+".dyYoyd.",
+".dyooyd.",
+".dddddd.",
+"..d..d.."])
+icon('moon', dict(w='#e8f0ff', c='#8aa4f0'), [
+"..cwww..",
+".cww....",
+"cww.....",
+"cw......",
+"cww.....",
+".cww....",
+"..cwww..",
+"........"])
+icon('storm', dict(g='#8a96b0', G='#d4dcf0', y='#ffe86a'), [
+".gGGGg..",
+"gGGGGGg.",
+"gggyggg.",
+"...yy...",
+"..yy....",
+"...yy...",
+"..y.....",
+"........"])
 sys.path.insert(0, SRC)
 import chunky, env3
 for _k, _v in chunky.build_all().items():
