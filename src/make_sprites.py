@@ -684,6 +684,26 @@ icon('storm', dict(g='#8a96b0', G='#d4dcf0', y='#ffe86a'), [
 "...yy...",
 "..y.....",
 "........"])
+icon('book', dict(c='#1e5f63', C='#4ca6a9', w='#f4eed6', s='#c9bfa0', g='#ffd34d'), [
+"........",
+".cccccc.",
+"cwwwswww",
+"cwCwswCw",
+"cwwwswww",
+"cwCwswCw",
+"cssssssc",
+".cccccc."])
+icon('paw', dict(p='#ff8a78', d='#a84036'), [
+"........",
+".pp..pp.",
+".pp..pp.",
+"p..pp..p",
+"..pppp..",
+".pppppp.",
+".pppppp.",
+"..pdpd.."])
+import evo_icons
+evo_icons.add_all(add)
 sys.path.insert(0, SRC)
 import chunky, env3
 for _k, _v in chunky.build_all().items():
