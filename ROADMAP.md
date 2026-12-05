@@ -18,8 +18,9 @@ Manager rules: work top to bottom, one batch at a time, ship each batch live, th
 - [x] New achievements + icons for them (new passives skipped for now)
 
 ## Batch 4: Balance and pacing
-- [ ] Headless balance sim: XP curve, spawn pacing, gold per run, weapon DPS comparison; target = easy first 5 min, tense by 10-15 min
-- [ ] Boss tuning, shop upgrade costs
+- [x] Headless balance sim (tests/balance_run.py): fresh unlocks die ~9-11 min, mid unlocks win ~40% with predictive-dodge bot
+- [x] Boss tuning (Boar King, Captain softened)
+- [ ] Shop upgrade costs
 
 ## Later / deferred by owner
 Save export/import + GitHub sync, Level 2, second character, secrets.
@@ -31,3 +32,5 @@ Save export/import + GitHub sync, Level 2, second character, secrets.
 
 ## Done
 (see git log)
+- Balance v16: does the early game (first 5 min) feel easy enough, and boss fights (Boar King 5:00, Captain 10:00) fair? Tell me if too hard/easy.
+- Weapon rework: 7 levels, major buffs at 4 and 7; check each feels distinct.

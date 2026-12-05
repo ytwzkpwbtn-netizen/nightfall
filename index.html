@@ -138,8 +138,8 @@ const ETYPES={
   poacher:{spr:'poacher',S:27,kind:'hunter',hp:75,sp:68,dmg:12,r:13,xp:4,from:260,w:5,col:'#b03a3a'},
   wisp:{spr:'wisp',S:21,kind:'spirit',hp:24,sp:92,dmg:9,r:9,xp:3,from:480,w:7,col:'#7fe0ff'},
   treant:{spr:'treant',S:52,kind:'spirit',hp:260,sp:42,dmg:16,r:18,xp:10,from:520,w:2,col:'#6bbf4a'},
-  boar_king:{spr:'boar_king',S:72,kind:'boss',boss:'boar',hp:1700,sp:58,dmg:20,r:30,xp:60,ai:'boarking',col:'#8c2a2a',name:'THE BOAR KING'},
-  captain:{spr:'captain',S:52,kind:'boss',boss:'captain',hp:2800,sp:66,dmg:16,r:24,xp:80,ai:'captain',col:'#b02a2a',name:'HUNTER CAPTAIN'},
+  boar_king:{spr:'boar_king',S:72,kind:'boss',boss:'boar',hp:1300,sp:56,dmg:16,r:30,xp:60,ai:'boarking',col:'#8c2a2a',name:'THE BOAR KING'},
+  captain:{spr:'captain',S:52,kind:'boss',boss:'captain',hp:2300,sp:64,dmg:14,r:24,xp:80,ai:'captain',col:'#b02a2a',name:'HUNTER CAPTAIN'},
   stag:{spr:'stag',S:88,kind:'boss',boss:'stag',hp:6000,sp:46,dmg:24,r:36,xp:120,ai:'stag',col:'#cfe9ff',name:'THE ELDER STAG'}
 };
 const BOSS_SCHED=[{t:300,k:'boar_king'},{t:600,k:'captain'},{t:WIN_TIME,k:'stag'}];
@@ -634,7 +634,7 @@ function spawnEnemy(key,ang,dist,hpMul){
   if(dist===undefined)dist=Math.max(VW,VH)*0.58+Math.random()*150;
   let hm=hpMul||(1+g.t/220);
   const e={k:key,x:p.x+Math.cos(ang)*dist,y:p.y+Math.sin(ang)*dist,hp:d.hp*hm,maxHp:d.hp*hm,
-    r:d.r,sp:d.sp*(0.8+Math.random()*0.4),dmg:d.dmg*(1+g.t/750),xp:d.xp,S:d.S,spr:d.spr,
+    r:d.r,sp:d.sp*(0.8+Math.random()*0.4),dmg:d.dmg*(1+g.t/900),xp:d.xp,S:d.S,spr:d.spr,
     kx:0,ky:0,bt:0,flash:0,slow:0,age:0,dead:false,boss:d.kind==='boss',face:1,ph:Math.random()*8,
     sh:1+Math.random()*2,t2:5,pt:2,pst:0,dx:0,dy:0,kind:d.kind};
   g.enemies.push(e);return e;
