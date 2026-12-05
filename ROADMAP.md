@@ -4,9 +4,9 @@ Manager rules: work top to bottom, one batch at a time, ship each batch live, th
 (check-in after every batch). Anything needing feel/taste judgement goes to the "Needs owner's eyes" list at the bottom.
 
 ## Batch 1: Sound and music
-- [ ] Sound pass: distinct synthesized SFX for bow shot, axe throw, thorn, wisp, hits, kills, pickups, level-up, boss intro, hurt, UI taps, claim
-- [ ] Looping procedural background music (calm forest theme, intensifies with time/boss), music + SFX volume, mute respected
-- [ ] iOS audio unlock handling, pause music on pause/hidden tab
+- [x] Sound pass: distinct synthesized SFX for bow shot, axe throw, thorn, wisp, hits, kills, pickups, level-up, boss intro, hurt, UI taps, claim
+- [x] Looping procedural background music (calm forest theme, intensifies with time/boss), music + SFX volume, mute respected
+- [x] iOS audio unlock handling, pause music on pause/hidden tab
 
 ## Batch 2: New gameplay variety
 - [ ] Elite variants: rare enemies with one stat strongly buffed (speed / HP / damage / size), shown by a coloured glow outline; better drops; bestiary mention
@@ -25,7 +25,7 @@ Manager rules: work top to bottom, one batch at a time, ship each batch live, th
 Save export/import + GitHub sync, Level 2, second character, secrets.
 
 ## Needs owner's eyes
-(none yet)
+- Batch 1 audio: music tempo/mix and the SFX sound. Needs a listen on the phone (tests only checked levels).
 
 ## Done
 (see git log)
