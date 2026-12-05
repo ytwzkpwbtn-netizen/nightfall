@@ -1,0 +1,31 @@
+# Roadmap (owner priorities: sound/music, balance, new content; target difficulty: like Vampire Survivors)
+
+Manager rules: work top to bottom, one batch at a time, ship each batch live, then send the owner a short summary + screenshots
+(check-in after every batch). Anything needing feel/taste judgement goes to the "Needs owner's eyes" list at the bottom.
+
+## Batch 1: Sound and music
+- [ ] Sound pass: distinct synthesized SFX for bow shot, axe throw, thorn, wisp, hits, kills, pickups, level-up, boss intro, hurt, UI taps, claim
+- [ ] Looping procedural background music (calm forest theme, intensifies with time/boss), music + SFX volume, mute respected
+- [ ] iOS audio unlock handling, pause music on pause/hidden tab
+
+## Batch 2: New gameplay variety
+- [ ] Elite variants: rare enemies with one stat strongly buffed (speed / HP / damage / size), shown by a coloured glow outline; better drops; bestiary mention
+- [ ] Events like "Frenzy" (a timed burst: faster enemies, more gems, banner + music change), maybe Blood Moon / Stampede
+- [ ] New pickups (e.g. magnet pulse, bomb/blast, shield, temporary buff) with matching chunky art; glossary entries
+
+## Batch 3: New weapons and evolutions
+- [ ] 2 to 3 new weapons (each unlocked via achievements, in glossary), each with 6 levels + an evolution
+- [ ] New passives where it makes sense; new achievements + icons for them
+
+## Batch 4: Balance and pacing
+- [ ] Headless balance sim: XP curve, spawn pacing, gold per run, weapon DPS comparison; target = easy first 5 min, tense by 10-15 min
+- [ ] Boss tuning, shop upgrade costs
+
+## Later / deferred by owner
+Save export/import + GitHub sync, Level 2, second character, secrets.
+
+## Needs owner's eyes
+(none yet)
+
+## Done
+(see git log)

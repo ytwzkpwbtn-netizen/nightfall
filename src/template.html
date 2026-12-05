@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nightfall">
+<meta name="theme-color" content="#0b0a14">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Nightfall Survivors</title>
+<style>
+@font-face{font-family:"UIFont";src:url(data:font/woff2;base64,{{FONT_UI}}) format("woff2");font-display:block}
+@font-face{font-family:"TitleFont";src:url(data:font/woff2;base64,{{FONT_TITLE}}) format("woff2");font-display:block}
+html,body{margin:0;height:100%;background:#0b0a14;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none;image-rendering:auto}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+{{SPRITES}}
+try{document.fonts.load('16px UIFont');document.fonts.load('40px TitleFont');}catch(e){}
+{{GAME}}
+</script>
+</body>
+</html>
