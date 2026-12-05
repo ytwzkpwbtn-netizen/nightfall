@@ -44,7 +44,7 @@ const fpx=s=>Math.max(12,Math.round(s*1.6));
 const SAVE_KEY='nightfall_survivors_v2';
 const defSave=()=>({v:2,gold:0,best:0,bestEndless:0,runs:0,wins:0,mute:false,
   stats:{kills:0,beasts:0,hunters:0,spirits:0,heal:0},
-  ach:{},unl:{},shop:{hp:[0,0],dmg:[0,0],spd:[0,0],mag:[0,0],xp:[0,0],gold:[0,0]}});
+  ach:{},claimed:{},unl:{},seen:{w:{},p:{}},bes:{},shop:{hp:[0,0],dmg:[0,0],spd:[0,0],mag:[0,0],xp:[0,0],gold:[0,0]}});
 let save=defSave();
 function loadSave(){
   try{
@@ -55,6 +55,8 @@ function loadSave(){
       save.stats=Object.assign(d.stats,s.stats||{});
       save.shop=Object.assign(d.shop,s.shop||{});
       save.ach=s.ach||{};save.unl=s.unl||{};
+      save.claimed=s.claimed||Object.assign({},save.ach);   // old saves: everything earned was already applied
+      save.seen=Object.assign({w:{},p:{}},s.seen||{});save.bes=s.bes||{};
     }
   }catch(e){}
 }
@@ -127,6 +129,21 @@ const ETYPES={
 const BOSS_SCHED=[{t:300,k:'boar_king'},{t:600,k:'captain'},{t:WIN_TIME,k:'stag'}];
 const BOSS_CYCLE=['boar_king','captain','stag'];
 
+/* ================= CODEX DATA ================= */
+const BEST=[
+  {k:'bat',name:'Night Bat',cat:'BEAST',lore:'Swarms out of the dark in great flocks. Weak alone, deadly in number.'},
+  {k:'wolf',name:'Greywolf',cat:'BEAST',lore:'A fast pack hunter that circles anything that bleeds.'},
+  {k:'boar',name:'Tusker Boar',cat:'BEAST',lore:'Slow, stubborn and thick skinned. Hits like a runaway cart.'},
+  {k:'archer',name:'Hunter Archer',cat:'HUNTER',lore:'Shoots from a distance and never wastes an arrow. Keep moving.'},
+  {k:'poacher',name:'Poacher',cat:'HUNTER',lore:'Carries a hatchet and a grudge against everything in the forest.'},
+  {k:'wisp',name:'Wisp',cat:'SPIRIT',lore:'A restless spirit of the old woods. It drifts toward the living.'},
+  {k:'treant',name:'Treant',cat:'SPIRIT',lore:'An ancient guardian woken from sleep. Slow, but very hard to stop.'},
+  {k:'boar_king',name:'The Boar King',cat:'BOSS',lore:'Lord of the beasts. Charges in a straight line when angered.'},
+  {k:'captain',name:'Hunter Captain',cat:'BOSS',lore:'Commands the hunters. Strikes hard and hates to be flanked.'},
+  {k:'stag',name:'The Elder Stag',cat:'BOSS',lore:'The forest itself given form. Its antlers glow with old magic.'}
+];
+const GLOSS_TOTAL=4+5+6;
+
 /* ================= ACHIEVEMENTS ================= */
 const ACH=[
   {id:'first_steps',vis:1,name:'Into the Woods',desc:'Survive for 2 minutes',rw:'shop',rwt:'Unlocks the Shop',c:c=>c.t>=120},
@@ -145,18 +162,37 @@ const ACH=[
   {id:'still_waters',name:'Still Waters',desc:'Stand perfectly still for 30 seconds',rw:'gold:100',rwt:'+100 gold',c:c=>c.run.maxStill>=30},
   {id:'evolved',name:'Ascension',desc:'Evolve a weapon',rw:'gold:250',rwt:'+250 gold',c:c=>c.run.evolved>0},
   {id:'apex',name:'Apex Huntress',desc:'Evolve the bow twice',rw:'gold:500',rwt:'+500 gold',c:c=>c.run.stage2},
-  {id:'eternal',name:'Eternal Night',desc:'Survive 20 minutes in endless',rw:'gold:500',rwt:'+500 gold',c:c=>c.endless&&c.t>=1200}
+  {id:'eternal',name:'Eternal Night',desc:'Survive 20 minutes in endless',rw:'gold:500',rwt:'+500 gold',c:c=>c.endless&&c.t>=1200},
+  {id:'naturalist',vis:1,name:'Naturalist',desc:'Discover 4 unique enemies',rw:'gold:100',rwt:'+100 gold',c:c=>nBes()>=4},
+  {id:'field_guide',name:'Field Guide',desc:'Discover 7 unique enemies',rw:'gold:250',rwt:'+250 gold',c:c=>nBes()>=7},
+  {id:'bestiary_full',name:'Complete Bestiary',desc:'Discover every enemy',rw:'gold:500',rwt:'+500 gold',c:c=>nBes()>=BEST.length},
+  {id:'collector',vis:1,name:'Collector',desc:'Find 6 weapons or upgrades',rw:'gold:100',rwt:'+100 gold',c:c=>nSeen()>=6},
+  {id:'curator',name:'Curator',desc:'Fill the entire glossary',rw:'gold:500',rwt:'+500 gold',c:c=>nSeen()>=GLOSS_TOTAL}
 ];
+const BEST_ACH=['naturalist','field_guide','bestiary_full'];
 const hasU=k=>!!save.unl[k];
 let toasts=[];
-function unlockAch(a){
+function unlockAch(a){   // earned: reward is only applied once claimed from the Achievements screen
   save.ach[a.id]=1;
-  if(a.rw.indexOf('gold:')===0)save.gold+=parseInt(a.rw.slice(5),10);
-  else save.unl[a.rw]=1;
-  toasts.push({title:a.name,sub:a.rwt,t:4});
+  toasts.push({title:a.name,sub:'Earned! Claim it in Achievements',t:4});
   if(G)G.newAch.push(a);
   sfx('ach',660,0.4,'triangle',0.08,600);
   persist();
+}
+function claimAch(a){
+  if(!save.ach[a.id]||save.claimed[a.id])return;
+  save.claimed[a.id]=1;
+  if(a.rw.indexOf('gold:')===0)save.gold+=parseInt(a.rw.slice(5),10);
+  else save.unl[a.rw]=1;
+  toasts.push({title:a.name,sub:a.rwt,t:3});
+  sfx('ach',760,0.35,'triangle',0.08,500);
+  persist();
+}
+const nUnclaimed=()=>ACH.filter(a=>save.ach[a.id]&&!save.claimed[a.id]).length;
+const nBes=()=>Object.keys(save.bes).length;
+const nSeen=()=>Object.keys(save.seen.w).length+Object.keys(save.seen.p).length;
+function markSeen(kind,key){
+  if(!save.seen[kind][key]){save.seen[kind][key]=1;persist();}
 }
 function checkAch(){
   if(!G)return;
@@ -200,7 +236,8 @@ function resize(){
   pixCache.clear();
 }
 function pixCanvas(name,frame,k,white){
-  const key=name+'|'+frame+'|'+k+(white?'w':'');
+  const sil=white===2;
+  const key=name+'|'+frame+'|'+k+(white?'w'+white:'');
   let c=pixCache.get(key);if(c)return c;
   const s=SPR[name],fr=s.frames[frame%s.frames.length];
   const ow=s.w+2,oh=s.h+2;
@@ -212,11 +249,12 @@ function pixCanvas(name,frame,k,white){
   if(s.ol!==0)for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++){
     if(fr[y][x]==='.')continue;
     const nb=[[1,0],[-1,0],[0,1],[0,-1]];
-    for(const[dx,dy]of nb){if(!op(x+dx,y+dy))put(x+dx+1,y+dy+1,26,18,32);}
+    for(const[dx,dy]of nb){if(!op(x+dx,y+dy)){if(sil)put(x+dx+1,y+dy+1,52,70,60);else put(x+dx+1,y+dy+1,26,18,32);}}
   }
   for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++){
     const ch=fr[y][x];if(ch==='.')continue;
-    if(white)put(x+1,y+1,255,255,255);
+    if(sil)put(x+1,y+1,8,12,10);
+    else if(white)put(x+1,y+1,255,255,255);
     else{const h=s.pal[ch];put(x+1,y+1,parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16));}
   }
   g.putImageData(id,0,0);
@@ -282,12 +320,12 @@ cv.addEventListener('pointerdown',e=>{
   const x=e.clientX,y=e.clientY;
   for(let i=buttons.length-1;i>=0;i--){
     const b=buttons[i];
-    if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){press={b,id:e.pointerId,x0:x,y0:y,on:true};sfx('ui',420,0.04,'square',0.025,40);if(state==='ach'||state==='shop')drag={id:e.pointerId,y0:y,s0:scrollY};return;}
+    if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){press={b,id:e.pointerId,x0:x,y0:y,on:true};sfx('ui',420,0.04,'square',0.025,40);if(state==='ach'||state==='shop'||state==='codex')drag={id:e.pointerId,y0:y,s0:scrollY};return;}
   }
   if(state==='play'&&!joy){
     joy={id:e.pointerId,ox:x,oy:y,x,y};
     try{cv.setPointerCapture(e.pointerId);}catch(_){}
-  }else if(state==='ach'||state==='shop'){drag={id:e.pointerId,y0:y,s0:scrollY};}
+  }else if(state==='ach'||state==='shop'||state==='codex'){drag={id:e.pointerId,y0:y,s0:scrollY};}
 });
 cv.addEventListener('pointermove',e=>{
   if(joy&&e.pointerId===joy.id){
@@ -327,6 +365,7 @@ function newGame(endlessMode){
     still:0,hint:save.runs===0?5:0,
     run:{hits:0,maxStill:0,maxed:false,evolved:0,stage2:false,coins:0,boss:{boar:0,captain:0,stag:0}}};
   joy=null;scrollY=0;state='play';
+  markSeen('w','bow');
 }
 function gain(v){
   const g=G,p=g.p;
@@ -370,11 +409,11 @@ function choose(o){
   const g=G,p=g.p;
   if(o.kind==='w'){
     const w=g.weapons[o.key];
-    if(w)w.lvl++;else g.weapons[o.key]={id:o.key,stage:0,lvl:1,t:0.3,a:0};
+    if(w)w.lvl++;else{g.weapons[o.key]={id:o.key,stage:0,lvl:1,t:0.3,a:0};markSeen('w',o.key);}
     const w2=g.weapons[o.key];if(w2.stage===0&&w2.lvl>=WDEF[o.key].max)g.run.maxed=true;
-  }else if(o.kind==='p'){g.passives[o.key]=o.lvl;PASS[o.key].apply(p);}
+  }else if(o.kind==='p'){g.passives[o.key]=o.lvl;PASS[o.key].apply(p);markSeen('p',o.key);}
   else if(o.kind==='evo'){
-    const w=g.weapons[o.key];w.stage++;w.lvl=1;w.t=0.2;
+    const w=g.weapons[o.key];markSeen('w',WDEF[o.key].evos[w.stage]);w.stage++;w.lvl=1;w.t=0.2;
     g.run.evolved++;if(w.stage>=2)g.run.stage2=true;
     g.flash=0.5;g.shake=14;g.banner={text:'EVOLVED!',t:2,col:'#ffd34d'};
     sfx('evo',300,0.8,'sawtooth',0.1,900);
@@ -464,6 +503,8 @@ function onKill(e){
   save.stats.kills++;
   if(e.kind==='beast')save.stats.beasts++;else if(e.kind==='hunter')save.stats.hunters++;else if(e.kind==='spirit')save.stats.spirits++;
   const d=ETYPES[e.k];
+  if(save.bes[e.k]===undefined){save.bes[e.k]=0;toasts.push({title:'New bestiary entry',sub:(d.name||BEST.find(b=>b.k===e.k).name),t:3});persist();}
+  save.bes[e.k]++;
   if(g.gems.length>300){
     const old=g.gems.find(m=>m.t===0);
     if(old){old.v+=e.xp;if(!old.mag){old.mag=true;old.mt=0;}}
@@ -1187,7 +1228,7 @@ function menuBg(){
     ctx.fillStyle='rgba(255,250,170,'+a+')';ctx.fillRect(Math.round(x),Math.round(y),3,3);
   }
 }
-function backBtn(label){btn(W/2-90*U,H-SAB-52*U,180*U,42*U,label||'BACK',()=>{state='menu';armed=null;},{size:12*U,th:'wood'});}
+function backBtn(label){btn(W/2-90*U,H-SAB-52*U,180*U,42*U,label||'BACK',()=>{state='menu';armed=null;dexSel=null;},{size:12*U,th:'wood'});}
 function renderMenu(){
   menuBg();
   const ty=H*0.125+SAT*0.5;
@@ -1195,21 +1236,33 @@ function renderMenu(){
   const rw=Math.min(210*U,W-90),rh=26*U,ry=ty+44*U;
   uiFrame(W/2-rw/2,ry-rh/2,rw,rh,'danger',false,false);
   spaced('SURVIVORS',W/2,ry+1,13*U,'#f8efd2',5*U);
-  // hero on the clearing
   const hb=Math.sin(menuT*2)*1.5,hy=H*0.36;
   ctx.fillStyle='rgba(2,8,5,0.45)';ctx.beginPath();ctx.ellipse(W/2,hy+56*U,34*U,9*U,0,0,TAU);ctx.fill();
-  drawPix('huntress',Math.floor(menuT*1.4)%4===1?0:0,W/2,hy+hb,92*U,false,false,1);
-  const bw=Math.min(300*U,W-50),bh=50*U,bx=W/2-bw/2;let by=H*0.505;
+  drawPix('huntress',0,W/2,hy+hb,92*U,false,false,1);
+  const bw=Math.min(300*U,W-50),bx=W/2-bw/2;let by=H*0.495;
+  const avail=H-SAB-62*U-by,bh=clamp((avail-4*U-38*U-5*11*U)/4,36*U,50*U),gp=11*U;
   btn(bx,by,bw,bh+4*U,'PLAY',()=>{state='levels';},{th:'primary',size:20*U});
-  by+=bh+16*U;
+  by+=bh+4*U+gp;
   const shopOK=hasU('shop');
-  btn(bx,by,bw,bh,shopOK?'SHOP':'SHOP LOCKED',()=>{if(shopOK){state='shop';scrollY=0;armed=null;}else{toasts.push({title:'Shop locked',sub:'Survive 2 minutes to unlock',t:3});}},
-    {th:shopOK?'wood':'off',size:12*U,ico:shopOK?'coin':'lock'});
-  by+=bh+12*U;
-  const done=ACH.filter(a=>save.ach[a.id]).length;
-  btn(bx,by,bw,bh,'ACHIEVEMENTS '+done+'/'+ACH.length,()=>{state='ach';scrollY=0;},{th:'stone',size:10.5*U,ico:'star'});
-  by+=bh+12*U;
-  btn(bx,by,bw,40*U,save.mute?'SOUND OFF':'SOUND ON',()=>{save.mute=!save.mute;persist();},{th:'wood',size:10*U});
+  btn(bx,by,bw,bh,shopOK?'SHOP':'SHOP LOCKED',()=>{
+    if(shopOK){state='shop';scrollY=0;armed=null;}
+    else toasts.push({title:'Shop locked',sub:save.ach.first_steps?'Claim "Into the Woods" in Achievements':'Survive 2 minutes to unlock',t:3});
+  },{th:shopOK?'wood':'off',size:12*U,ico:shopOK?'coin':'lock'});
+  by+=bh+gp;
+  const done=ACH.filter(a=>save.ach[a.id]).length,nu=nUnclaimed();
+  btn(bx,by,bw,bh,'ACHIEVEMENTS '+done+'/'+ACH.length,()=>{state='ach';scrollY=0;},{th:nu?'gold':'stone',size:10.5*U,ico:'star',color:nu?'#2a1a05':undefined});
+  if(nu){
+    const pul=1+0.12*Math.sin(menuT*6),r0=11*U*pul,cx0=bx+bw-8*U,cy0=by+3*U;
+    ctx.fillStyle='#090e0b';ctx.beginPath();ctx.arc(cx0,cy0,r0+2,0,TAU);ctx.fill();
+    ctx.fillStyle='#e2403a';ctx.beginPath();ctx.arc(cx0,cy0,r0,0,TAU);ctx.fill();
+    stxt(String(nu),cx0,cy0+1,8.5*U,'#ffffff');
+  }
+  by+=bh+gp;
+  const hw=(bw-gp)/2;
+  btn(bx,by,hw,bh,'GLOSSARY',()=>{state='codex';codexTab='g';scrollY=0;dexSel=null;},{th:'teal',size:10*U});
+  btn(bx+hw+gp,by,hw,bh,'BESTIARY',()=>{state='codex';codexTab='b';scrollY=0;dexSel=null;},{th:'teal',size:10*U});
+  by+=bh+gp;
+  btn(bx,by,bw,38*U,save.mute?'SOUND OFF':'SOUND ON',()=>{save.mute=!save.mute;persist();},{th:'wood',size:10*U});
   const gw=96*U,gyy=H-SAB-34*U;
   uiFrame(W/2-gw/2,gyy-12*U,gw,26*U,'panel');
   icon('coin',W/2-gw/2+18*U,gyy+1*U,16*U);stxt(String(save.gold),W/2-gw/2+32*U,gyy+2*U,12*U,'#ffd34d','left');
@@ -1251,32 +1304,36 @@ function renderLevels(){
 function renderAch(){
   menuBg();dim(0.62);
   ttl('Achievements',W/2,SAT+32*U,38*U,'#ffd86b','center',W-30);
-  const done=ACH.filter(a=>save.ach[a.id]).length;
+  const done=ACH.filter(a=>save.ach[a.id]).length,nu=nUnclaimed();
   txt(done+' / '+ACH.length+' DISCOVERED',W/2,SAT+70*U,8*U,'#b8e0c0');
-  const top=SAT+90*U,bottom=H-SAB-64*U,rw=Math.min(W-24,420),rx=W/2-rw/2,rh=62*U;
-  const sorted=[...ACH.filter(a=>a.vis),...ACH.filter(a=>!a.vis)];
+  let top=SAT+90*U;
+  if(nu>1){btn(W/2-100*U,top-4*U,200*U,34*U,'CLAIM ALL ('+nu+')',()=>{for(const a of ACH)claimAch(a);},{th:'gold',size:10.5*U,color:'#2a1a05'});top+=40*U;}
+  const bottom=H-SAB-64*U,rw=Math.min(W-24,420),rx=W/2-rw/2,rh=62*U;
+  const sorted=[...ACH.filter(a=>save.ach[a.id]&&!save.claimed[a.id]),...ACH.filter(a=>save.claimed[a.id]),...ACH.filter(a=>!save.ach[a.id]&&a.vis),...ACH.filter(a=>!save.ach[a.id]&&!a.vis)];
   const contentH=sorted.length*(rh+10*U);scrollMax=Math.max(0,contentH-(bottom-top));scrollY=clamp(scrollY,0,scrollMax);
   ctx.save();ctx.beginPath();ctx.rect(0,top,W,bottom-top);ctx.clip();
   let y=top-scrollY;
   for(const a of sorted){
     if(y>bottom||y+rh<top){y+=rh+10*U;continue;}
-    const got=!!save.ach[a.id],show=got||a.vis;
-    uiFrame(rx,y,rw,rh,got?'done':(a.vis?'card':'off'),false,true);
+    const got=!!save.ach[a.id],cl=!!save.claimed[a.id],show=got||a.vis;
+    uiFrame(rx,y,rw,rh,got?(cl?'done':'evo'):(a.vis?'card':'off'),false,true);
     const ss=40*U;slot(rx+12*U,y+(rh-ss)/2,ss,got);
     icon(got?'star':'lock',rx+12*U+ss/2,y+rh/2,24*U);
-    const tx=rx+12*U+ss+12*U;
+    const tx=rx+12*U+ss+12*U,tw=rw-(tx-rx)-(got&&!cl?102*U:12*U);
     if(show){
-      txt(a.name,tx,y+17*U,9.5*U,got?'#a8ffb8':'#f6ecd0','left');
-      txt(a.desc,tx,y+34*U,7*U,'#cdd6c0','left');
+      txt(a.name,tx,y+17*U,9.5*U,got?(cl?'#a8ffb8':'#ffe58a'):'#f6ecd0','left');
+      const dl=wrap(a.desc,tw,7);txt(dl[0],tx,y+34*U,7*U,'#cdd6c0','left');
       txt('REWARD: '+a.rwt,tx,y+49*U,6.5*U,got?'#ffd34d':'#b8a470','left');
     }else{
       txt('???',tx,y+24*U,10*U,'#8a928e','left');
       txt('A SECRET ACHIEVEMENT',tx,y+43*U,7*U,'#707873','left');
     }
+    if(got&&!cl)btn(rx+rw-92*U,y+rh/2-17*U,80*U,34*U,'CLAIM',()=>claimAch(a),{th:'primary',size:10*U});
     y+=rh+10*U;
   }
   ctx.restore();
   backBtn();
+  renderToasts();
 }
 function renderShop(){
   menuBg();dim(0.62);
@@ -1323,6 +1380,109 @@ function renderShop(){
   }
   ctx.restore();
   backBtn();
+}
+/* ---- glossary / bestiary ---- */
+let codexTab='g',dexSel=null;
+function achFor(rw){return ACH.find(a=>a.rw===rw)||null;}
+function glossSections(){
+  const wk=['bow','axe','thorn','wisp'],ev=[];
+  for(const k of wk)for(const e of WDEF[k].evos)ev.push(e);
+  return[
+    {title:'WEAPONS',items:wk.map(k=>({kind:'w',key:k,name:WDEF[k].name,icon:WDEF[k].icon,found:!!save.seen.w[k],ach:WDEF[k].unl?achFor(WDEF[k].unl):null,
+      lines:WDEF[k].lv.map((t,i)=>'Lv'+(i+1)+': '+t),free:!WDEF[k].unl}))},
+    {title:'WEAPON EVOLUTIONS',items:ev.map(k=>({kind:'w',key:k,name:EVO[k].name,icon:WDEF[EVO[k].base].icon,found:!!save.seen.w[k],ach:achFor('evo'),lines:[EVO[k].desc,'Evolves from the '+WDEF[EVO[k].base].name+'.'],evo:true}))},
+    {title:'UPGRADES',items:Object.keys(PASS).map(k=>({kind:'p',key:k,name:PASS[k].name,icon:PASS[k].icon,found:!!save.seen.p[k],ach:PASS[k].unl?achFor(PASS[k].unl):null,lines:[PASS[k].desc],free:!PASS[k].unl}))}
+  ];
+}
+function bestSections(){
+  const mk=cat=>BEST.filter(b=>b.cat===cat).map(b=>({kind:'e',key:b.k,name:ETYPES[b.k].name||b.name,icon:null,spr:ETYPES[b.k].spr,found:save.bes[b.k]!==undefined,kills:save.bes[b.k]||0,cat:b.cat,lore:b.lore,boss:b.cat==='BOSS'}));
+  return[{title:'BEASTS',items:mk('BEAST')},{title:'HUNTERS',items:mk('HUNTER')},{title:'SPIRITS',items:mk('SPIRIT')},{title:'BOSSES',items:mk('BOSS')}];
+}
+function milestoneLines(it){
+  // what to show when an unfound entry is tapped: its milestone, or ??? when that milestone is secret
+  let a=null,fallback;
+  if(it.kind==='e'){a=BEST_ACH.map(id=>ACH.find(x=>x.id===id)).find(x=>!save.ach[x.id])||null;fallback=['Defeat this enemy in a run.'];}
+  else{a=it.ach;fallback=['Find this by levelling up in a run.'];}
+  if(!a)return{title:'???',lines:fallback};
+  if(!a.vis&&!save.ach[a.id])return{title:'???',lines:['???']};
+  const st=save.claimed[a.id]?'UNLOCKED':(save.ach[a.id]?'EARNED: CLAIM IT IN ACHIEVEMENTS':'LOCKED');
+  const lines=[(it.kind==='e'?'MILESTONE':'UNLOCKED BY')+': '+a.name,a.desc,'REWARD: '+a.rwt,st];
+  if(save.claimed[a.id]&&it.kind!=='e')lines.push('Now available. Find it by levelling up.');
+  return{title:'???',lines};
+}
+function drawCodexIcon(it,cx,cy,box,big){
+  if(!it.found){txt('?',cx,cy+box*0.03,box*0.55,'#3c4843');return;}
+  const t=Math.floor(menuT*6)%4;
+  if(it.kind==='e'){
+    const sp=SPR[it.spr],m=Math.max(sp.w,sp.h),pu=box/m,S=sp.w*pu;
+    drawPix(it.spr,t,cx,cy,S,false,it.found?false:2,1);
+  }else{
+    const nm='ic_'+it.icon,sp=SPR[nm],S=sp.w*(box/Math.max(sp.w,sp.h));
+    drawPix(nm,0,cx,cy,S,false,it.found?false:2,1);
+  }
+}
+function renderCodex(){
+  menuBg();dim(0.66);
+  ttl(codexTab==='g'?'Glossary':'Bestiary',W/2,SAT+32*U,40*U,'#ffd86b','center',W-30);
+  const secs=codexTab==='g'?glossSections():bestSections();
+  let tot=0,fnd=0;for(const s of secs)for(const it of s.items){tot++;if(it.found)fnd++;}
+  const tw=Math.min(W-30,360),tx=W/2-tw/2,thh=34*U;
+  btn(tx,SAT+58*U,tw/2-4*U,thh,'GLOSSARY',()=>{codexTab='g';scrollY=0;dexSel=null;},{th:codexTab==='g'?'primary':'wood',size:9.5*U});
+  btn(tx+tw/2+4*U,SAT+58*U,tw/2-4*U,thh,'BESTIARY',()=>{codexTab='b';scrollY=0;dexSel=null;},{th:codexTab==='b'?'primary':'wood',size:9.5*U});
+  txt('FOUND '+fnd+' / '+tot,W/2,SAT+58*U+thh+16*U,8*U,'#b8e0c0');
+  const top=SAT+58*U+thh+30*U,bottom=H-SAB-64*U,gap=10*U,cols=3,cw=(tw-gap*(cols-1))/cols,chh=cw*1.08;
+  // layout pass
+  let yy=0;const lay=[];
+  for(const s of secs){
+    lay.push({hd:s.title,y:yy});yy+=26*U;
+    for(let i=0;i<s.items.length;i++){lay.push({it:s.items[i],x:(i%cols)*(cw+gap),y:yy+Math.floor(i/cols)*(chh+gap)});}
+    yy+=Math.ceil(s.items.length/cols)*(chh+gap)+8*U;
+  }
+  scrollMax=Math.max(0,yy-(bottom-top));scrollY=clamp(scrollY,0,scrollMax);
+  ctx.save();ctx.beginPath();ctx.rect(0,top,W,bottom-top);ctx.clip();
+  for(const L of lay){
+    const y=top+L.y-scrollY;
+    if(L.hd){
+      if(y>bottom||y<top-30*U)continue;
+      txt(L.hd,tx+2,y+10*U,8.5*U,'#d8c88a','left');ctx.fillStyle='rgba(184,146,76,0.5)';ctx.fillRect(tx,y+20*U,tw,2);continue;
+    }
+    if(y>bottom||y+chh<top)continue;
+    const it=L.it,x=tx+L.x;
+    const selectable=!dexSel;
+    if(selectable)btn(x,y,cw,chh,'',()=>{dexSel=it;},{th:it.found?(it.evo||it.boss?'evo':'card'):'off'});
+    else uiFrame(x,y,cw,chh,it.found?(it.evo||it.boss?'evo':'card'):'off',false,true);
+    const box=cw*0.52;
+    drawCodexIcon(it,x+cw/2,y+chh*0.42,box,false);
+    if(it.found){
+      const nm=wrap(it.name,cw-10*U,6.5*U);
+      txt(nm[0],x+cw/2,y+chh-(nm[1]?20:15)*U,6.5*U,'#f6ecd0');if(nm[1])txt(nm[1],x+cw/2,y+chh-9*U,6.5*U,'#f6ecd0');
+    }else txt('???',x+cw/2,y+chh-14*U,8*U,'#6a746f');
+  }
+  ctx.restore();
+  if(dexSel){
+    const it=dexSel;
+    buttons.length=0;buttons.push({x:0,y:0,w:W,h:H,fn:()=>{dexSel=null;}});
+    dim(0.55);
+    const mw=Math.min(W-36,340),mh=Math.min(H-SAB-SAT-120*U,310*U),mx=W/2-mw/2,my=Math.max(SAT+40*U,(H-mh)/2);
+    uiFrame(mx,my,mw,mh,it.found&&(it.evo||it.boss)?'evo':'panel',false,true);
+    const bs=64*U;slot(mx+mw/2-bs/2,my+16*U,bs,it.found);
+    drawCodexIcon(it,mx+mw/2,my+16*U+bs/2,bs-16*U,true);
+    let ly=my+16*U+bs+24*U;
+    if(it.found){
+      ttl(it.name,mx+mw/2,ly,26*U,'#ffd86b','center',mw-30);ly+=30*U;
+      const lines=[];
+      if(it.kind==='e'){txt(it.cat+'   DEFEATED '+it.kills,mx+mw/2,ly,8*U,'#a9c4b0');ly+=22*U;for(const l of wrap(it.lore,mw-40*U,8))lines.push(l);}
+      else for(const l of it.lines)for(const w2 of wrap(l,mw-40*U,7.5))lines.push(w2);
+      for(const l of lines){if(ly>my+mh-34*U)break;txt(l,mx+mw/2,ly,7.5*U,'#d9dcc6');ly+=15*U;}
+    }else{
+      const m=milestoneLines(it);
+      ttl(m.title,mx+mw/2,ly,30*U,'#8a928e','center',mw-30);ly+=34*U;
+      m.lines.forEach((l,i)=>{for(const w2 of wrap(l,mw-40*U,7.5)){if(ly>my+mh-34*U)return;txt(w2,mx+mw/2,ly,7.5*U,i===0&&l!=='???'?'#ffd86b':(l==='???'?'#8a928e':'#d9dcc6'));ly+=15*U;}});
+    }
+    txt('TAP TO CLOSE',mx+mw/2,my+mh-16*U,7*U,'#8a928e');
+  }
+  if(!dexSel)backBtn();
+  renderToasts();
 }
 function renderLevelUp(){
   const g=G;
@@ -1385,7 +1545,7 @@ function renderOver(){
   dim(0.8);
   const rows=[['SURVIVED',fmtTime(g.t)+(r.newBest?' NEW BEST':'')],['KILLS',String(g.kills)],['LEVEL',String(g.p.level)],['GOLD EARNED','+'+r.gold]];
   const na=Math.min(4,g.newAch.length),pw=Math.min(W-30,360),px=W/2-pw/2,py=H*0.08;
-  const innerH=96*U+rows.length*28*U+(na?34*U+na*18*U:0)+6*U;
+  const innerH=96*U+rows.length*28*U+(na?48*U+na*18*U:0)+6*U;
   uiFrame(px,py,pw,innerH+20*U,'panel',false,true);
   ttl(r.win?'Sunrise!':'You Fell',W/2,py+46*U,50*U,r.win?'#ffd86b':'#ff7a6a','center',pw-30);
   let y=py+96*U;
@@ -1394,7 +1554,7 @@ function renderOver(){
     ctx.fillStyle='rgba(184,146,76,0.35)';ctx.fillRect(px+20*U,y+14*U,pw-40*U,1);y+=28*U;
   }
   if(na){
-    y+=10*U;txt('UNLOCKED THIS RUN',W/2,y,8*U,'#ffd34d');y+=20*U;
+    y+=10*U;txt('EARNED THIS RUN',W/2,y,8*U,'#ffd34d');y+=15*U;txt('CLAIM THEM IN ACHIEVEMENTS',W/2,y,6*U,'#a9c4b0');y+=18*U;
     for(const a of g.newAch.slice(0,4)){txt(a.name+': '+a.rwt,W/2,y,6.5*U,'#9dffb0');y+=18*U;}
   }
   const bw=Math.min(280*U,W-60),bh=48*U,bx=W/2-bw/2;
@@ -1423,6 +1583,7 @@ function frame(ts){
   else if(state==='levels')renderLevels();
   else if(state==='ach')renderAch();
   else if(state==='shop')renderShop();
+  else if(state==='codex')renderCodex();
   else if(G){
     renderWorld();renderHUD();
     if(state==='levelup')renderLevelUp();
@@ -1437,7 +1598,7 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 addEventListener('resize',resize);
 resize();
 requestAnimationFrame(frame);
-window.__nf={get state(){return state;},get G(){return G;},newGame,update,choose,save,set state(v){state=v;},ACH,checkAch,openLevelUp,endRun,hasU,unlockAch};
+window.__nf={claimAch,markSeen,get codexTab(){return codexTab;},set codexTab(v){codexTab=v;},get dexSel(){return dexSel;},set dexSel(v){dexSel=v;},get state(){return state;},get G(){return G;},newGame,update,choose,save,set state(v){state=v;},ACH,checkAch,openLevelUp,endRun,hasU,unlockAch};
 })();
 
 </script>
