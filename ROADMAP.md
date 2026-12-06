@@ -94,4 +94,4 @@ Save export/import + GitHub sync, second playable character, secret content. (Le
 
 ## Batch 13: Starting weapon (0.38)
 - [x] Trail screen has a row of unlocked weapons; pick which one you start a run with (saved as startW). Shows once you own 2+ weapons.
-- Needs owner's eyes: are some starters too strong/weak vs the bow? (Only smoke-tested, no win-rate sim per starter yet.)
+- Sim per starter (mid unlocks, good bot, 8 seeds each, STARTW env in tests/balance.js): average death 457-584s for every weapon, 0-2 of 8 survive to 16 min. No starter stands out vs the bow, so no rebalance.
