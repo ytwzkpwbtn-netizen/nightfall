@@ -80,3 +80,8 @@ Save export/import + GitHub sync, second playable character, secret content. (Le
 - Batch 7a: new enemies (Dire Spider webs, Trapper bear traps, Druid heals) and mini-bosses at 3:00 / 8:00. Sim: mid-unlock win rate about 33%, was 40%. Do they feel fair?
 
 - Level 2 (0.30): is it fair? Bot wins ~3/8 with mid unlocks. Boss fights (Necromancer horde rings, Lich Soul Drain) and the new music theme need a real playthrough and a listen.
+
+
+## Batch 11: Layout rework (0.32-0.35)
+- [x] Every screen has its own material and layout: signpost menu, trail map, chalkboard stats, settings list, tarot level-up, disc pause, tombstone game over, sunrise victory, rune-stone shop, medal wall, index-card glossary, polaroid bestiary, boxless HUD, paper toasts.
+- Needs owner's eyes: tap-target sizes on the signpost planks, readability of small card text on the level-up cards, HUD readability over busy ground.
