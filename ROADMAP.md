@@ -44,15 +44,15 @@ Manager rules: work top to bottom, one batch at a time, ship each batch live, th
 
 ## Batch 8: Menus and meta polish
 - [ ] Main menu overhaul: animated parallax forest, hero idle animation, logo shimmer, better button layout
-- [ ] Settings screen: music / SFX volume sliders, screen shake toggle, damage numbers toggle, left-handed joystick
-- [ ] Stats page: total kills, best time, runs, favourite weapon, most-defeated enemy
+- [x] Settings screen: music / SFX volume (10-step), music and SFX on/off, screen shake, damage numbers, low effects mode (joystick is floating so left-handed not needed)
+- [x] Stats page (menu: STATS) with runs, combat, collection, favourite weapon
 - [ ] Run summary screen redesign: kills, damage by weapon, items collected, gold breakdown, new-unlock callouts
 - [ ] Pause menu polish and in-run weapon/passive list with levels
 - [ ] First-run tutorial hints (move, auto-attack, collect gems) shown only once
 
 ## Batch 9: Performance and reliability
 - [ ] Profile headless frame cost with 300+ enemies; cull off-screen draw work and cap particles on slow devices
-- [ ] Quality toggle (low / high) saved in settings
+- [x] Low effects mode in settings (caps particles at 50, fewer motes)
 - [ ] Save safety: validate and migrate saves so new fields never break old data; protect against corrupted localStorage
 - [ ] Offline/PWA check: service worker update flow, "new version ready" toast
 - [ ] Automated regression: extend tests (all weapons, all evolutions, all events, menus render) and run before every deploy
