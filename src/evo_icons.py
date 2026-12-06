@@ -81,13 +81,31 @@ def tempest():
     g.line(8,5,6.5,7.5,'y');g.line(6.5,7.5,8.5,7.5,'y');g.line(8.5,7.5,7,11,'y');g.p(7,10,'Y')
     g.p(10,8,'p');g.p(11,10,'p');g.p(10,6,'p')
     return pal,g.rows()
-ICONS={'stormbow':stormbow,'skyfall':skyfall,'hatchets':hatchets,'briar':briar,'choir':choir,'sunbeacon':sunbeacon,'moonstorm':moonstorm,'tempest':tempest}
+def lightswarm():
+    g=G();pal=dict(y='#ffe066',Y='#fff6b0',c='#7fe0ff',w='#ffffff',d='#2a3a30',t='#2fb8a0')
+    for (x,y) in [(3,3),(8,5),(4,8)]:
+        g.disc(x,y,1.6,'y');g.p(x,y,'Y');g.p(x-2,y-1,'c');g.p(x+2,y-1,'c');g.p(x-2,y,'w');g.p(x+2,y,'w')
+        g.p(x,y+2,'d')
+    g.p(0,0,'t');g.p(11,1,'t');g.p(10,10,'t');g.p(1,11,'t');g.p(6,1,'Y');g.p(10,7,'Y');g.p(1,6,'Y')
+    g.arc(5.5,5.5,5.2,200,250,'t');g.arc(5.5,5.5,5.2,20,70,'t')
+    return pal,g.rows()
+def plaguebloom():
+    g=G();pal=dict(g='#6bbf4a',G='#a8e86a',d='#2a6a32',p='#e070c0',P='#ffb0e8',y='#ffd34d')
+    import math
+    for a in range(0,360,60):
+        g.disc(5.5+math.cos(math.radians(a))*3.3,5.5+math.sin(math.radians(a))*3.3,1.7,'p')
+    g.disc(5.5,5.5,2.6,'g');g.disc(5.5,5.5,1.6,'y');g.p(5,5,'P')
+    for (x,y) in [(0,1),(11,0),(0,10),(11,11),(5,0),(5,11)]:
+        g.p(x,y,'G')
+    g.p(1,5,'d');g.p(10,5,'d')
+    return pal,g.rows()
+ICONS={'stormbow':stormbow,'skyfall':skyfall,'hatchets':hatchets,'briar':briar,'choir':choir,'sunbeacon':sunbeacon,'moonstorm':moonstorm,'tempest':tempest,'lightswarm':lightswarm,'plaguebloom':plaguebloom}
 def add_all(add):
     for k,f in ICONS.items():
         pal,rows=f();add('ic_'+k,pal,[rows],12,12)
 if __name__=='__main__':
     from PIL import Image
-    sheet=Image.new('RGB',(8*12*10+9*8,12*10+16),(30,50,34))
+    sheet=Image.new("RGB",(len(ICONS)*128+16,12*10+16),(30,50,34))
     for i,(k,f) in enumerate(ICONS.items()):
         pal,rows=f()
         for y,r in enumerate(rows):

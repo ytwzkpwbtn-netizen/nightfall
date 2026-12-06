@@ -37,10 +37,10 @@ Manager rules: work top to bottom, one batch at a time, ship each batch live, th
 
 ## Batch 7: Content depth (forest theme: beasts, hunters, spirits)
 - [x] 3 new forest enemies: Dire Spider (fast, spits webs that slow you), Hunter Trapper (drops bear traps that root you), Druid (spirit that summons vines / heals nearby enemies); each with bestiary entry and elite variants
-- [ ] 2 more weapons: Firefly Swarm (seeking light motes) and Spore Cloud (poison aura); each 7 levels + major buffs at 4/7 + evolution + sprites
+- [x] 2 more weapons: Firefly Swarm (seeking lights, burst at 7, evo Aurora Swarm) and Spore Cloud (poison aura, spreads on death at 7, evo Plague Bloom)
 - [x] Mini-bosses: Spider Queen at 3:00 (webs, summons spiders), Hound Master at 8:00 (dashes, summons wolves)
 - [x] More events: Blood Moon (faster enemies, 2x XP), Fog (reduced vision), Treasure Goblin (chase it for a chest)
-- [ ] 6 more achievements with icons covering new content, plus a secret one or two
+- [x] 6 more achievements with icons (2 weapon unlocks, 2 mini-boss, 2 kill counts; trapper and druid ones are secret)
 
 ## Batch 8: Menus and meta polish
 - [ ] Main menu overhaul: animated parallax forest, hero idle animation, logo shimmer, better button layout

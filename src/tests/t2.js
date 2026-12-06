@@ -21,9 +21,9 @@ step(5);
 for(const s of ['menu','levels','ach','shop']){nf.state=s;step(3);}
 nf.state='menu';
 // give unlocks to test everything
-if(mode==='god'||mode==='wtest'){for(const k of ['shop','evo','level2','weapon:axe','weapon:thorn','weapon:wisp','weapon:lantern','weapon:crescent','weapon:storm','passive:regen','passive:haste'])nf.save.unl[k]=1;}
+if(mode==='god'||mode==='wtest'){for(const k of ['shop','evo','level2','weapon:axe','weapon:thorn','weapon:wisp','weapon:lantern','weapon:crescent','weapon:storm','weapon:firefly','weapon:spore','passive:regen','passive:haste'])nf.save.unl[k]=1;}
 if(mode==='wtest'){
-  for(const id of ['bow','axe','thorn','wisp','lantern','crescent','storm'])for(const [stage,lvl] of [[0,1],[0,7],[1,4]]){
+  for(const id of ['bow','axe','thorn','wisp','lantern','crescent','storm','firefly','spore'])for(const [stage,lvl] of [[0,1],[0,7],[1,4]]){
     nf.newGame(false);const g=nf.G;g.weapons={};g.weapons[id]={id,stage,lvl,t:0.1,a:0};g.t=240;g.p.hp=g.p.maxHp=1e9;g.nextEvent=1e9;g.bossIdx=99;g.nextCycle=1e9;g.nextSwarm=1e9;
     let e0=0;try{for(let i=0;i<60*20;i++){step(1);if(nf.state==='levelup'){g.lvlDelay=0;nf.state='play';g.pending=0;}}}catch(e){console.log('ERR',id,stage,lvl,e.stack);e0=1;}
     console.log(id.padEnd(9),'stage',stage,'lvl',lvl,'kills in 20s',g.kills,e0?'ERROR':'');

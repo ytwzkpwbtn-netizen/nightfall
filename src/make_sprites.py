@@ -720,6 +720,24 @@ icon('clover', dict(g='#3fae52', G='#7be08a', d='#1f6a2e'), [
 ".gGGgGGg",
 "..gg.gd.",
 "......d."])
+icon('firefly', dict(y='#ffe066', Y='#fff6b0', w='#bfe8ff', d='#2a3a30', g='#7fe0a0'), [
+"........",
+".w....w.",
+"wwy..yww",
+".wyYYyw.",
+"..yYYy..",
+"...dd...",
+"....g...",
+"........"])
+icon('spore', dict(g='#6bbf4a', G='#a8e86a', d='#2a6a32', p='#e070c0', P='#ffb0e8'), [
+"..GGG...",
+".GggGG..",
+"GgggggG.",
+"GgpgggGp",
+".gggpgG.",
+"..ggg.pP",
+".p..dd..",
+"........"])
 icon('paw', dict(p='#ff8a78', d='#a84036'), [
 "........",
 ".pp..pp.",

@@ -20,7 +20,7 @@ function step(n){for(let i=0;i<n;i++){ts+=16.7;const f=raf;raf=null;f(ts);}}
 
 const SKILL=process.env.SKILL||'good',UNL=process.env.UNL||'fresh',MAXMIN=+(process.env.MINUTES||16);
 step(5);nf.state='menu';
-if(UNL==='mid'){for(const k of ['shop','evo','level2','weapon:axe','weapon:thorn','weapon:wisp','weapon:lantern','weapon:crescent','weapon:storm','passive:regen','passive:haste'])nf.save.unl[k]=1;nf.save.shop={hp:[0,3],dmg:[0,3],spd:[0,2],mag:[0,2],xp:[0,2],gold:[0,0]};}
+if(UNL==='mid'){for(const k of ['shop','evo','level2','weapon:axe','weapon:thorn','weapon:wisp','weapon:lantern','weapon:crescent','weapon:storm','weapon:firefly','weapon:spore','passive:regen','passive:haste'])nf.save.unl[k]=1;nf.save.shop={hp:[0,3],dmg:[0,3],spd:[0,2],mag:[0,2],xp:[0,2],gold:[0,0]};}
 nf.newGame(false);
 const per=SKILL==='good'?10:30;let mv={x:0,y:0},lastHp=null,hpLost=0;const rows=[];let dead=-1;
 function decide(){
