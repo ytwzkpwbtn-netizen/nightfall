@@ -1,4 +1,4 @@
-const VERSION='0.35';
+const VERSION='0.36';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -608,7 +608,7 @@ function newGame(endlessMode,lv){
     bossIdx:0,nextSwarm:40,nextCycle:WIN_TIME+180,cycleI:0,pending:0,chests:0,chest:false,opts:[],lvlDelay:0,
     banner:null,boss:null,frenzy:0,nextEvent:100+Math.random()*30,achT:0.5,saveT:10,won:false,endless:!!endlessMode,newAch:[],
     still:0,hint:save.runs===0?5:0,
-    run:{hits:0,maxStill:0,maxed:false,evolved:0,stage2:false,coins:0,boss:{boar:0,captain:0,stag:0,queen:0,hound:0,gknight:0,necro:0,lich:0}}};
+    run:{dmgW:{},hits:0,maxStill:0,maxed:false,evolved:0,stage2:false,coins:0,boss:{boar:0,captain:0,stag:0,queen:0,hound:0,gknight:0,necro:0,lich:0}}};
   joy=null;scrollY=0;state='play';
   markSeen('w','bow');
 }
@@ -667,8 +667,12 @@ function choose(o){
   else if(o.kind==='evo'){
     const w=g.weapons[o.key];markSeen('w',WDEF[o.key].evos[w.stage]);w.stage++;w.lvl=1;w.t=0.2;
     g.run.evolved++;if(w.stage>=2)g.run.stage2=true;
-    g.flash=0.5;g.shake=14;g.banner={text:'EVOLVED!',t:2,col:'#ffd34d'};
+    const en2=EVO[WDEF[o.key].evos[w.stage-1]];
+    g.flash=0.6;g.shake=10;g.hitstop=0.1;g.slowT=0.7;g.banner={text:'EVOLVED: '+(en2?en2.name:''),t:2.6,col:'#ffd34d'};
     sfx('evo',300,0.8,'sawtooth',0.1,900);
+    [[0.12,523],[0.24,659],[0.36,784],[0.5,1047]].forEach(([dl,f])=>setTimeout(()=>sfx('evo2',f,0.28,'triangle',0.07,40),dl*1000));
+    for(let i=0;i<4;i++)g.fx.push({k:'ring',x:p.x,y:p.y,r0:6,r1:90+i*55,t:0.5+i*0.14,max:0.5+i*0.14,c:i%2?'#ffd34d':'#ffffff',w:4-i*0.6});
+    for(let i=0;i<34;i++){const a=Math.random()*TAU,s=rnd(60,200);g.parts.push({x:p.x,y:p.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,gy:140,t:0.9,max:0.9,c:i%3?'#ffd34d':'#fff6c8',r:rnd(1.8,3.4)});}
   }else if(o.kind==='heal'){healP(p.maxHp*0.3);}
   else if(o.kind==='cfull'){healP(p.maxHp);}
   else if(o.kind==='cgold'){g.coins+=30;g.run.coins+=30;addFloat(p.x,p.y-24,'+30','#ffd34d');}
@@ -851,6 +855,7 @@ function hurt(e,dmg,kx,ky,kb){
   if(e.armor)dmg*=1-e.armor;
   if(!noCrit&&!e.boss&&Math.random()<0.08){crit=true;dmg*=1.8;}
   else if(!noCrit&&e.boss&&Math.random()<0.05){crit=true;dmg*=1.8;}
+  if(curW){const dw=G.run.dmgW;dw[curW]=(dw[curW]||0)+Math.min(dmg,Math.max(0,e.hp));}
   e.hp-=dmg;e.flash=0.08;if(crit){e.flash=0.14;G.hitstop=Math.max(G.hitstop||0,0.035);}
   if(kb){const m=e.boss?0.1:1;e.kx+=kx*kb*m;e.ky+=ky*kb*m;}
   if(!dotQuiet)addFloat(e.x+rnd(-6,6),e.y-e.r,Math.round(dmg),crit?'#ffd34d':'#ffffff',crit);
@@ -858,6 +863,21 @@ function hurt(e,dmg,kx,ky,kb){
     G.parts.push({x:e.x,y:e.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0.2,max:0.2,c:i?'#fff1b0':'#ffffff',r:1.8});}
   if(!dotQuiet)sfx('hit',180,0.05,'square',0.03,-60);
   if(e.hp<=0){e.dead=true;onKill(e);}
+}
+function deathFx(e,d){
+  const g=G;if(g.parts.length>=PC()+10)return;
+  const b=BEST.find(x=>x.k===e.k),cat=b?b.cat:'BEAST',n=e.boss?22:e.el?9:5,P=(o)=>g.parts.push(o);
+  if(cat==='SPIRIT'){
+    for(let i=0;i<n+2;i++)P({x:e.x+rnd(-8,8),y:e.y+rnd(-6,6),vx:rnd(-14,14),vy:rnd(-70,-28),t:0.75,max:0.75,c:i%3?'#cdeeff':d.col,r:rnd(1.4,2.6)});
+    g.fx.push({k:'ring',x:e.x,y:e.y,r0:4,r1:26,t:0.3,max:0.3,c:'#bfeaff',w:2});
+  }else if(cat==='UNDEAD'){
+    for(let i=0;i<n+3;i++){const a=rnd(-Math.PI*0.95,-Math.PI*0.05),s=rnd(60,150);P({x:e.x,y:e.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,gy:420,t:0.6,max:0.6,c:i%2?'#e8e0c8':'#b5ac90',r:rnd(1.6,2.8)});}
+  }else if(cat==='HUNTER'){
+    for(let i=0;i<n+1;i++){const a=Math.random()*TAU,s=rnd(30,90);P({x:e.x,y:e.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-25,gy:150,t:0.55,max:0.55,c:i%3===0?d.col:i%3===1?'#5f9a52':'#8a6a3e',r:rnd(1.6,2.8)});}
+  }else{
+    for(let i=0;i<n;i++){const a=Math.random()*TAU,s=rnd(40,130);P({x:e.x,y:e.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0.45,max:0.45,c:d.col,r:rnd(1.5,3)});}
+    for(let i=0;i<3;i++)P({x:e.x+rnd(-8,8),y:e.y+6,vx:rnd(-24,24),vy:rnd(-28,-8),t:0.5,max:0.5,c:'#b8a47c',r:rnd(2.4,3.6)});
+  }
 }
 function onKill(e){
   const g=G;g.kills++;
@@ -904,10 +924,7 @@ function onKill(e){
     else if(r<0.062)g.gems.push({x:e.x+6,y:e.y,v:0,t:2,mag:false});
     else if(g.t>45&&r<0.0715)g.gems.push({x:e.x+6,y:e.y,v:0,t:4+Math.floor(Math.random()*4),mag:false});
   }
-  if(g.parts.length<PC()+10)for(let i=0;i<5;i++){
-    const a=Math.random()*TAU,s=rnd(40,130);
-    g.parts.push({x:e.x,y:e.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0.45,max:0.45,c:d.col,r:rnd(1.5,3)});
-  }
+  deathFx(e,d);
   sfx('kill',300,0.08,'triangle',0.04,-150);
 }
 function nearest(x,y,maxD){
@@ -915,13 +932,13 @@ function nearest(x,y,maxD){
   for(const e of G.enemies){if(e.dead)continue;const dx=e.x-x,dy=e.y-y,d=dx*dx+dy*dy;if(Math.abs(dx)>VW*0.5+14||Math.abs(dy)>VH*0.5+14)continue;if(d<bd){bd=d;best=e;}}
   return best;
 }
-let lastHitBy='',curSrc='';
+let lastHitBy='',curSrc='',curW='';
 const ename=k=>{const d=ETYPES[k];if(!d)return k;if(d.name)return d.name;const b=BEST.find(x=>x.k===k);return b?b.name:d.spr;};
 function hurtPlayer(dmg,who){
   const g=G,p=g.p;
   if(who)lastHitBy=who;
   if(p.shield>0)return;
-  dmg*=1-(p.armor||0);p.hp-=dmg;p.inv=0.75;g.run.hits++;g.shake=Math.max(g.shake,6);g.hurtT=0.4;
+  dmg*=1-(p.armor||0);p.hp-=dmg;p.inv=0.75;g.run.hits++;g.shake=Math.max(g.shake,4.5);g.hurtT=0.4;
   if(g.parts.length<PC())for(let i=0;i<8;i++){const a=Math.random()*TAU,s=rnd(50,130);g.parts.push({x:p.x,y:p.y-4,vx:Math.cos(a)*s,vy:Math.sin(a)*s-20,t:0.4,max:0.4,c:i%2?'#e2403a':'#ffb0a0',r:2});}
   addFloat(p.x,p.y-18,Math.round(dmg),'#ff5555');
   sfx('hurt',140,0.2,'sawtooth',0.07,-80);
@@ -1097,9 +1114,10 @@ function wispPos(w,i){
 }
 function updWeapons(dt){
   for(const k in G.weapons){
-    const w=G.weapons[k];
+    const w=G.weapons[k];curW=k;
     if(k==='bow')updBow(w,dt);else if(k==='axe')updAxe(w,dt);else if(k==='thorn')updThorn(w,dt);else if(k==='wisp')updWisp(w,dt);else if(k==='lantern')updLantern(w,dt);else if(k==='crescent')updCrescent(w,dt);else if(k==='storm')updStorm(w,dt);else if(k==='firefly')updFirefly(w,dt);else if(k==='spore')updSpore(w,dt);
   }
+  curW='';
 }
 
 /* ================= UPDATE ================= */
@@ -1375,7 +1393,7 @@ function update(dt){
   }
   for(const f of g.fx)f.t-=dt;compact(g.fx,f=>f.t>0);
   for(const f of g.floats){f.t-=dt;f.y-=28*dt;}compact(g.floats,f=>f.t>0);
-  for(const q of g.parts){q.t-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;}compact(g.parts,q=>q.t>0);
+  for(const q of g.parts){q.t-=dt;if(q.gy)q.vy+=q.gy*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;}compact(g.parts,q=>q.t>0);
 
   for(let i=toasts.length-1;i>=0;i--){toasts[i].t-=dt;if(toasts[i].t<=0)toasts.splice(i,1);}
   g.achT-=dt;if(g.achT<=0){g.achT=0.5;checkAch();}
@@ -1747,7 +1765,7 @@ function drawLightWorld(cam,t){
 function shadow(x,y,S,fy){ctx.fillStyle='rgba(0,0,0,0.3)';ctx.beginPath();ctx.ellipse(x,y+(fy===undefined?S*0.38:fy),S*0.34,S*0.12,0,0,TAU);ctx.fill();}
 function renderWorld(){
   const g=G,p=g.p,cam=g.cam;
-  const shk=save.noshake?0:g.shake,sx=shk>0?rnd(-shk,shk)*0.5:0,sy=shk>0?rnd(-shk,shk)*0.5:0;
+  const shk=save.noshake?0:Math.min(g.shake,12),shA=shk*0.34*(0.55+0.45*Math.min(1,shk/7)),sx=shk>0?Math.sin(menuT*63)*shA:0,sy=shk>0?Math.cos(menuT*51+1)*shA:0;
   ctx.save();
   ctx.scale(Z,Z);
   ctx.translate(-cam.x+sx,-cam.y+sy);
@@ -2959,7 +2977,8 @@ function renderOver(){
   dim(0.82);
   const rows=[['SURVIVED',g.t,'time'],['KILLS',g.kills,'n'],['LEVEL',g.p.level,'n'],['GOLD EARNED',r.gold,'gold']];
   const na=Math.min(4,g.newAch.length),pw=Math.min(W-40,320*U),px=W/2-pw/2,py=SAT+14*U,ha=Math.min(72*U,pw*0.22);
-  const bodyH=ha+34*U+40*U+rows.length*28*U+92*U+(na?48*U+na*17*U:0)+30*U;
+  const dwT=Object.keys(g.run.dmgW||{}).reduce((a,k)=>a+g.run.dmgW[k],0),dwK=Object.keys(g.run.dmgW||{}).sort((a,b)=>g.run.dmgW[b]-g.run.dmgW[a])[0],dwOK=dwT>50&&dwK&&g.weapons[dwK];
+  const bodyH=ha+34*U+40*U+rows.length*28*U+92*U+(dwOK?26*U:0)+(na?48*U+na*17*U:0)+30*U;
   popBegin(stateT,W/2,py+bodyH/2);
   const P=STONES.grave;
   tomb(px,py,pw,bodyH,ha,P,3);
@@ -2981,7 +3000,8 @@ function renderOver(){
     ctx.restore();
     y+=28*U;ri++;
   }
-  {const k=clamp((stateT-1.0)/0.4,0,1);ctx.save();ctx.globalAlpha=k;loadout(W/2,y+30*U,36*U);ctx.restore();y+=92*U;}
+  {const k=clamp((stateT-1.0)/0.4,0,1);ctx.save();ctx.globalAlpha=k;loadout(W/2,y+30*U,36*U);ctx.restore();y+=92*U;
+    if(dwOK){ctx.save();ctx.globalAlpha=k;etch('MOST DAMAGE',px+30*U,y-12*U,7.4*U,'#23202f','left',P.hl);etch(wName(g.weapons[dwK])+'  '+Math.round(g.run.dmgW[dwK]/dwT*100)+'%',px+pw-30*U,y-12*U,8.4*U,'#f4efe0','right','rgba(0,0,0,0.5)');ctx.restore();y+=26*U;}}
   if(na){
     const k=clamp((stateT-1.3)/0.4,0,1);ctx.save();ctx.globalAlpha=k;
     y+=4*U;etch('EARNED THIS RUN',W/2,y,8*U,'#ffe27a','center','rgba(0,0,0,0.5)');y+=15*U;etch('claim them in Achievements',W/2,y,6*U,'#23202f','center',P.hl);y+=16*U;
@@ -3046,13 +3066,13 @@ function drawScrollbar(top,bottom,col){
   ctx.globalAlpha=1;
 }
 /* ================= MAIN LOOP ================= */
-let last=0,lastState='',stateT=0;
+let last=0,lastState='',prevState='',stateT=0;
 function frame(ts){
   requestAnimationFrame(frame);
   let dt=(ts-last)/1000;last=ts;
   if(!(dt>0))dt=0.016;dt=Math.min(dt,0.05);
   menuT+=dt;
-  if(state!==lastState){lastState=state;stateT=0;}stateT+=dt;
+  if(state!==lastState){prevState=lastState;lastState=state;stateT=0;}stateT+=dt;
   buttons.length=0;
   musTick();scrollStep(dt);
   if(G&&G.lvlDelay>0)G.lvlDelay-=dt;
@@ -3080,7 +3100,11 @@ function frame(ts){
     else if(state==='over')renderOver();
   }
   renderUIFx(dt);
-  if(stateT<0.25){ctx.fillStyle='rgba(4,9,7,'+(0.55*(1-stateT/0.25))+')';ctx.fillRect(0,0,W,H);}
+  {const pl=s=>s==='play'||s==='pause'||s==='levelup';
+   if(stateT<0.36&&!(pl(prevState)&&pl(state))&&!(prevState==='play'&&(state==='over'||state==='victory'))&&prevState){
+     const k=stateT/0.36,cs=Math.max(8,Math.round(13*U)),cols=Math.ceil(W/cs),rows=Math.ceil(H/cs);ctx.fillStyle='#0a0812';
+     for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const th=k*1.35-(j/rows)*0.35;if(hash(i*7+3,j*13+5)>th)ctx.fillRect(i*cs,j*cs,cs,cs);}
+   }}
 }
 try{if('serviceWorker' in navigator&&location.protocol.startsWith('http')){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)toasts.push({title:'Update installed',sub:'Close and reopen the game for the newest version',t:6});});}}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
