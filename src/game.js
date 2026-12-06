@@ -1,4 +1,4 @@
-const VERSION='0.23';
+const VERSION='0.24';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -119,9 +119,14 @@ const ETYPES={
   archer:{spr:'archer',S:30,kind:'hunter',hp:26,sp:70,dmg:8,r:11,xp:3,from:240,w:6,ai:'ranged',col:'#6e9a50'},
   poacher:{spr:'poacher',S:27,kind:'hunter',hp:75,sp:68,dmg:12,r:13,xp:4,from:260,w:5,col:'#b03a3a'},
   wisp:{spr:'wisp',S:21,kind:'spirit',hp:24,sp:92,dmg:9,r:9,xp:3,from:480,w:7,col:'#7fe0ff'},
+  spider:{spr:'spider',S:38,kind:'beast',hp:24,sp:104,dmg:7,r:10,xp:3,from:220,w:4,ai:'spider',col:'#8a4aa8'},
+  trapper:{spr:'trapper',S:34,kind:'hunter',hp:62,sp:60,dmg:10,r:12,xp:4,from:330,w:4,ai:'trapper',col:'#8a6a46'},
+  druid:{spr:'druid',S:42,kind:'spirit',hp:95,sp:52,dmg:8,r:12,xp:6,from:560,w:2,ai:'druid',col:'#6bbf4a'},
   treant:{spr:'treant',S:52,kind:'spirit',hp:260,sp:42,dmg:16,r:18,xp:10,from:520,w:2,col:'#6bbf4a'},
   boar_king:{spr:'boar_king',S:72,kind:'boss',boss:'boar',hp:1300,sp:56,dmg:16,r:30,xp:60,ai:'boarking',col:'#8c2a2a',name:'THE BOAR KING'},
-  captain:{spr:'captain',S:52,kind:'boss',boss:'captain',hp:2300,sp:64,dmg:14,r:24,xp:80,ai:'captain',col:'#b02a2a',name:'HUNTER CAPTAIN'},
+  captain:{spr:'captain',S:52,kind:'boss',boss:'captain',hp:2000,sp:62,dmg:12,r:24,xp:80,ai:'captain',col:'#b02a2a',name:'HUNTER CAPTAIN'},
+  spider_queen:{spr:'spider_queen',S:66,kind:'boss',boss:'queen',hp:560,sp:62,dmg:11,r:24,xp:40,ai:'queen',col:'#a04ac0',name:'SPIDER QUEEN'},
+  hound_master:{spr:'hound_master',S:52,kind:'boss',boss:'hound',hp:1250,sp:56,dmg:13,r:20,xp:60,ai:'hound',col:'#8a5a30',name:'HOUND MASTER'},
   stag:{spr:'stag',S:88,kind:'boss',boss:'stag',hp:6000,sp:46,dmg:24,r:36,xp:120,ai:'stag',col:'#cfe9ff',name:'THE ELDER STAG'}
 };
 const MODS={
@@ -130,7 +135,7 @@ const MODS={
   swarm:{name:'Swarm',icon:'moon',desc:'60% more enemies and 50% more XP. +20% gold.',gold:1.2}
 };
 const modOn=k=>!!(G?G.mods&&G.mods[k]:(hasU('mod:'+k)&&save.mods[k]));
-const BOSS_SCHED=[{t:300,k:'boar_king'},{t:600,k:'captain'},{t:WIN_TIME,k:'stag'}];
+const BOSS_SCHED=[{t:180,k:'spider_queen'},{t:300,k:'boar_king'},{t:480,k:'hound_master'},{t:600,k:'captain'},{t:WIN_TIME,k:'stag'}];
 const BOSS_CYCLE=['boar_king','captain','stag'];
 
 /* ================= CODEX DATA ================= */
@@ -138,10 +143,15 @@ const BEST=[
   {k:'bat',name:'Night Bat',cat:'BEAST',lore:'Swarms out of the dark in great flocks. Weak alone, deadly in number.'},
   {k:'wolf',name:'Greywolf',cat:'BEAST',lore:'A fast pack hunter that circles anything that bleeds.'},
   {k:'boar',name:'Tusker Boar',cat:'BEAST',lore:'Slow, stubborn and thick skinned. Hits like a runaway cart.'},
+  {k:'spider',name:'Dire Spider',cat:'BEAST',lore:'Fast and venomous. Spits sticky webs that slow anyone caught in them.'},
   {k:'archer',name:'Hunter Archer',cat:'HUNTER',lore:'Shoots from a distance and never wastes an arrow. Keep moving.'},
   {k:'poacher',name:'Poacher',cat:'HUNTER',lore:'Carries a hatchet and a grudge against everything in the forest.'},
+  {k:'trapper',name:'Hunter Trapper',cat:'HUNTER',lore:'Leaves iron bear traps behind. Watch your step, or lose a second to the jaws.'},
   {k:'wisp',name:'Wisp',cat:'SPIRIT',lore:'A restless spirit of the old woods. It drifts toward the living.'},
   {k:'treant',name:'Treant',cat:'SPIRIT',lore:'An ancient guardian woken from sleep. Slow, but very hard to stop.'},
+  {k:'druid',name:'Forest Druid',cat:'SPIRIT',lore:'A hooded caretaker of the woods. Mends nearby creatures with green light.'},
+  {k:'spider_queen',name:'Spider Queen',cat:'BOSS',lore:'Mother of the webs. Calls her brood and spits sticky silk in fans.'},
+  {k:'hound_master',name:'Hound Master',cat:'BOSS',lore:'A grizzled huntsman who rushes in with his pack close behind.'},
   {k:'boar_king',name:'The Boar King',cat:'BOSS',lore:'Lord of the beasts. Charges in a straight line when angered.'},
   {k:'captain',name:'Hunter Captain',cat:'BOSS',lore:'Commands the hunters. Strikes hard and hates to be flanked.'},
   {k:'stag',name:'The Elder Stag',cat:'BOSS',lore:'The forest itself given form. Its antlers glow with old magic.'}
@@ -537,7 +547,7 @@ function newGame(endlessMode){
     bossIdx:0,nextSwarm:40,nextCycle:WIN_TIME+180,cycleI:0,pending:0,chests:0,chest:false,opts:[],lvlDelay:0,
     banner:null,boss:null,frenzy:0,nextEvent:100+Math.random()*30,achT:0.5,saveT:10,won:false,endless:!!endlessMode,newAch:[],
     still:0,hint:save.runs===0?5:0,
-    run:{hits:0,maxStill:0,maxed:false,evolved:0,stage2:false,coins:0,boss:{boar:0,captain:0,stag:0}}};
+    run:{hits:0,maxStill:0,maxed:false,evolved:0,stage2:false,coins:0,boss:{boar:0,captain:0,stag:0,queen:0,hound:0}}};
   joy=null;scrollY=0;state='play';
   markSeen('w','bow');
 }
@@ -690,8 +700,8 @@ function spawnBoss(key,hpMul){
   G.banner={text:d.name,t:3,col:'#ff6a6a'};G.shake=Math.max(G.shake,8);
   sfx('boss',110,0.7,'sawtooth',0.1,-40);
 }
-function eShot(x,y,ang,spd,dmg,col,r){
-  G.eproj.push({x,y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,dmg,life:3.5,r:r||5,col:col||'#e0c070',ang});
+function eShot(x,y,ang,spd,dmg,col,r,web){
+  const q={x,y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,dmg,life:3.5,r:r||5,col:col||'#e0c070',ang,web:!!web};G.eproj.push(q);return q;
 }
 function spawnLogic(dt){
   const g=G,t=g.t;
@@ -940,7 +950,8 @@ function update(dt){
   const g=G,p=g.p;
   g.t+=dt;
   const mv=moveVec();
-  p.x+=mv.x*p.speed*dt;p.y+=mv.y*p.speed*dt;
+  const msp=p.rootT>0?0:(p.slowT>0?0.5:1);if(p.slowT>0)p.slowT-=dt;if(p.rootT>0)p.rootT-=dt;
+  p.x+=mv.x*p.speed*msp*dt;p.y+=mv.y*p.speed*msp*dt;
   p.moving=(Math.abs(mv.x)+Math.abs(mv.y)>0.05)?1:0;
   if(mv.x>0.1)p.face=1;else if(mv.x<-0.1)p.face=-1;
   if(p.moving||g.t<60)g.still=0;else g.still+=dt;
@@ -995,7 +1006,27 @@ function update(dt){
         e.t2-=dt;
         if(e.t2<=0){e.t2=7;const o=Math.random()*TAU;for(let i=0;i<14;i++)eShot(e.x,e.y,o+i/14*TAU,130,e.dmg*0.55,'#ff6a6a',6);}
       }
-    }else if(ai==='boarking'){
+    }else if(ai==='spider'||ai==='queen'){
+      e.sh-=dt;
+      if(ai==='spider'){
+        if(e.sh<=0&&d<280&&d>80){e.sh=4.5+Math.random()*2;eShot(e.x,e.y,Math.atan2(dy,dx),130,e.dmg*0.4,'#ffffff',6,true);}
+      }else{
+        if(e.sh<=0){e.sh=3.4;const b=Math.atan2(dy,dx);for(let i=-1;i<=1;i++)eShot(e.x,e.y,b+i*0.3,120,e.dmg*0.35,'#ffffff',7,true);sfx('shoot',420,0.1,'square',0.04,-100);}
+        e.t2-=dt;
+        if(e.t2<=0){e.t2=9;for(let i=0;i<3;i++){const w=spawnEnemy('spider',0,1,1+g.t/260);w.x=e.x+rnd(-40,40);w.y=e.y+rnd(-40,40);}g.fx.push({k:'ring',x:e.x,y:e.y,r0:10,r1:80,t:0.5,max:0.5,c:'#c27aff',w:3});}
+      }
+    }else if(ai==='trapper'){
+      e.t2-=dt;
+      if(e.t2<=0&&d<420){e.t2=5.5;(g.traps||(g.traps=[])).push({x:e.x,y:e.y+6,t:16,arm:0.8,dmg:e.dmg});}
+    }else if(ai==='druid'){
+      e.t2-=dt;
+      if(e.t2<=0){
+        e.t2=4;let n=0;
+        for(const o of en){if(o.dead||o===e||o.boss)continue;const ox=o.x-e.x,oy=o.y-e.y;if(ox*ox+oy*oy<120*120&&o.hp<o.maxHp){o.hp=Math.min(o.maxHp,o.hp+o.maxHp*0.12);n++;}}
+        g.fx.push({k:'ring',x:e.x,y:e.y,r0:8,r1:120,t:0.6,max:0.6,c:n?'#7dffa8':'#3a7a4a',w:3});
+      }
+    }else if(ai==='boarking'||ai==='hound'){
+      if(ai==='hound'){e.t2-=dt;if(e.t2<=0){e.t2=10;for(let i=0;i<2;i++){const w=spawnEnemy('wolf',0,1,1+g.t/260);w.x=e.x+rnd(-40,40);w.y=e.y+rnd(-40,40);}g.fx.push({k:'ring',x:e.x,y:e.y,r0:10,r1:80,t:0.5,max:0.5,c:'#c9a070',w:3});sfx('boss',200,0.3,'sawtooth',0.07,-60);}}
       e.pt-=dt;
       if(e.pst===0){if(e.pt<=0){e.pst=1;e.pt=0.7;e.dx=dx/d;e.dy=dy/d;}}
       else if(e.pst===1){vx=0;vy=0;e.flash=0.05;if(e.pt<=0){e.pst=2;e.pt=0.8;sfx('dash',180,0.3,'sawtooth',0.07,-100);}}
@@ -1076,10 +1107,11 @@ function update(dt){
     }
   }
   // enemy projectiles
+  if(g.traps){for(const tr of g.traps){tr.t-=dt;tr.arm-=dt;if(tr.arm<=0&&tr.t>0&&p.inv<=0){const tx=p.x-tr.x,ty=p.y-tr.y;if(tx*tx+ty*ty<14*14){hurtPlayer(tr.dmg*0.8);p.rootT=1.1;tr.t=0;g.shake=Math.max(g.shake,5);addFloat(p.x,p.y-24,'TRAPPED!','#c8ccd4');sfx('hit',140,0.15,'square',0.06,-80);}}}compact(g.traps,tr=>tr.t>0);}
   for(const q of g.eproj){
     q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt;
     const dx=p.x-q.x,dy=p.y-q.y,rr=q.r+p.r;
-    if(dx*dx+dy*dy<rr*rr&&p.inv<=0){hurtPlayer(q.dmg);q.life=0;}
+    if(dx*dx+dy*dy<rr*rr&&(p.inv<=0||q.web)){if(q.web){p.slowT=2.4;addFloat(p.x,p.y-24,'WEBBED!','#e8e8f0');q.life=0;if(p.inv<=0)hurtPlayer(q.dmg);}else{hurtPlayer(q.dmg);q.life=0;}}
   }
   compact(g.enemies,e=>!e.dead);
   compact(g.proj,pr=>pr.life>0);
@@ -1383,8 +1415,16 @@ function renderWorld(){
   }
   // enemy projectiles
   for(const q of g.eproj){
-    if(q.col==='#8ee8ff'||q.col==='#ff6a6a'){ctx.fillStyle=q.col;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,TAU);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(q.x-1,q.y-1,2,2);}
+    if(q.web){ctx.fillStyle='rgba(235,235,245,0.9)';ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,TAU);ctx.fill();ctx.strokeStyle='#9a9ab0';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(q.x-q.r,q.y);ctx.lineTo(q.x+q.r,q.y);ctx.moveTo(q.x,q.y-q.r);ctx.lineTo(q.x,q.y+q.r);ctx.stroke();}
+    else if(q.col==='#8ee8ff'||q.col==='#ff6a6a'){ctx.fillStyle=q.col;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,TAU);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(q.x-1,q.y-1,2,2);}
     else{ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.ang);ctx.fillStyle='#e8dcc0';ctx.fillRect(-6,-1,10,2);ctx.fillStyle=q.col;ctx.fillRect(4,-2,3,4);ctx.restore();}
+  }
+  if(g.traps)for(const tr of g.traps){
+    const a=tr.t<2?tr.t/2:1,ar=tr.arm<=0;ctx.globalAlpha=a*(ar?1:0.55);
+    ctx.fillStyle='#2a2e36';ctx.beginPath();ctx.ellipse(tr.x,tr.y,11,6,0,0,TAU);ctx.fill();
+    ctx.fillStyle=ar?'#9aa0ac':'#6a707c';ctx.beginPath();ctx.ellipse(tr.x,tr.y-1,9,4.6,0,0,TAU);ctx.fill();
+    ctx.fillStyle='#e8e8f0';for(let i=0;i<6;i++){const ax=tr.x-7+i*2.8;ctx.fillRect(ax,tr.y-3.4+(i%2)*1.4,1.4,2);}
+    ctx.globalAlpha=1;
   }
   // y-sorted drawables: decor, enemies, player
   const draws=[];

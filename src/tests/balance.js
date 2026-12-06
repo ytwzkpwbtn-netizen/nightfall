@@ -39,6 +39,7 @@ function decide(){
         const dd=Math.hypot(px-ex,py-ey),R=e.r+p.r+(e.boss?60:26);
         if(dd<R)cost+=(R-dd)*(R-dd)*(e.dmg||5)*(tt<0.4?1.3:1)*(e.boss?1.5:1);
       }
+      if(g.traps)for(const tr of g.traps){const dd=Math.hypot(px-tr.x,py-tr.y),R=26;if(tr.t>0&&dd<R)cost+=(R-dd)*(R-dd)*12;}
       for(const q of g.eproj){const qx=q.x+q.vx*tt,qy=q.y+q.vy*tt,dd=Math.hypot(px-qx,py-qy),R=q.r+p.r+8;if(dd<R)cost+=(R-dd)*(R-dd)*(q.dmg||6)*1.5;}
     }
     // prefer gems when relatively safe

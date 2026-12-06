@@ -1,7 +1,7 @@
 import os
 SRC=os.path.dirname(os.path.abspath(__file__))
 """Chunky (Vampire-Survivors / RotMG-like) sprite set: low-res, bold outline, flat 3-tone cel shading."""
-import art3, hero3, hero4, mobs3, env3
+import art3, hero3, hero4, mobs3, mobs4, env3
 
 
 def _with(k, fn, n=4):
@@ -23,6 +23,11 @@ def build_all():
     out['wisp'] = _with(0.5, lambda i: mobs3.wisp(i))
     out['treant'] = _with(0.5, lambda i: mobs3.treant(i))
     out['stag'] = _with(0.5, lambda i: mobs3.stag(i))
+    out['spider'] = _with(0.5, lambda i: mobs4.spider(i))
+    out['spider_queen'] = _with(0.5, lambda i: mobs4.spider(i, queen=True))
+    out['druid'] = _with(0.5, lambda i: mobs4.druid(i))
+    out['trapper'] = _with(0.62, lambda i: mobs3.human(i, 'trapper'))
+    out['hound_master'] = _with(0.62, lambda i: mobs3.human(i, 'master'))
     art3.K = 0.5
     out['tree'] = art3.pack([env3.tree()])
     out['bush'] = art3.pack([env3.bush()])

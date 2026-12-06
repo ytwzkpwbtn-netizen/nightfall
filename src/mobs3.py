@@ -163,7 +163,7 @@ def boar(frame, nf=4, king=False):
 
 # ================================================================= HUMANOID HUNTERS
 def human(frame, kind='archer', nf=4):
-    big = kind == 'captain'
+    big = kind in ('captain', 'master')
     DW, DH = (40, 50) if big else (34, 44)
     s = Sprite(DW, DH)
     ph = frame / 4 * 2 * np.pi
@@ -174,6 +174,12 @@ def human(frame, kind='archer', nf=4):
     elif kind == 'poacher':
         CL = R('#6a4a34', 5, dark=0.34, light=1.45); CL2 = R('#3a2a22', 5, dark=0.4, light=1.5)
         HAT = R('#c0342f', 5, shadow_hue=-0.03, dark=0.34, light=1.4); PANT = R('#3a3a42', 5, shadow_hue=0.06, dark=0.34, light=1.5)
+    elif kind == 'trapper':
+        CL = R('#5a6a4a', 5, shadow_hue=0.06, dark=0.34, light=1.45); CL2 = R('#3a3a30', 5, dark=0.4, light=1.5)
+        HAT = R('#8a6a46', 5, dark=0.34, light=1.5); PANT = R('#4a4a3c', 5, dark=0.34, light=1.4)
+    elif kind == 'master':
+        CL = R('#8a5a30', 5, shadow_hue=0.02, dark=0.30, light=1.5); CL2 = R('#4a2a18', 5, dark=0.35, light=1.5)
+        HAT = R('#6a6a72', 5, shadow_hue=0.06, dark=0.30, light=1.5); PANT = R('#3a2a22', 5, dark=0.34, light=1.5)
     else:
         CL = R('#b02a2a', 5, shadow_hue=-0.02, dark=0.30, light=1.5); CL2 = R('#7a1818', 5, dark=0.35, light=1.5)
         HAT = R('#c8ccd4', 5, shadow_hue=0.06, dark=0.30, light=1.5); PANT = R('#3a2a30', 5, dark=0.34, light=1.5)
@@ -229,6 +235,17 @@ def human(frame, kind='archer', nf=4):
         m, h = s.m_poly([(cx - 4.8, hy - 2.8), (cx + 5.6, hy - 3.4), (cx + 5.8, hy - 0.8), (cx - 4.8, hy - 0.6)], soft=1)
         s.paint(m, h, HAT)
         tri(s, (cx - 4.4, hy - 2), (cx - 8.8 - sw * 0.2, hy - 1), (cx - 6.2, hy + 2.8), HAT)
+    elif kind == 'trapper':
+        FURC = R('#b49a74', 5, dark=0.4, light=1.2)
+        m, h = s.m_ellipse(cx + 0.2, hy - 1.0, 6.6, 6.2); s.paint(m, h, HAT)
+        m, h = s.m_ellipse(cx + 1.6, hy + 0.6, 4.2, 4.0); s.paint(m, h, SK)
+        for i in range(6): s.px(cx - 4 + i * 2, hy - 5.4 + (i % 2), FURC[3])
+        s.solid(s.m_ellipse(cx + 3.2, hy + 0.2, 0.9, 1.2)[0], '#2b1a14')
+    elif kind == 'master':
+        m, h = s.m_ellipse(cx + 0.4, hy - 2.4, 5.4, 3.0); s.paint(m, h, HAT)
+        s.line(cx - 5, hy - 2.2, cx + 6, hy - 2.2, HAT[0], 1.0)
+        s.solid(s.m_ellipse(cx + 3.0, hy + 0.4, 0.9, 1.2)[0], '#2b1a14')
+        for i in range(6): s.px(cx - 1 + i, hy + 3.8, '#6a4a3a')
     elif kind == 'archer':
         m, h = s.m_ellipse(cx + 0.4, hy - 3.0, 8.4, 2.2)
         s.paint(m, h, HAT)
@@ -253,6 +270,19 @@ def human(frame, kind='archer', nf=4):
         for (x1, y1), (x2, y2) in zip(pts[:-1], pts[1:]):
             m, h = s.m_capsule(x1, y1, x2, y2, 0.9, 0.9); s.paint(m, h, R('#a8703a', 4))
         s.line(pts[0][0], pts[0][1], pts[-1][0], pts[-1][1], '#efe6c8', 0.7)
+    elif kind == 'trapper':
+        m, h = s.m_capsule(cx + 3, top + 4, hx_ + 1, top + 9, 2.2, 1.9); s.paint(m, h, CL)
+        m, h = s.m_ellipse(hx_ + 1.4, top + 9.2, 2.0, 2.0); s.paint(m, h, SK)
+        TR = R('#8a909c', 5, shadow_hue=0.06)
+        m, h = s.m_ellipse(hx_ + 3.0, top + 12.6, 5.4, 3.2); s.paint(m, h, TR)
+        for i in range(5): s.px(hx_ - 0.6 + i * 1.8, top + 10.0, '#e8e8f0')
+        s.line(hx_ - 2, top + 12.6, hx_ + 8, top + 12.6, '#3a3e48', 0.8)
+    elif kind == 'master':
+        m, h = s.m_capsule(cx + 3, top + 4, hx_ + 1, top + 9, 2.4, 2.1); s.paint(m, h, CL)
+        m, h = s.m_ellipse(hx_ + 1.4, top + 9.2, 2.2, 2.2); s.paint(m, h, SK)
+        s.line(hx_ + 1.4, top + 9.2, hx_ + 9, top + 14 + np.sin(ph) * 1.5, '#6a4a2a', 1.2)
+        s.line(hx_ + 9, top + 14 + np.sin(ph) * 1.5, hx_ + 6, top + 20, '#6a4a2a', 1.0)
+        m, h = s.m_capsule(hx_ + 1, top + 3, hx_ + 6, top - 1, 1.6, 1.6); s.paint(m, h, GOLD)
     elif kind == 'poacher':
         m, h = s.m_capsule(cx + 3, top + 4, hx_ + 1, top + 8.5, 2.2, 1.9); s.paint(m, h, CL)
         m, h = s.m_ellipse(hx_ + 1.2, top + 8.6, 2.0, 2.0); s.paint(m, h, SK)
