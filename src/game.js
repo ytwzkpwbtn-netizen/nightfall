@@ -1,4 +1,4 @@
-const VERSION='0.17';
+const VERSION='0.18';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -518,7 +518,7 @@ function newGame(endlessMode){
   G={p,t:0,enemies:[],proj:[],eproj:[],gems:[],floats:[],parts:[],fx:[],patches:[],
     weapons:{bow:{id:'bow',stage:0,lvl:1,t:0.3,a:0}},passives:{},
     kills:0,coins:0,spawnAcc:0,shake:0,flash:0,cam:{x:-VW/2,y:-VH/2},
-    bossIdx:0,nextSwarm:40,nextCycle:WIN_TIME+180,cycleI:0,pending:0,opts:[],lvlDelay:0,
+    bossIdx:0,nextSwarm:40,nextCycle:WIN_TIME+180,cycleI:0,pending:0,chests:0,chest:false,opts:[],lvlDelay:0,
     banner:null,boss:null,frenzy:0,nextEvent:100+Math.random()*30,achT:0.5,saveT:10,won:false,endless:!!endlessMode,newAch:[],
     still:0,hint:save.runs===0?5:0,
     run:{hits:0,maxStill:0,maxed:false,evolved:0,stage2:false,coins:0,boss:{boar:0,captain:0,stag:0}}};
@@ -563,8 +563,15 @@ function openLevelUp(){
   g.opts=opts;g.lvlDelay=0.45;joy=null;state='levelup';
   sfx('lvl',520,0.35,'triangle',0.09,520);
 }
+function openChest(){
+  const g=G;g.chests--;g.chest=true;
+  const all=[{kind:'cfull'},{kind:'cgold'},{kind:'clvl'},{kind:'cfury'}];
+  for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[all[i],all[j]]=[all[j],all[i]];}
+  g.opts=all.slice(0,3);g.lvlDelay=0.6;joy=null;state='levelup';
+  sfx('chest',700,0.4,'triangle',0.08,500);
+}
 function choose(o){
-  const g=G,p=g.p;
+  const g=G,p=g.p;g.chest=false;
   if(o.kind==='w'){
     const w=g.weapons[o.key];
     if(w)w.lvl++;else{g.weapons[o.key]={id:o.key,stage:0,lvl:1,t:0.3,a:0};markSeen('w',o.key);}
@@ -576,11 +583,15 @@ function choose(o){
     g.flash=0.5;g.shake=14;g.banner={text:'EVOLVED!',t:2,col:'#ffd34d'};
     sfx('evo',300,0.8,'sawtooth',0.1,900);
   }else if(o.kind==='heal'){healP(p.maxHp*0.3);}
+  else if(o.kind==='cfull'){healP(p.maxHp);}
+  else if(o.kind==='cgold'){g.coins+=120;g.run.coins+=120;addFloat(p.x,p.y-24,'+120','#ffd34d');}
+  else if(o.kind==='clvl'){g.pending++;}
+  else if(o.kind==='cfury'){p.fury=25;addFloat(p.x,p.y-24,'FURY!','#ff9a5a');}
   else{g.coins+=25;g.run.coins+=25;}
   g.fx.push({k:'ring',x:p.x,y:p.y,r0:8,r1:64,t:0.45,max:0.45,c:'#ffd86b',w:3});
   g.fx.push({k:'ring',x:p.x,y:p.y,r0:4,r1:38,t:0.35,max:0.35,c:'#ffffff',w:2});
   for(let i=0;i<10;i++){const a=Math.random()*TAU,s=rnd(50,120);g.parts.push({x:p.x,y:p.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-30,t:0.5,max:0.5,c:i%2?'#ffd86b':'#fff6c8',r:2});}
-  if(g.pending>0)openLevelUp();else state='play';
+  if(g.pending>0)openLevelUp();else if(g.chests>0)openChest();else state='play';
 }
 function healP(v){
   const p=G.p,before=p.hp;p.hp=Math.min(p.maxHp,p.hp+v);
@@ -708,7 +719,7 @@ function onKill(e){
     if(first)toasts.push({title:'New elite found',sub:ELITE[e.el].name+' (see Bestiary)',t:3});
     for(let i=0;i<(e.el==='gilded'?7:3);i++)g.gems.push({x:e.x+rnd(-14,14),y:e.y+rnd(-14,14),v:1,t:1,mag:false});
     g.gems.push({x:e.x+8,y:e.y-6,v:0,t:4+Math.floor(Math.random()*4),mag:false});
-    if(e.el==='gilded'&&Math.random()<0.5)g.gems.push({x:e.x-10,y:e.y+4,v:0,t:3,mag:false});
+    if(Math.random()<(e.el==='gilded'?0.5:0.15))g.gems.push({x:e.x-10,y:e.y+4,v:0,t:3,mag:false});
     g.fx.push({k:'ring',x:e.x,y:e.y,r0:8,r1:70,t:0.5,max:0.5,c:e.elc,w:3});
     persist();
   }
@@ -925,6 +936,7 @@ function update(dt){
   if(g.hint>0)g.hint-=dt;
   if(g.frenzy>0){g.frenzy-=dt;if(g.frenzy<=0){g.frenzy=0;save.stats.frenzies++;g.banner={text:'FRENZY OVER',t:1.6,col:'#cfe9ff'};persist();}}
   if(p.shield>0)p.shield-=dt;
+  if(p.fury>0){if(!p.furyOn){p.furyOn=1;p.dmgMul*=1.5;}p.fury-=dt;if(p.fury<=0){p.fury=0;p.furyOn=0;p.dmgMul/=1.5;}}
   if(p.haste>0){if(!p.hasteOn){p.hasteOn=1;p.cdMul*=0.65;}p.haste-=dt;if(p.haste<=0){p.haste=0;p.hasteOn=0;p.cdMul/=0.65;}}
 
   spawnLogic(dt);
@@ -1087,7 +1099,7 @@ function update(dt){
       }
       else if(m.t===6){p.shield=7;addFloat(p.x,p.y-24,'AEGIS!','#9fd0ff');sfx('pwr',500,0.3,'sine',0.06,500);}
       else if(m.t===7){p.haste=12;addFloat(p.x,p.y-24,'HASTE!','#7dffa8');sfx('pwr',600,0.3,'triangle',0.06,400);}
-      else{g.pending++;g.coins+=25;g.run.coins+=25;addFloat(p.x,p.y-24,'TREASURE!','#ffd34d');sfx('chest',700,0.4,'triangle',0.08,500);}
+      else{g.chests=(g.chests||0)+1;g.coins+=25;g.run.coins+=25;addFloat(p.x,p.y-24,'TREASURE!','#ffd34d');sfx('chest',700,0.4,'triangle',0.08,500);}
       if(m.t>0)markSeen('k',({1:'coin',2:'meat',3:'chest',4:'magnet',5:'thunder',6:'aegis',7:'tonic'})[m.t]);
       if(m.t!==3&&g.parts.length<160){
         const c=m.t===0?(m.v>=30?'#ffd34d':m.v>=3?'#e07aff':'#5ee0ff'):m.t===1?'#ffd34d':m.t===2?'#ff8a8a':PICKS[m.t].col;
@@ -1107,6 +1119,7 @@ function update(dt){
   if(p.hp<=0){endRun(false);return;}
   if(g.winPending){g.winPending-=dt;if(g.winPending<=0){g.winPending=0;checkAch();state='victory';joy=null;return;}}
   if(g.pending>0&&state==='play')openLevelUp();
+  else if(g.chests>0&&state==='play')openChest();
 }
 function runGold(win){
   const g=G;
@@ -1518,7 +1531,7 @@ function renderHUD(){
     stxt(String(g.passives[k]),ix+sz-6*U-3,iy+sz-3*U-3,6.5*U,'#9fe8a8','right');ix+=sz-1*U;
   }
   {
-    const bf=[];if(p.shield>0)bf.push(['shield',p.shield,7,'#7fb4ff']);if(p.haste>0)bf.push(['tonic',p.haste,12,'#5ee89a']);if(g.frenzy>0)bf.push(['skull',g.frenzy,18,'#ff6a5a']);
+    const bf=[];if(p.shield>0)bf.push(['shield',p.shield,7,'#7fb4ff']);if(p.haste>0)bf.push(['tonic',p.haste,12,'#5ee89a']);if(p.fury>0)bf.push(['might',p.fury,25,'#ff9a5a']);if(g.frenzy>0)bf.push(['skull',g.frenzy,18,'#ff6a5a']);
     let bx2=15;for(const[ic,tv,mx,col]of bf){
       uiFrame(bx2,iy-30*U,52*U,24*U,'panel');icon(ic,bx2+14*U,iy-18*U,15*U);stxt(Math.ceil(tv)+'s',bx2+30*U,iy-18*U+1,8*U,'#f6ecd0','left');
       ctx.fillStyle=col;ctx.fillRect(bx2+4*U,iy-9*U,(44*U)*clamp(tv/mx,0,1),2*U);bx2+=58*U;
@@ -1873,7 +1886,7 @@ function glossSections(){
       lines:WDEF[k].lv.map((t,i)=>'Lv'+(i+1)+': '+t),free:!WDEF[k].unl}))},
     {title:'WEAPON EVOLUTIONS',items:ev.map(k=>({kind:'w',key:k,name:EVO[k].name,icon:EVO[k].icon,seenRun:!!save.seen.w[k],found:!!save.seen.w[k]||(hasU('evo')&&(!!save.seen.w[EVO[k].base]||hasU(WDEF[EVO[k].base].unl||'evo'))),ach:achFor('evo'),lines:[EVO[k].desc,'Evolves from the '+WDEF[EVO[k].base].name+'.'],evo:true}))},
     {title:'PICKUPS',items:[
-      ['coin','Coin','coin','Gold coins. Collect them for gold.'],['meat','Roast Meat','meat','Restores 25% of your health.'],['chest','Treasure Chest','chest','Grants a free level-up and coins.'],
+      ['coin','Coin','coin','Gold coins. Collect them for gold.'],['meat','Roast Meat','meat','Restores 25% of your health.'],['chest','Treasure Chest','chest','Dropped by bosses and elites. Pick 1 of 3 rewards.'],
       ['magnet','Magnet Pulse','ic_magnet','Pulls every gem and coin on the map to you.'],['thunder','Thunderstone','ic_bolt','Lightning strikes every enemy on screen.'],
       ['aegis','Aegis','ic_shield','Blocks all damage for 7 seconds.'],['tonic','Haste Tonic','ic_tonic','Weapons fire 35% faster for 12 seconds.']
     ].map(([k,n,s,d])=>({kind:'k',key:k,name:n,spr:s,found:!!save.seen.k[k],seenRun:!!save.seen.k[k],lines:[d],ach:null}))},
@@ -1994,7 +2007,7 @@ function renderLevelUp(){
   const g=G;
   dim(0.78);
   {const k=easeOutBack(clamp(stateT/0.45,0,1));ctx.save();ctx.translate(W/2,SAT+56*U);const s=0.5+0.5*k;ctx.scale(s,s);ctx.globalAlpha=clamp(stateT/0.2,0,1);
-   ttl('Level Up!',0,0,52*U,'#ffd86b','center',(W-30)/s);ctx.restore();}
+   ttl(g.chest?'Treasure!':'Level Up!',0,0,52*U,'#ffd86b','center',(W-30)/s);ctx.restore();}
   const cw=Math.min(W-28,420),ch=96*U,gap=14*U,n=g.opts.length;
   let y=Math.max(SAT+96*U,(H-(n*ch+(n-1)*gap))/2),x=W/2-cw/2;
   let oi=0;
@@ -2005,6 +2018,10 @@ function renderLevelUp(){
     else if(o.kind==='p'){const d=PASS[o.key];ico=d.icon;name=d.name;desc=d.desc;tag=o.lvl===1?'NEW':'LEVEL '+o.lvl;if(o.lvl===1)th='newc';}
     else if(o.kind==='evo'){const w=g.weapons[o.key];const ek=WDEF[o.key].evos[w.stage];ico=EVO[ek].icon;name=EVO[ek].name;desc=EVO[ek].desc;tag='EVOLUTION';tcol='#ffe58a';th='evo';}
     else if(o.kind==='heal'){ico='heart';name='Roast Meat';desc='Restore 30% HP';tag='';}
+    else if(o.kind==='cfull'){ico='heart';name='Feast';desc='Fully restore your health';tag='TREASURE';tcol='#ffe58a';th='evo';}
+    else if(o.kind==='cgold'){ico='coin';name='Hoard of Gold';desc='Gain 120 gold';tag='TREASURE';tcol='#ffe58a';th='evo';}
+    else if(o.kind==='clvl'){ico='star';name='Ancient Insight';desc='Gain a free level-up';tag='TREASURE';tcol='#ffe58a';th='evo';}
+    else if(o.kind==='cfury'){ico='might';name='Hunter Fury';desc='+50% damage for 25 seconds';tag='TREASURE';tcol='#ffe58a';th='evo';}
     else{ico='coin';name='Pouch of Coins';desc='Gain 25 gold';tag='';}
     btn(x,y,cw,ch,'',()=>{if(g.lvlDelay<=0)choose(o);},{th});
     const pr=press&&press.b&&press.b.x===x&&press.b.y===y&&press.on?PU():0,yy=y+pr;

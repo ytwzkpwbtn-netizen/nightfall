@@ -24,7 +24,7 @@ Manager rules: work top to bottom, one batch at a time, ship each batch live, th
 
 ## Batch 5: More passives and run variety
 - [x] 3 new passives: Thick Hide (-8% damage taken), Old Tome (+15% XP), Lucky Clover (+20% gold), each unlocked by a new achievement
-- [ ] Treasure chests dropped by elites and bosses: open for a pick-1-of-3 reward (free level-up, big heal, gold burst)
+- [x] Treasure chests (bosses, gilded elites, 15% of other elites): pick 1 of 3 rewards (full heal, gold, free level-up, 25s Fury)
 - [ ] Run modifiers picked before a run (Hard Mode = more gold, Glass Cannon = 2x damage / half HP, Swarm = more enemies, more XP)
 - [ ] Weapon synergy "super evolutions" (a maxed weapon plus a specific passive evolves into something bigger)
 
