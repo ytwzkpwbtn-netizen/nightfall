@@ -1,4 +1,4 @@
-const VERSION='0.39';
+const VERSION='0.40';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -2078,7 +2078,7 @@ function renderHUD(){
     const dx=joy.x-joy.ox,dy=joy.y-joy.oy,d=Math.hypot(dx,dy)||1,m=Math.min(d,50);
     ctx.beginPath();ctx.arc(joy.ox+dx/d*m,joy.oy+dy/d*m,22,0,TAU);ctx.fillStyle='rgba(232,208,140,0.4)';ctx.fill();
   }
-  renderToasts();
+  if(state==='play'||state==='victory'||state==='over')renderToasts();
 }
 function otxt(s,x,y,size,color,align){
   ctx.font=fpx(size)+'px '+FU;ctx.textAlign=align||'center';ctx.textBaseline='middle';ctx.lineJoin='round';
@@ -2926,7 +2926,7 @@ function discBtn(cx,cy,r,c,fn,icoFn,label,o){
 }
 const DISC={ember:{f:'#c4682a',hi:'#ffb870',lo:'#86401a'},rose:{f:'#8c2d40',hi:'#e07a8a',lo:'#581a2a'},slate:{f:'#444a68',hi:'#8a94c0',lo:'#2a2f48'}};
 function renderPause(){
-  dim(0.78);
+  dim(0.88);
   const g=G,x0=22*U;
   ttl('Paused',x0,SAT+42*U,46*U,'#ffd86b','left',W-40*U);
   // three big numbers

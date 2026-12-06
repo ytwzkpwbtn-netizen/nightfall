@@ -98,3 +98,6 @@ Save export/import + GitHub sync, second playable character, secret content. (Le
 
 ## Batch 14: Settings rework (0.39)
 - [x] Settings is a stitched leather panel: rope sliders with a swaying lantern knob, lamp indicators instead of toggle switches, and a short HOW TO PLAY section.
+
+## Batch 15: Polish audit (0.40)
+- [x] Full screen audit; toasts no longer draw under the pause / level-up overlays, pause dim deepened so HUD ghosts do not show through.
