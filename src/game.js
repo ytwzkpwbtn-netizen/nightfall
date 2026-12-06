@@ -1,4 +1,4 @@
-const VERSION='0.36';
+const VERSION='0.37';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -330,6 +330,9 @@ const SFXR={
   kill:[50,()=>{const j=jit();tone(330*j,0.12,'triangle',0.06,-230);noise(0.07,0.05,1800,500,'bandpass');}],
   hurt:[150,()=>{tone(210,0.28,'sawtooth',0.07,-140);noise(0.2,0.08,900,200,'lowpass');}],
   gem:[40,(f)=>{const fr=f||880;tone(fr,0.09,'sine',0.05);tone(fr*2,0.06,'triangle',0.02,0,AC.currentTime+0.012);}],
+  plank:[60,()=>{const j=jit();tone(150*j,0.09,'triangle',0.07,-70);noise(0.05,0.07,1400,500,'bandpass');tone(300*j,0.05,'square',0.015,-120);}],
+  deal:[45,()=>{const j=jit();noise(0.14,0.05,5200*j,1500,'highpass');tone(240*j,0.08,'triangle',0.02,80);}],
+  tomb:[400,()=>{tone(64,0.5,'sine',0.14,-24);noise(0.35,0.08,420,90,'lowpass');arp([57,60,64],0.12,'triangle',0.03,0.5);}],
   coin:[40,()=>{const t=AC.currentTime;tone(1319,0.07,'square',0.03,0,t);tone(1760,0.16,'square',0.03,0,t+0.06);}],
   heal:[120,()=>arp([67,71,74,79],0.07,'triangle',0.05,0.22)],
   chest:[200,()=>arp([60,64,67,72,76],0.08,'triangle',0.07,0.3)],
@@ -557,7 +560,7 @@ cv.addEventListener('pointerdown',e=>{
   const x=e.clientX,y=e.clientY;
   for(let i=buttons.length-1;i>=0;i--){
     const b=buttons[i];
-    if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){press={b,id:e.pointerId,x0:x,y0:y,on:true};sfx('ui',420,0.04,'square',0.025,40);if(state==='ach'||state==='shop'||state==='codex'||state==='stats')drag={id:e.pointerId,y0:y,s0:scrollY,lt:performance.now(),ly:scrollY,v:0};return;}
+    if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){press={b,id:e.pointerId,x0:x,y0:y,on:true};sfx(b.snd||'ui',420,0.04,'square',0.025,40);if(state==='ach'||state==='shop'||state==='codex'||state==='stats')drag={id:e.pointerId,y0:y,s0:scrollY,lt:performance.now(),ly:scrollY,v:0};return;}
   }
   if(state==='play'&&!joy){
     joy={id:e.pointerId,ox:x,oy:y,x,y};
@@ -1560,7 +1563,7 @@ function nail(nx,ny){const p=PU();ctx.fillStyle='#1b120d';ctx.fillRect(nx-p*1.5,
 function plankBtn(x,y,w,h,dir,label,fn,o){
   o=o||{};const wd=WOODS[o.wood||'a'],p=PU();
   x=Math.round(x);y=Math.round(y);w=Math.round(w);h=Math.round(h);
-  buttons.push({x,y,w,h,fn,quiet:o.noburst?1:0});
+  buttons.push({x,y,w,h,fn,quiet:o.noburst?1:0,snd:'plank'});
   const pr=!!(press&&press.b&&press.b.x===x&&press.b.y===y&&press.on),tip=Math.round(h*0.4/p)*p;
   ctx.save();
   const pvx=o.px===undefined?W/2:o.px,pvy=y+h/2;ctx.translate(pvx,pvy+(pr?p:0));ctx.rotate(o.rot||0);ctx.translate(-pvx,-pvy);
@@ -2246,7 +2249,7 @@ function signpost(st){
   const hu=clamp(avail/tot,34*U,56*U);
   let y=y0+44*U;
   rows.forEach((r,i)=>{
-    const h=hu*hs[i],w=Math.min(W*r.w,300*U),x=r.dir>0?cx-w*0.34:cx-w*0.66;
+    const h=hu*hs[i],w=Math.min(W*r.w,272*U),x=r.dir>0?cx-w*0.34:cx-w*0.66;
     const rot=(i%2?-1:1)*(0.012+0.006*(i%3))+Math.sin(menuT*0.9+i*1.7)*0.0045;
     inBegin(st-0.25,i,26);
     plankBtn(x,y,w,h,r.dir,r.l,r.fn,{wood:r.wood,size:r.size*U,ico:r.ico,badge:r.badge,glow:r.glow,rot,noburst:i>0});
@@ -2828,12 +2831,15 @@ function optInfo(o,g){
   else{ico='coin';name='Pouch of Coins';desc='Gain 25 gold';tag='';}
   return{ico,name,desc,tag,tcol,th,lvl};
 }
+let dealN=0,tombSnd=0;
 function renderLevelUp(){
   const g=G;
   dim(0.82);
   {const k=easeOutBack(clamp(stateT/0.45,0,1));ctx.save();ctx.translate(W/2,SAT+50*U);const s=0.5+0.5*k;ctx.scale(s,s);ctx.globalAlpha=clamp(stateT/0.2,0,1);
    ttl(g.chest?'Treasure!':'Level Up!',0,0,48*U,'#ffd86b','center',(W-30)/s);ctx.restore();
    ctx.globalAlpha=clamp((stateT-0.3)/0.3,0,1);txt('choose one',W/2,SAT+88*U,8*U,'#9a93b3');ctx.globalAlpha=1;}
+  if(stateT<0.03)dealN=0;
+  {const want=g.opts.filter((_,i)=>stateT>0.12+0.1*i).length;while(dealN<want){sfx('deal');dealN++;}}
   const n=g.opts.length,mg=12*U,gp=9*U,cw=(W-2*mg-gp*(n-1))/n,chh=Math.min(300*U,H*0.46),cy0=Math.max(SAT+112*U,(H-chh)/2+4*U);
   g.opts.forEach((o,i)=>{
     const I=optInfo(o,g),C=CARDS[I.th],x=mg+i*(cw+gp);
@@ -2975,6 +2981,7 @@ function renderVictory(){
 function renderOver(){
   const g=G,r=g.result;
   dim(0.82);
+  if(stateT<0.03)tombSnd=0;if(!tombSnd&&stateT>0.14){tombSnd=1;sfx('tomb');}
   const rows=[['SURVIVED',g.t,'time'],['KILLS',g.kills,'n'],['LEVEL',g.p.level,'n'],['GOLD EARNED',r.gold,'gold']];
   const na=Math.min(4,g.newAch.length),pw=Math.min(W-40,320*U),px=W/2-pw/2,py=SAT+14*U,ha=Math.min(72*U,pw*0.22);
   const dwT=Object.keys(g.run.dmgW||{}).reduce((a,k)=>a+g.run.dmgW[k],0),dwK=Object.keys(g.run.dmgW||{}).sort((a,b)=>g.run.dmgW[b]-g.run.dmgW[a])[0],dwOK=dwT>50&&dwK&&g.weapons[dwK];
