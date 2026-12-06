@@ -1,4 +1,4 @@
-const VERSION='0.26';
+const VERSION='0.27';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -628,7 +628,7 @@ function choose(o){
     sfx('evo',300,0.8,'sawtooth',0.1,900);
   }else if(o.kind==='heal'){healP(p.maxHp*0.3);}
   else if(o.kind==='cfull'){healP(p.maxHp);}
-  else if(o.kind==='cgold'){g.coins+=120;g.run.coins+=120;addFloat(p.x,p.y-24,'+120','#ffd34d');}
+  else if(o.kind==='cgold'){g.coins+=30;g.run.coins+=30;addFloat(p.x,p.y-24,'+30','#ffd34d');}
   else if(o.kind==='clvl'){g.pending++;}
   else if(o.kind==='cfury'){p.fury=25;addFloat(p.x,p.y-24,'FURY!','#ff9a5a');}
   else{g.coins+=25;g.run.coins+=25;}
@@ -2292,7 +2292,7 @@ function renderLevelUp(){
     else if(o.kind==='evo'){const w=g.weapons[o.key];const ek=WDEF[o.key].evos[w.stage];ico=EVO[ek].icon;name=EVO[ek].name;desc=EVO[ek].desc;tag='EVOLUTION';tcol='#ffe58a';th='evo';}
     else if(o.kind==='heal'){ico='heart';name='Roast Meat';desc='Restore 30% HP';tag='';}
     else if(o.kind==='cfull'){ico='heart';name='Feast';desc='Fully restore your health';tag='TREASURE';tcol='#ffe58a';th='evo';}
-    else if(o.kind==='cgold'){ico='coin';name='Hoard of Gold';desc='Gain 120 gold';tag='TREASURE';tcol='#ffe58a';th='evo';}
+    else if(o.kind==='cgold'){ico='coin';name='Hoard of Gold';desc='Gain 30 gold';tag='TREASURE';tcol='#ffe58a';th='evo';}
     else if(o.kind==='clvl'){ico='star';name='Ancient Insight';desc='Gain a free level-up';tag='TREASURE';tcol='#ffe58a';th='evo';}
     else if(o.kind==='cfury'){ico='might';name='Hunter Fury';desc='+50% damage for 25 seconds';tag='TREASURE';tcol='#ffe58a';th='evo';}
     else{ico='coin';name='Pouch of Coins';desc='Gain 25 gold';tag='';}
