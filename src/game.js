@@ -1,4 +1,4 @@
-const VERSION='0.37';
+const VERSION='0.38';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -16,7 +16,7 @@ const fpx=s=>Math.max(12,Math.round(s*1.6));
 
 /* ================= SAVE ================= */
 const SAVE_KEY='nightfall_survivors_v2';
-const defSave=()=>({v:2,gold:0,best:0,bestEndless:0,lv2:{best:0,wins:0,bestEndless:0},runs:0,wins:0,mute:false,nomus:false,vmus:1,vsfx:1,noshake:false,nonums:false,lowfx:false,wused:{},
+const defSave=()=>({v:2,gold:0,best:0,bestEndless:0,lv2:{best:0,wins:0,bestEndless:0},runs:0,wins:0,mute:false,nomus:false,vmus:1,vsfx:1,noshake:false,nonums:false,lowfx:false,startW:'bow',wused:{},
   stats:{kills:0,beasts:0,hunters:0,spirits:0,heal:0,elites:0,frenzies:0},
   ach:{},claimed:{},unl:{},seen:{w:{},p:{},k:{}},bes:{},elites:{},mods:{},shop:{hp:[0,0],dmg:[0,0],spd:[0,0],mag:[0,0],xp:[0,0],gold:[0,0]}});
 let save=defSave();
@@ -29,6 +29,7 @@ function loadSave(){
       save.stats=Object.assign(d.stats,s.stats||{});
       save.shop=Object.assign(d.shop,s.shop||{});
       save.ach=s.ach||{};save.unl=s.unl||{};save.mods=s.mods||{};save.wused=s.wused||{};
+      if(typeof save.startW!=='string'||!WDEF[save.startW])save.startW='bow';
       save.claimed=s.claimed||Object.assign({},save.ach);   // old saves: everything earned was already applied
       save.seen=Object.assign({w:{},p:{},k:{}},s.seen||{});save.bes=s.bes||{};save.elites=s.elites||{};
       for(const k of ['gold','best','bestEndless','runs','wins']){if(!(save[k]>=0)||!isFinite(save[k]))save[k]=0;}
@@ -598,22 +599,24 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==='play'){state='pause';joy=null;}persist();if(AC&&AC.suspend){try{AC.suspend();}catch(e){}}}else if(AC&&AC.resume){try{AC.resume();}catch(e){}}});
 
 /* ================= GAME SETUP ================= */
+const startWeapons=()=>Object.keys(WDEF).filter(k=>!WDEF[k].unl||hasU(WDEF[k].unl));
 function newGame(endlessMode,lv){
   lastHitBy='';
+  const sw0=startWeapons().includes(save.startW)?save.startW:'bow';
   const act={};for(const k in MODS)if(hasU('mod:'+k)&&save.mods[k])act[k]=1;
   const maxHp=100*(1+sval('hp')/100)*(act.glass?0.5:1);
   const p={x:0,y:0,r:11,hp:maxHp,maxHp,speed:112*(1+sval('spd')/100),face:1,inv:0,moving:0,
     magnet:60*(1+sval('mag')/100),dmgMul:(1+sval('dmg')/100)*(act.glass?2:1),xpMul:(1+sval('xp')/100)*(act.swarm?1.5:1),
     cdMul:1,regen:0,level:1,xp:0,xpNext:5};
   G={lv:lv===2?2:1,summons:[],mods:act,p,t:0,enemies:[],proj:[],eproj:[],gems:[],floats:[],parts:[],fx:[],patches:[],
-    weapons:{bow:{id:'bow',stage:0,lvl:1,t:0.3,a:0}},passives:{},
+    weapons:{[sw0]:{id:sw0,stage:0,lvl:1,t:0.3,a:0}},passives:{},
     kills:0,coins:0,spawnAcc:0,shake:0,flash:0,cam:{x:-VW/2,y:-VH/2},
     bossIdx:0,nextSwarm:40,nextCycle:WIN_TIME+180,cycleI:0,pending:0,chests:0,chest:false,opts:[],lvlDelay:0,
     banner:null,boss:null,frenzy:0,nextEvent:100+Math.random()*30,achT:0.5,saveT:10,won:false,endless:!!endlessMode,newAch:[],
     still:0,hint:save.runs===0?5:0,
     run:{dmgW:{},hits:0,maxStill:0,maxed:false,evolved:0,stage2:false,coins:0,boss:{boar:0,captain:0,stag:0,queen:0,hound:0,gknight:0,necro:0,lich:0}}};
   joy=null;scrollY=0;state='play';
-  markSeen('w','bow');
+  markSeen('w',sw0);
 }
 function gain(v){
   const g=G,p=g.p;
@@ -2425,6 +2428,19 @@ function renderLevels(){
       if(on){ctx.strokeStyle='#ffd34d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx2,my,r+5*U,0,TAU);ctx.stroke();}
       ink(un?m.name:'locked',cx2,my+r+13*U,9*U,on?'#5a2f8a':'#6a4e30','center');
     });
+    // starting weapon picker (only once there is a choice)
+    const sws=startWeapons();
+    if(sws.length>1){
+      const wy=my+r+62*U,wr=Math.min(16*U,(sw-40*U)/sws.length/2-3*U);
+      ink('Starting weapon  -  '+WDEF[sws.includes(save.startW)?save.startW:'bow'].name,ix,wy-wr-12*U,12*U,'#8a6a46','left',sw-40*U);
+      sws.forEach((k,i)=>{
+        const cx3=ix+wr+i*(wr*2+6*U),on=(sws.includes(save.startW)?save.startW:'bow')===k,bob=on?Math.sin(menuT*3+i)*1.2*U:0;
+        buttons.push({x:cx3-wr-3*U,y:wy-wr-4*U,w:wr*2+6*U,h:wr*2+8*U,fn:()=>{save.startW=k;persist();},quiet:1,snd:'plank'});
+        pdisc(cx3+2*U,wy+bob+3*U,wr,'rgba(0,0,0,0.3)');pdisc(cx3,wy+bob,wr+PU(),'#1b120d');pdisc(cx3,wy+bob,wr,on?'#a8322a':'#8a6a46');pdisc(cx3,wy+bob-wr*0.15,wr*0.76,on?'#c8483a':'#b08a58');
+        icon(WDEF[k].icon,cx3,wy+bob,wr*1.25);
+        if(on){ctx.strokeStyle='#ffd34d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx3,wy+bob,wr+5*U,0,TAU);ctx.stroke();}
+      });
+    }
     const by2=sy+sh-52*U,bh=40*U;
     plankBtn(sx+16*U,by2,cleared?sw*0.5:sw-32*U,bh,1,'START',()=>newGame(false,lv),{wood:'play',size:15*U,glow:1,px:sx+16*U,rot:-0.004});
     if(cleared)plankBtn(sx+sw*0.5+22*U,by2+3*U,sw*0.5-38*U,bh-6*U,1,'ENDLESS',()=>newGame(true,lv),{wood:'dead',size:11*U,px:sx+sw*0.5+22*U,rot:0.006});

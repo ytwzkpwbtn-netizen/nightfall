@@ -91,3 +91,7 @@ Save export/import + GitHub sync, second playable character, secret content. (Le
 - Game-over tablet shows the weapon that did the most damage
 - UI sounds: wood knock on planks, paper swish as level-up cards deal, thud + chime for the tombstone
 - Needs owner's ears: are the new UI sounds too loud or too frequent?
+
+## Batch 13: Starting weapon (0.38)
+- [x] Trail screen has a row of unlocked weapons; pick which one you start a run with (saved as startW). Shows once you own 2+ weapons.
+- Needs owner's eyes: are some starters too strong/weak vs the bow? (Only smoke-tested, no win-rate sim per starter yet.)
