@@ -85,3 +85,9 @@ Save export/import + GitHub sync, second playable character, secret content. (Le
 ## Batch 11: Layout rework (0.32-0.35)
 - [x] Every screen has its own material and layout: signpost menu, trail map, chalkboard stats, settings list, tarot level-up, disc pause, tombstone game over, sunrise victory, rune-stone shop, medal wall, index-card glossary, polaroid bestiary, boxless HUD, paper toasts.
 - Needs owner's eyes: tap-target sizes on the signpost planks, readability of small card text on the level-up cards, HUD readability over busy ground.
+
+## Batch 12: Juice + sound identity (0.36-0.37)
+- Type-specific death effects, evolution celebration, dithered screen dissolve, smoother shake
+- Game-over tablet shows the weapon that did the most damage
+- UI sounds: wood knock on planks, paper swish as level-up cards deal, thud + chime for the tombstone
+- Needs owner's ears: are the new UI sounds too loud or too frequent?
