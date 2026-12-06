@@ -656,6 +656,80 @@ icon('tonic', dict(d='#6a4a28', w='#e4e8f0', G='#3ad07a', g='#1f8f4a'), [
 ".wGgGGw.",
 ".wGGGgw.",
 "..wwww.."])
+# ---- batch 18 flask weapon icons
+icon('flask', dict(d='#1a2418', g='#7bd04a', G='#c8ff8a', b='#4a8a2a', w='#e8f0e0', c='#8a6a3a'), [
+"...cc...",
+"...dd...",
+"..dwwd..",
+"..dGgd..",
+".dGggbd.",
+"dgGggbbd",
+"dggbbbbd",
+".dddddd."])
+icon('tarpit', dict(d='#14100c', k='#2a2420', K='#463c34', o='#ff8a2a', y='#ffd34d', r='#e0452a'), [
+".o.yy.o.",
+"..oyyo..",
+".dkkkkd.",
+"dKkooKkd",
+"dkoyyokd",
+"dkkooKkd",
+".dkkkkd.",
+"..d..d.."])
+# ---- batch 18 passive icons
+icon('ring', dict(y='#ffd34d', o='#c8841e', p='#8ae0ff'), [
+"...pp...",
+"..yppy..",
+".yooooy.",
+"yo....oy",
+"yo....oy",
+".yooooy.",
+"..yyyy..",
+"........"])
+icon('twin', dict(y='#ffd34d', Y='#fff1a8'), [
+"........",
+"yy..YY..",
+".yy..YY.",
+"..yy..YY",
+"..yy..YY",
+".yy..YY.",
+"yy..YY..",
+"........"])
+icon('hourglass', dict(d='#b08a58', s='#ffd88a', g='#f0e6d0'), [
+"dddddddd",
+".dssssd.",
+"..dssd..",
+"...dd...",
+"..dgsd..",
+".dgssgd.",
+"dddddddd",
+"........"])
+icon('ember', dict(o='#ff8a2a', y='#ffd34d', Y='#fff6c8'), [
+"...oo...",
+"..ooy...",
+".ooyyo..",
+".oyyyoo.",
+"ooyYYyoo",
+"ooyYYyoo",
+".ooyyoo.",
+"..oooo.."])
+icon('frost', dict(w='#d8f4ff', c='#5ab8ff'), [
+"...ww...",
+".w.cc.w.",
+"..wcew..".replace('e','c'),
+"wccccccw",
+"wccccccw",
+"..wccw..",
+".w.cc.w.",
+"...ww..."])
+icon('wrath', dict(r='#c8302a', k='#101010', w='#f0f0e0'), [
+"r......r",
+"rr....rr",
+"rrrrrrrr",
+"rkkrrkkr",
+"rkkrrkkr",
+"rrrrrrrr",
+".rwrrwr.",
+"..rrrr.."])
 # ---- batch 16 passive icons
 icon('eye', dict(d='#1c1830', w='#f4eed6', r='#e2403a', k='#101020'), [
 "..dddd..",

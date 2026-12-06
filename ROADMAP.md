@@ -110,3 +110,10 @@ Save export/import + GitHub sync, second playable character, secret content. (Le
 ## Batch 17: Risk event (0.42)
 - [x] Cursed Shrine event (from 2:30, any level): an obelisk appears nearby. Touch it and a 22s curse starts (2x spawns, +12% enemy speed, +50% gem XP, red screen, countdown bar). Survive and it drops 2 treasure chests plus a ring of coins. Ignored shrines vanish after 75s.
 - Needs owner's eyes: is the curse too brutal at 2x spawns? Reward worth it?
+
+## Batch 18: Enemy behaviours, sizes, Bog Flask, more passives (0.43)
+- [x] Enemy movement patterns: bats dart, wolves circle then pounce, boars wind up and charge, spiders skitter, wisps spiral inward, ghosts weave, zombies lurch, druids keep their distance, archers strafe instead of standing still.
+- [x] Size variety on every non-boss enemy: runts (~0.7x, weaker), normal, large, and rare giants (~1.6x, ~2.5x HP, more XP). Sim bot dies a bit earlier than before (poor bot 7/8 dead by ~4.5 min, good bot 2/8); pounce/charge speeds were already softened once. Needs owner's feel.
+- [x] New weapon Bog Flask (unlocked by Veteran): lobbed arc, splash damage, slow, lingering puddle; evolves to Tar Cauldron (burning pools, heavy slow).
+- [x] 6 new passives: Giant's Ring (area), Twin Charm (+1 projectile, max 2), Hourglass (duration), Ember Charm (ignite), Frost Charm (slow), Wrath Mask (damage at low HP). Unlocked from Into the Frenzy, Apex Huntress, Untouchable, Elite Hunter, Druid Bane, Boar Slayer (retro-unlocked if already claimed).
+- [x] Elite name labels removed from above enemies.
