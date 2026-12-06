@@ -1,4 +1,4 @@
-const VERSION='0.47';
+const VERSION='0.48';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -256,7 +256,7 @@ ACH.push(
   {id:'hound_slayer',vis:1,name:'Hound Breaker',desc:'Defeat the Hound Master',rw:'passive:spikes',rwt:'Unlocks Thorn Mail',c:c=>c.run.boss.hound>0},
   {id:'trap_master',name:'Trap Springer',desc:'Defeat 20 Hunter Trappers',rw:'passive:vial',rwt:'Unlocks Blood Vial',c:c=>(save.bes.trapper||0)>=20},
   {id:'druid_bane',name:'Druid Bane',desc:'Defeat 15 Forest Druids',rw:'passive:frost',rwt:'Unlocks Frost Charm',c:c=>(save.bes.druid||0)>=15},
-  {id:'frenzied',name:'Into the Frenzy',desc:'Survive 3 frenzies',rw:'passive:ring',rwt:"Unlocks Giant's Ring",c:c=>c.life.frenzies>=3});
+  {id:'frenzied',name:'Into the Fray',desc:'Survive 6 ambushes',rw:'passive:ring',rwt:"Unlocks Giant's Ring",c:c=>c.life.frenzies>=6});
 ACH.push(
   {id:'gknight_slayer',vis:1,name:'Fallen Champion',desc:'Defeat the Grave Knight',rw:'gold:200',rwt:'+200 gold',c:c=>c.run.boss.gknight>0},
   {id:'necro_slayer',vis:1,name:'Dead and Buried',desc:'Defeat the Necromancer',rw:'gold:300',rwt:'+300 gold',c:c=>c.run.boss.necro>0},
@@ -632,7 +632,7 @@ function newGame(endlessMode,lv){
   G={lv:lv===2?2:1,summons:[],mods:act,p,t:0,enemies:[],proj:[],eproj:[],gems:[],floats:[],parts:[],fx:[],patches:[],lobs:[],
     weapons:{[sw0]:{id:sw0,stage:0,lvl:1,t:0.3,a:0}},passives:{},
     kills:0,coins:0,spawnAcc:0,shake:0,flash:0,cam:{x:-VW/2,y:-VH/2},
-    bossIdx:0,rerolls:2,nextSwarm:40,nextCycle:WIN_TIME+180,cycleI:0,pending:0,chests:0,chest:false,opts:[],lvlDelay:0,
+    bossIdx:0,rerolls:2,nextSwarm:32,amb:[],nextCycle:WIN_TIME+180,cycleI:0,pending:0,chests:0,chest:false,opts:[],lvlDelay:0,
     banner:null,boss:null,frenzy:0,nextEvent:100+Math.random()*30,achT:0.5,saveT:10,won:false,endless:!!endlessMode,newAch:[],
     still:0,hint:save.runs===0?5:0,
     run:{dmgW:{},hits:0,maxStill:0,maxed:false,evolved:0,stage2:false,coins:0,boss:{boar:0,captain:0,stag:0,queen:0,hound:0,gknight:0,necro:0,lich:0}}};
@@ -688,17 +688,34 @@ const chestGold=()=>30;
 function openChest(){
   const g=G;g.chests--;g.chest=true;
   const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-  const opts=[];
-  // a chest is the surest way to evolve: offer it whenever a weapon is ready
-  if(hasU('evo'))for(const k of sh(Object.keys(g.weapons))){const w=g.weapons[k];if(w.stage<WDEF[k].evos.length&&w.lvl>=wmax(w)){opts.push({kind:'evo',key:k});break;}}
-  const up=sh(Object.keys(g.weapons).filter(k=>g.weapons[k].lvl<wmax(g.weapons[k])));
-  if(up.length){const k=up[0];opts.push({kind:'w',key:k,lvl:g.weapons[k].lvl+1});}
-  for(const o of sh([{kind:'cfull'},{kind:'cgold'},{kind:'clvl'},{kind:'cfury'}]))if(opts.length<3)opts.push(o);
-  g.opts=sh(opts);g.lvlDelay=1.2;joy=null;state='levelup';
+  // the chest decides for you: coins first, then an upgrade to something you own, then an evolution when one is ready
+  let evo=null;
+  if(hasU('evo'))for(const k of sh(Object.keys(g.weapons))){const w=g.weapons[k];if(w.stage<WDEF[k].evos.length&&w.lvl>=wmax(w)){evo={kind:'evo',key:k};break;}}
+  const ups=[];
+  for(const k of Object.keys(g.weapons)){const w=g.weapons[k];if(w.lvl<wmax(w))ups.push({kind:'w',key:k,lvl:w.lvl+1});}
+  for(const k of Object.keys(g.passives)){if(g.passives[k]<pmax(k))ups.push({kind:'p',key:k,lvl:g.passives[k]+1});}
+  const r=Math.random(),n=evo?(r<0.3?1:r<0.65?2:3):(r<0.6?1:2);
+  const opts=[{kind:'cgold'}];
+  if(n>=2&&ups.length)opts.push(sh(ups)[0]);
+  else if(n>=2)opts.push({kind:'cgold',more:1});
+  if(n>=3&&evo)opts.push(evo);
+  g.opts=opts;g.lvlDelay=99;g.chestT=0.95+0.1*opts.length+0.5+1.1;joy=null;state='levelup';stateT=0;g.chestBurst=0;dealN=0;
   sfx('tomb');
+}
+function finishChest(){
+  const g=G,opts=g.opts.slice();g.chest=false;
+  for(const o of opts){applyReward(o);}
+  const p=g.p;
+  g.fx.push({k:'ring',x:p.x,y:p.y,r0:8,r1:64,t:0.45,max:0.45,c:'#ffd86b',w:3});
+  if(g.pending>0)openLevelUp();else if(g.chests>0)openChest();else state='play';
 }
 function choose(o){
   const g=G,p=g.p;g.chest=false;
+  applyReward(o);
+  if(g.pending>0)openLevelUp();else if(g.chests>0)openChest();else state='play';
+}
+function applyReward(o){
+  const g=G,p=g.p;
   if(o.kind==='w'){
     const w=g.weapons[o.key];
     if(w)w.lvl++;else{g.weapons[o.key]={id:o.key,stage:0,lvl:1,t:0.3,a:0};markSeen('w',o.key);}
@@ -722,7 +739,6 @@ function choose(o){
   g.fx.push({k:'ring',x:p.x,y:p.y,r0:8,r1:64,t:0.45,max:0.45,c:'#ffd86b',w:3});
   g.fx.push({k:'ring',x:p.x,y:p.y,r0:4,r1:38,t:0.35,max:0.35,c:'#ffffff',w:2});
   for(let i=0;i<10;i++){const a=Math.random()*TAU,s=rnd(50,120);g.parts.push({x:p.x,y:p.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-30,t:0.5,max:0.5,c:i%2?'#ffd86b':'#fff6c8',r:2});}
-  if(g.pending>0)openLevelUp();else if(g.chests>0)openChest();else state='play';
 }
 function healP(v){
   const p=G.p,before=p.hp;p.hp=Math.min(p.maxHp,p.hp+v);
@@ -798,23 +814,19 @@ function spawnNormal(t){
   return e;
 }
 function pickEvent(t){
-  const pool=[['frenzy',3]];
+  const pool=[];
   if(G.lv===2){if(t>=150)pool.push(['graverise',3.5]);}
-  else if(t>=180)pool.push(['stampede',2]);
   if(t>=240)pool.push(['moon',2]);
   if(t>=200)pool.push(['fog',1.5]);
   if(t>=120)pool.push(['goblin',1.5]);
   if(t>=150&&!G.shrine)pool.push(['shrine',2]);
-  if(t>=400)pool.push(['hunt',3]);
-  let tot=0;for(const q of pool)tot+=q[1];
+  let tot=0;for(const q of pool)tot+=q[1];if(!pool.length)return null;
   let r=Math.random()*tot;for(const q of pool){r-=q[1];if(r<=0)return q[0];}
-  return 'frenzy';
+  return pool[0][0];
 }
 function startEvent(kind){
   const g=G,p=g.p;
-  if(kind==='frenzy'){
-    g.frenzy=18;g.banner={text:'FRENZY!',t:2.4,col:'#ff6a5a'};g.shake=Math.max(g.shake,8);sfx('boss',110,0.7,'sawtooth',0.1,-40);
-  }else if(kind==='moon'){
+  if(kind==='moon'){
     g.moon=35;g.banner={text:'BLOOD MOON',t:2.6,col:'#ff4a4a'};g.shake=Math.max(g.shake,6);sfx('boss',90,0.8,'sawtooth',0.1,-30);
   }else if(kind==='fog'){
     g.fog=30;g.banner={text:'A THICK FOG ROLLS IN',t:2.6,col:'#cfd8e8'};sfx('pwr',200,0.5,'sine',0.06,-100);
@@ -827,23 +839,9 @@ function startEvent(kind){
     g.shrine={x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,st:0,idle:75,left:22,max:22};
     g.banner={text:'A CURSED SHRINE APPEARS',t:2.8,col:'#d28aff'};sfx('pwr',160,0.6,'sine',0.07,300);
     if(!save.seenShrine){save.seenShrine=1;toasts.push({title:'Cursed Shrine',sub:'Touch it and survive its curse for a reward',t:4});}
-  }else if(kind==='hunt'){
-    const n=4+Math.floor((g.t-400)/110),base=Math.random()*TAU,ks=['swift','brute','savage','gilded'];
-    for(let i=0;i<n;i++){const e=spawnNormal(g.t);const a=base+i/n*TAU,dd=Math.max(VW,VH)*0.5;e.x=p.x+Math.cos(a)*dd;e.y=p.y+Math.sin(a)*dd;if(!e.el&&!e.boss)makeElite(e,ks[i%4]);}
-    g.banner={text:'THE HUNT CLOSES IN',t:2.6,col:'#ff9a3a'};g.shake=Math.max(g.shake,6);sfx('boss',120,0.7,'sawtooth',0.1,-30);
   }else if(kind==='goblin'){
     const gb=spawnEnemy('goblin',Math.random()*TAU,Math.max(VW,VH)*0.45,1);gb.e=1;
     g.banner={text:'A TREASURE GOBLIN!',t:2.6,col:'#ffd34d'};sfx('chest',900,0.3,'triangle',0.06,300);
-  }else{
-    const a=Math.floor(Math.random()*4)*Math.PI/2+rnd(-0.3,0.3),dx=Math.cos(a),dy=Math.sin(a),n=10+Math.floor(g.t/70);
-    const dist=Math.max(VW,VH)*0.62;
-    for(let i=0;i<n;i++){
-      const off=(i-(n-1)/2)*26,e=spawnEnemy('boar',0,1,0.35+g.t/700);
-      e.x=p.x+dx*dist-dy*off+rnd(-8,8);e.y=p.y+dy*dist+dx*off+rnd(-8,8);
-      e.stamp=true;e.sdx=-dx;e.sdy=-dy;e.life=(dist*2.2)/230;e.sp=230;e.dmg*=0.8;e.xp=2;
-    }
-    const w=Math.abs(dx)>Math.abs(dy)?(dx>0?'RIGHT':'LEFT'):(dy>0?'BELOW':'ABOVE');
-    g.banner={text:'STAMPEDE FROM '+w+'!',t:2.6,col:'#ffb45a'};sfx('dash',180,0.3,'sawtooth',0.07,-100);
   }
 }
 function spawnBoss(key,hpMul){
@@ -887,18 +885,43 @@ function bossTeleport(e,dist){
   G.fx.push({k:'ring',x:e.x,y:e.y,r0:60,r1:8,t:0.4,max:0.4,c:'#9affc4',w:3});
   sfx('dash',420,0.3,'sine',0.06,-250);
 }
+/* silent spawn formations: part of normal spawning, no banner, no sound */
+function spawnFormation(t){
+  const g=G,p=g.p,D=Math.max(VW,VH);
+  const pool=[['ring',3],['pack',2.2]];
+  if(t>=60)pool.push(['charge',2.4]);
+  if(t>=400)pool.push(['elites',1.6]);
+  let tot=0;for(const q of pool)tot+=q[1];let r=Math.random()*tot,kind='ring';
+  for(const q of pool){r-=q[1];if(r<=0){kind=q[0];break;}}
+  if(kind==='ring'){
+    const n=Math.min(44,14+Math.floor(t/22)),base=Math.random()*TAU;
+    for(let i=0;i<n;i++)spawnEnemy(LVL().swarm,base+i/n*TAU,D*0.56);
+  }else if(kind==='pack'){
+    const k=pickType(t),n=Math.min(22,6+Math.floor(t/45)),a0=Math.random()*TAU,d0=D*0.58+Math.random()*60;
+    if(ETYPES[k].mass||ETYPES[k].kind==='boss'){spawnFormation(t);return;}
+    for(let i=0;i<n;i++){const e=spawnEnemy(k,a0+rnd(-0.14,0.14),d0+rnd(0,70));e.sp*=1.25;}
+  }else if(kind==='charge'){
+    const a=Math.floor(Math.random()*4)*Math.PI/2+rnd(-0.3,0.3),dx=Math.cos(a),dy=Math.sin(a),n=Math.min(30,8+Math.floor(t/70));
+    const dist=D*0.62,ck=g.lv===2?'ghost':'boar';
+    for(let i=0;i<n;i++){
+      const off=(i-(n-1)/2)*26,e=spawnEnemy(ck,0,1,0.35+t/700);
+      e.x=p.x+dx*dist-dy*off+rnd(-8,8);e.y=p.y+dy*dist+dx*off+rnd(-8,8);
+      e.stamp=true;e.sdx=-dx;e.sdy=-dy;e.life=(dist*2.2)/230;e.sp=230;e.dmg*=0.8;e.xp=2;
+    }
+  }else{
+    const n=Math.min(9,3+Math.floor((t-400)/110)),base=Math.random()*TAU,ks=['swift','brute','savage','gilded'];
+    for(let i=0;i<n;i++){const e=spawnNormal(t);const a=base+i/n*TAU;e.x=p.x+Math.cos(a)*D*0.5;e.y=p.y+Math.sin(a)*D*0.5;if(!e.el&&!e.boss)makeElite(e,ks[i%4]);}
+  }
+  g.amb.push(t+14);
+}
 function spawnLogic(dt){
   const g=G,t=g.t;
-  g.spawnAcc+=dt*(0.4+t/120+0.6*Math.max(0,1-t/100)+Math.max(0,t-420)/90)*(g.shrine&&g.shrine.st===1?2:1)*(g.frenzy>0?1.8:1)*(g.moon>0?1.3:1)*(g.fog>0?1.2:1)*(g.mods.swarm?1.6:1);
-  const cap=(Math.min(300,20+t*0.4)+(g.frenzy>0?40:0))*(g.mods.swarm?1.5:1);
+  g.spawnAcc+=dt*(0.4+t/120+0.6*Math.max(0,1-t/100)+Math.max(0,t-420)/90)*(g.shrine&&g.shrine.st===1?2:1)*(g.moon>0?1.3:1)*(g.fog>0?1.2:1)*(g.mods.swarm?1.6:1);
+  const cap=Math.min(300,20+t*0.4)*(g.mods.swarm?1.5:1);
   while(g.spawnAcc>=1){g.spawnAcc-=1;if(g.enemies.length<cap)spawnNormal(t);}
-  if(t>=g.nextEvent&&!(g.boss&&!g.boss.dead)){g.nextEvent=t+110+Math.random()*50;startEvent(pickEvent(t));}
-  if(t>=g.nextSwarm){
-    g.nextSwarm+=t<480?45:32;
-    const n=16+Math.floor(t/25),base=Math.random()*TAU;
-    for(let i=0;i<n;i++)spawnEnemy(LVL().swarm,base+i/n*TAU,Math.max(VW,VH)*0.56);
-    g.banner={text:'SWARM!',t:2,col:'#c9a0ff'};
-  }
+  if(t>=g.nextEvent&&!(g.boss&&!g.boss.dead)){g.nextEvent=t+110+Math.random()*50;const ek=pickEvent(t);if(ek)startEvent(ek);}
+  if(t>=g.nextSwarm){g.nextSwarm=t+(t<480?24+Math.random()*16:16+Math.random()*12);spawnFormation(t);}
+  while(g.amb.length&&t>=g.amb[0]){g.amb.shift();save.stats.frenzies++;}
   const sched=LVL().sched;
   if(g.bossIdx<sched.length){
     const b=sched[g.bossIdx];
@@ -2586,7 +2609,7 @@ function renderStats(){
   const S=save.stats,done=ACH.filter(a=>save.ach[a.id]).length;
   const secs=[
     ['Runs',[['Runs played',save.runs],['Victories',save.wins],['Best survival',fmtTime(save.best)],['Best endless',fmtTime(save.bestEndless||0)],['Graveyard best',fmtTime(save.lv2.best)],['Graveyard endless',fmtTime(save.lv2.bestEndless)]]],
-    ['Combat',[['Enemies defeated',S.kills],['Beasts',S.beasts],['Hunters',S.hunters],['Spirits',S.spirits],['Elites',S.elites],['Frenzies survived',S.frenzies],['Health restored',Math.round(S.heal)],['Most defeated',bestK?bn(bestK)+' ('+save.bes[bestK]+')':'-']]],
+    ['Combat',[['Enemies defeated',S.kills],['Beasts',S.beasts],['Hunters',S.hunters],['Spirits',S.spirits],['Elites',S.elites],['Ambushes survived',S.frenzies],['Health restored',Math.round(S.heal)],['Most defeated',bestK?bn(bestK)+' ('+save.bes[bestK]+')':'-']]],
     ['Collection',[['Achievements',done+' / '+ACH.length],['Bestiary',nBes()+' / '+BEST.length],['Glossary',nSeen()+' / '+GLOSS_TOTAL],['Favourite weapon',favW&&WDEF[favW]?WDEF[favW].name:'-'],['Gold',save.gold]]]
   ];
   const rh=25*U,hh=34*U,px=sl.x+14*U,pr=sl.x+sl.w-14*U,top=sl.y+52*U,bottom=sl.y+sl.h-6*U;
@@ -2778,7 +2801,7 @@ function secHead(x,y,w,title,count,col){
 }
 const PROG={
   beast_hunter:()=>[save.stats.beasts,150],veteran:()=>[save.runs,10],trigger_happy:()=>[save.stats.kills,1000],second_wind:()=>[save.stats.heal,250],
-  moonlit:()=>[save.stats.hunters,300],spirit_breaker:()=>[save.stats.spirits,250],elite_hunter:()=>[save.stats.elites,10],frenzied:()=>[save.stats.frenzies,3],
+  moonlit:()=>[save.stats.hunters,300],spirit_breaker:()=>[save.stats.spirits,250],elite_hunter:()=>[save.stats.elites,10],frenzied:()=>[save.stats.frenzies,6],
   naturalist:()=>[nBes(),4],field_guide:()=>[nBes(),7],bestiary_full:()=>[nBes(),BEST.length],collector:()=>[nSeen(),6],curator:()=>[nSeen(),GLOSS_TOTAL],
   prismatic:()=>[Object.keys(save.elites).length,4]
 };
@@ -3138,7 +3161,7 @@ function renderLevelUp(){
   dim(0.82);
   {const k=easeOutBack(clamp(stateT/0.45,0,1));ctx.save();ctx.translate(W/2,SAT+50*U);const s=0.5+0.5*k;ctx.scale(s,s);ctx.globalAlpha=clamp(stateT/0.2,0,1);
    ttl(g.chest?'Treasure!':'Level Up!',0,0,48*U,'#ffd86b','center',(W-30)/s);ctx.restore();
-   ctx.globalAlpha=clamp((stateT-0.3)/0.3,0,1);txt('choose one',W/2,SAT+88*U,8*U,'#9a93b3');ctx.globalAlpha=1;}
+   if(!g.chest){ctx.globalAlpha=clamp((stateT-0.3)/0.3,0,1);txt('choose one',W/2,SAT+88*U,8*U,'#9a93b3');ctx.globalAlpha=1;}}
   const co=g.chest?0.85:0,sT=stateT-co;
   if(stateT<0.03)dealN=0;
   if(g.chest){
@@ -3156,13 +3179,13 @@ function renderLevelUp(){
     if(stateT<0.1)g.chestBurst=0;
   }
   {const want=g.opts.filter((_,i)=>sT>0.12+0.1*i).length;while(dealN<want){sfx('deal');dealN++;}}
-  const n=g.opts.length,mg=12*U,gp=9*U,cw=(W-2*mg-gp*(n-1))/n,chh=Math.min(300*U,H*0.46),cy0=Math.max(SAT+112*U,(H-chh)/2+4*U);
+  const n=g.opts.length,mg=12*U,gp=9*U,cw=(W-2*mg-gp*(n-1))/n,chh=g.chest?Math.min(236*U,H*0.35):Math.min(300*U,H*0.46),cy0=Math.max(SAT+112*U,(H-chh)/2+4*U);
   g.opts.forEach((o,i)=>{
     const I=optInfo(o,g),C=CARDS[I.th],x=mg+i*(cw+gp);
     const t=sT-0.12-0.1*i,k=easeOutBack(clamp(t/0.5,0,1)),al=clamp(t/0.18,0,1);
     const rot=(i-(n-1)/2)*0.045*k+(1-k)*(i-1)*0.5+Math.sin(menuT*1.1+i*2)*0.006;
     const bob=Math.sin(menuT*1.6+i*1.7)*2*U,y=cy0+bob+(1-k)*H*0.5;
-    const hb={x,y:cy0,w:cw,h:chh,fn:()=>{if(g.lvlDelay<=0&&sT>0.5)choose(o);}};buttons.push(hb);
+    const hb={x,y:cy0,w:cw,h:chh,fn:()=>{if(!g.chest&&g.lvlDelay<=0&&sT>0.5)choose(o);}};if(!g.chest)buttons.push(hb);
     const pr=!!(press&&press.b===hb&&press.on),p=PU();
     ctx.save();ctx.globalAlpha=al;ctx.translate(x+cw/2,y+chh/2+(pr?2*U:0));ctx.rotate(rot);const sc=pr?0.97:1;ctx.scale(sc,sc);ctx.translate(-cw/2,-chh/2);
     cardShape(cw,chh,'rgba(0,0,0,0.42)',0,p*2,p*3);
@@ -3428,6 +3451,7 @@ function frame(ts){
   buttons.length=0;
   musTick();scrollStep(dt);
   if(G&&G.lvlDelay>0)G.lvlDelay-=dt;
+  if(state==='levelup'&&G&&G.chest&&stateT>=G.chestT)finishChest();
   if(state==='play'&&G){
     if(G.hitstop>0){G.hitstop-=dt;dt=0;}
     else if(G.slowT>0){G.slowT-=dt;dt*=0.35;}

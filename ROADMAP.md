@@ -154,3 +154,8 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 ## Batch 22: Comprehensive pass, part 3 (0.47)
 - [x] Rapid hits on the same enemy merge into one growing number instead of a stack of identical numbers.
 - [x] Below 30% HP: pulsing red edge and a soft heartbeat, so danger is felt without looking at the bar.
+
+## Batch 23 (v0.48)
+- Frenzy, swarm, stampede and hunt events removed as banner events. They are now silent spawn formations (ring, pack rush, boar/ghost charge line, late elite ring) rolled inside normal spawning every ~16-40s. Moon, fog, shrine, goblin, graverise remain named events.
+- "Into the Frenzy" achievement became "Into the Fray" (survive 6 ambushes; same id so claims are kept).
+- Chests no longer offer a choice: 1-3 cards auto-apply after the animation: coins always, then an upgrade to an owned weapon/passive, then an evolution if one is ready (evolution makes 3 cards likelier).
