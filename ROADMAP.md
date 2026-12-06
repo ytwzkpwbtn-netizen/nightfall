@@ -150,3 +150,7 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 - [x] In-run achievement toasts queue one at a time near the bottom and wait out boss intros, instead of stacking over the boss bar.
 - [x] Hard ceiling of 400 enemies (far ordinary enemies quietly retire) to protect phone frame rate in long Graveyard runs.
 - [x] Music hits top intensity during Blood Moon and the shrine curse too.
+
+## Batch 22: Comprehensive pass, part 3 (0.47)
+- [x] Rapid hits on the same enemy merge into one growing number instead of a stack of identical numbers.
+- [x] Below 30% HP: pulsing red edge and a soft heartbeat, so danger is felt without looking at the bar.
