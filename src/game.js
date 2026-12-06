@@ -1,4 +1,4 @@
-const VERSION='0.45';
+const VERSION='0.46';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -452,7 +452,7 @@ function musTick(){
   if(!AC)return;
   let i=0,du=1;
   if(state==='play'||state==='levelup'||state==='pause'){
-    const g=G;i=1;if(g&&g.t>300)i=2;if(g&&(g.t>720||(g.boss&&!g.boss.dead)||g.frenzy>0))i=3;
+    const g=G;i=1;if(g&&g.t>300)i=2;if(g&&(g.t>720||(g.boss&&!g.boss.dead)||g.frenzy>0||g.moon>0||(g.shrine&&g.shrine.st===1)))i=3;
     if(state!=='play')du=0.4;
   }else if(state==='over'||state==='victory')du=0.5;
   const th=(G&&G.lv===2&&(state==='play'||state==='levelup'||state==='pause'||state==='over'||state==='victory'))?2:1;
@@ -683,12 +683,18 @@ function openLevelUp(){
   g.opts=opts;g.lvlDelay=0.45;joy=null;state='levelup';
   sfx('lvl',520,0.35,'triangle',0.09,520);
 }
+const chestGold=()=>30;
 function openChest(){
   const g=G;g.chests--;g.chest=true;
-  const all=[{kind:'cfull'},{kind:'cgold'},{kind:'clvl'},{kind:'cfury'}];
-  for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[all[i],all[j]]=[all[j],all[i]];}
-  g.opts=all.slice(0,3);g.lvlDelay=0.6;joy=null;state='levelup';
-  sfx('chest',700,0.4,'triangle',0.08,500);
+  const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const opts=[];
+  // a chest is the surest way to evolve: offer it whenever a weapon is ready
+  if(hasU('evo'))for(const k of sh(Object.keys(g.weapons))){const w=g.weapons[k];if(w.stage<WDEF[k].evos.length&&w.lvl>=wmax(w)){opts.push({kind:'evo',key:k});break;}}
+  const up=sh(Object.keys(g.weapons).filter(k=>g.weapons[k].lvl<wmax(g.weapons[k])));
+  if(up.length){const k=up[0];opts.push({kind:'w',key:k,lvl:g.weapons[k].lvl+1});}
+  for(const o of sh([{kind:'cfull'},{kind:'cgold'},{kind:'clvl'},{kind:'cfury'}]))if(opts.length<3)opts.push(o);
+  g.opts=sh(opts);g.lvlDelay=1.2;joy=null;state='levelup';
+  sfx('tomb');
 }
 function choose(o){
   const g=G,p=g.p;g.chest=false;
@@ -708,7 +714,7 @@ function choose(o){
     for(let i=0;i<34;i++){const a=Math.random()*TAU,s=rnd(60,200);g.parts.push({x:p.x,y:p.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,gy:140,t:0.9,max:0.9,c:i%3?'#ffd34d':'#fff6c8',r:rnd(1.8,3.4)});}
   }else if(o.kind==='heal'){healP(p.maxHp*0.3);}
   else if(o.kind==='cfull'){healP(p.maxHp);}
-  else if(o.kind==='cgold'){g.coins+=30;g.run.coins+=30;addFloat(p.x,p.y-24,'+30','#ffd34d');}
+  else if(o.kind==='cgold'){const gv=chestGold();g.coins+=gv;g.run.coins+=gv;addFloat(p.x,p.y-24,'+'+gv,'#ffd34d');}
   else if(o.kind==='clvl'){g.pending++;}
   else if(o.kind==='cfury'){p.fury=25;addFloat(p.x,p.y-24,'FURY!','#ff9a5a');}
   else{g.coins+=25;g.run.coins+=25;}
@@ -736,6 +742,11 @@ function pickType(t){
 }
 function spawnEnemy(key,ang,dist,hpMul){
   const d=ETYPES[key],g=G,p=g.p;
+  if(d.kind!=='boss'&&g.enemies.length>=400){
+    // hard ceiling for phones: quietly retire the farthest ordinary enemy
+    let fi=-1,fd=0;for(let i=0;i<g.enemies.length;i++){const o=g.enemies[i];if(o.boss||o.el||o.dead)continue;const dd=(o.x-p.x)**2+(o.y-p.y)**2;if(dd>fd){fd=dd;fi=i;}}
+    if(fi>=0)g.enemies[fi].dead=true;
+  }
   if(ang===undefined){
     // pick the candidate angle furthest from recent spawns so enemies arrive from all around
     const la=g.lastAng||(g.lastAng=[]);let best=0,bd=-1;
@@ -1541,7 +1552,7 @@ function update(dt){
   for(const f of g.floats){f.t-=dt;f.y-=28*dt;}compact(g.floats,f=>f.t>0);
   for(const q of g.parts){q.t-=dt;if(q.gy)q.vy+=q.gy*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;}compact(g.parts,q=>q.t>0);
 
-  for(let i=toasts.length-1;i>=0;i--){toasts[i].t-=dt;if(toasts[i].t<=0)toasts.splice(i,1);}
+  if(toasts.length&&!(g.cine>0)){toasts[0].t-=dt;if(toasts[0].t<=0)toasts.shift();}
   g.achT-=dt;if(g.achT<=0){g.achT=0.5;checkAch();}
   g.saveT-=dt;if(g.saveT<=0){g.saveT=10;persist();}
 
@@ -2315,11 +2326,13 @@ function otxt(s,x,y,size,color,align){
   ctx.fillStyle=color||'#fff';ctx.fillText(s,x,y);
 }
 function renderToasts(){
-  let y=SAT+104*U;
-  for(const t of toasts.slice(0,2)){
+  const inRun=state==='play';
+  if(inRun&&G&&G.cine>0)return;
+  let y=inRun?H-SAB-150*U:SAT+104*U;
+  for(const t of toasts.slice(0,inRun?1:2)){
     const a=clamp(Math.min(t.t*3,(t.a||0)*6),0,1);
     ctx.globalAlpha=a;
-    const w=Math.min(W-40,320*U),x=W/2-w/2,h=44*U,yo=(1-easeOutBack(clamp((t.a||0)/0.35,0,1)))*-50*U,p=PU(),rot=(toasts.indexOf(t)%2?0.012:-0.01);
+    const w=Math.min(W-40,320*U),x=W/2-w/2,h=44*U,yo=(1-easeOutBack(clamp((t.a||0)/0.35,0,1)))*(inRun?60:-50)*U,p=PU(),rot=(toasts.indexOf(t)%2?0.012:-0.01);
     ctx.save();ctx.translate(x+w/2,y+h/2+yo);ctx.rotate(rot);ctx.translate(-w/2,-h/2);
     cardShape(w,h,'rgba(0,0,0,0.4)',0,p*2,p*3);cardShape(w,h,'#1b120d',0);cardShape(w,h,'#d6c294',p);
     ctx.fillStyle='rgba(255,248,224,0.4)';ctx.fillRect(p*2,p*2,w-p*4,p);
@@ -3105,7 +3118,7 @@ function optInfo(o,g){
   else if(o.kind==='evo'){const w=g.weapons[o.key];const ek=WDEF[o.key].evos[w.stage];ico=EVO[ek].icon;name=EVO[ek].name;desc=EVO[ek].desc;tag='EVOLUTION';tcol='#ffe58a';th='evo';}
   else if(o.kind==='heal'){ico='heart';name='Roast Meat';desc='Restore 30% HP';tag='';}
   else if(o.kind==='cfull'){ico='heart';name='Feast';desc='Fully restore your health';tag='TREASURE';tcol='#ffe58a';th='evo';}
-  else if(o.kind==='cgold'){ico='coin';name='Hoard of Gold';desc='Gain 30 gold';tag='TREASURE';tcol='#ffe58a';th='evo';}
+  else if(o.kind==='cgold'){ico='coin';name='Hoard of Gold';desc='Gain '+chestGold()+' gold';tag='TREASURE';tcol='#ffe58a';th='evo';}
   else if(o.kind==='clvl'){ico='star';name='Ancient Insight';desc='Gain a free level-up';tag='TREASURE';tcol='#ffe58a';th='evo';}
   else if(o.kind==='cfury'){ico='might';name='Hunter Fury';desc='+50% damage for 25 seconds';tag='TREASURE';tcol='#ffe58a';th='evo';}
   else{ico='coin';name='Pouch of Coins';desc='Gain 25 gold';tag='';}
@@ -3118,15 +3131,30 @@ function renderLevelUp(){
   {const k=easeOutBack(clamp(stateT/0.45,0,1));ctx.save();ctx.translate(W/2,SAT+50*U);const s=0.5+0.5*k;ctx.scale(s,s);ctx.globalAlpha=clamp(stateT/0.2,0,1);
    ttl(g.chest?'Treasure!':'Level Up!',0,0,48*U,'#ffd86b','center',(W-30)/s);ctx.restore();
    ctx.globalAlpha=clamp((stateT-0.3)/0.3,0,1);txt('choose one',W/2,SAT+88*U,8*U,'#9a93b3');ctx.globalAlpha=1;}
+  const co=g.chest?0.85:0,sT=stateT-co;
   if(stateT<0.03)dealN=0;
-  {const want=g.opts.filter((_,i)=>stateT>0.12+0.1*i).length;while(dealN<want){sfx('deal');dealN++;}}
+  if(g.chest){
+    // the chest itself: shakes, bursts open, then the cards fly out of it
+    const cx=W/2,cy=H*0.5,op=clamp((stateT-0.55)/0.25,0,1),gone=clamp((stateT-0.8)/0.3,0,1);
+    if(gone<1){
+      ctx.save();ctx.globalAlpha=1-gone;
+      if(op>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(cx,cy-10*U);ctx.rotate(menuT*0.6);ctx.fillStyle='rgba(255,215,110,'+(0.22*op)+')';for(let a=0;a<12;a++){ctx.rotate(TAU/12);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-16*U,-170*U);ctx.lineTo(16*U,-170*U);ctx.fill();}ctx.restore();
+        const gl=ctx.createRadialGradient(cx,cy,0,cx,cy,120*U);gl.addColorStop(0,'rgba(255,230,150,'+(0.6*op)+')');gl.addColorStop(1,'rgba(255,200,80,0)');ctx.fillStyle=gl;ctx.fillRect(cx-130*U,cy-130*U,260*U,260*U);}
+      const shk=stateT<0.55?Math.sin(stateT*70)*4*U*clamp(stateT/0.3,0,1):0,dropY=(1-easeOutBack(clamp(stateT/0.3,0,1)))*-120*U;
+      drawPix('chest',0,cx+shk,cy+dropY+op*-6*U,(64+op*14)*U,false,false,1);
+      ctx.restore();
+    }
+    if(stateT>=0.55&&!g.chestBurst){g.chestBurst=1;sfx('chest',700,0.4,'triangle',0.08,500);uiBurst(cx,cy,'#ffd34d',30,260);uiBurst(cx,cy,'#fff6c8',14,180);}
+    if(stateT<0.1)g.chestBurst=0;
+  }
+  {const want=g.opts.filter((_,i)=>sT>0.12+0.1*i).length;while(dealN<want){sfx('deal');dealN++;}}
   const n=g.opts.length,mg=12*U,gp=9*U,cw=(W-2*mg-gp*(n-1))/n,chh=Math.min(300*U,H*0.46),cy0=Math.max(SAT+112*U,(H-chh)/2+4*U);
   g.opts.forEach((o,i)=>{
     const I=optInfo(o,g),C=CARDS[I.th],x=mg+i*(cw+gp);
-    const t=stateT-0.12-0.1*i,k=easeOutBack(clamp(t/0.5,0,1)),al=clamp(t/0.18,0,1);
+    const t=sT-0.12-0.1*i,k=easeOutBack(clamp(t/0.5,0,1)),al=clamp(t/0.18,0,1);
     const rot=(i-(n-1)/2)*0.045*k+(1-k)*(i-1)*0.5+Math.sin(menuT*1.1+i*2)*0.006;
     const bob=Math.sin(menuT*1.6+i*1.7)*2*U,y=cy0+bob+(1-k)*H*0.5;
-    const hb={x,y:cy0,w:cw,h:chh,fn:()=>{if(g.lvlDelay<=0&&stateT>0.5)choose(o);}};buttons.push(hb);
+    const hb={x,y:cy0,w:cw,h:chh,fn:()=>{if(g.lvlDelay<=0&&sT>0.5)choose(o);}};buttons.push(hb);
     const pr=!!(press&&press.b===hb&&press.on),p=PU();
     ctx.save();ctx.globalAlpha=al;ctx.translate(x+cw/2,y+chh/2+(pr?2*U:0));ctx.rotate(rot);const sc=pr?0.97:1;ctx.scale(sc,sc);ctx.translate(-cw/2,-chh/2);
     cardShape(cw,chh,'rgba(0,0,0,0.42)',0,p*2,p*3);
@@ -3398,7 +3426,7 @@ function frame(ts){
     if(dt>0)update(dt);
   }else if(state==='play')update(dt);
   else for(let i=toasts.length-1;i>=0;i--){toasts[i].t-=dt;if(toasts[i].t<=0)toasts.splice(i,1);}
-  for(const t of toasts)t.a=(t.a||0)+dt;
+  for(const t of (state==='play'?toasts.slice(0,1):toasts))if(!(state==='play'&&G&&G.cine>0))t.a=(t.a||0)+dt;
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.clearRect(0,0,W,H);
   if(state==='menu')renderMenu();

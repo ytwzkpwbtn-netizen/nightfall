@@ -144,3 +144,9 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 - [x] Wisp Guard orbs redrawn as warm star-orbs with a trail, so they can't be mistaken for enemy wisps.
 - [x] Level-up draw is weighted toward upgrades of things you own (new content had diluted the pool), evolution offer chance 25% -> 40%.
 - [x] 2 rerolls per run on the level-up screen; level pips on each card; larger card text.
+
+## Batch 21: Comprehensive pass, part 2 (0.46)
+- [x] Chests are a real moment: the chest drops in, shakes, bursts open with light rays, then the cards fly out. Chests now always offer an evolution if a weapon is ready, plus a free upgrade for an owned weapon (gold stays at 30 per owner's earlier call).
+- [x] In-run achievement toasts queue one at a time near the bottom and wait out boss intros, instead of stacking over the boss bar.
+- [x] Hard ceiling of 400 enemies (far ordinary enemies quietly retire) to protect phone frame rate in long Graveyard runs.
+- [x] Music hits top intensity during Blood Moon and the shrine curse too.
