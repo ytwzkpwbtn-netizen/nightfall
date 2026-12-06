@@ -13,6 +13,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(1800);pg.screenshot(path='/tmp/au_play.png')
     pg.evaluate("__nf.openLevelUp()");pg.wait_for_timeout(1200);pg.screenshot(path='/tmp/au_levelup.png')
     pg.evaluate("__nf.state='pause'");pg.wait_for_timeout(800);pg.screenshot(path='/tmp/au_pause.png')
+    pg.evaluate("__nf.state='victory'");pg.wait_for_timeout(900);pg.screenshot(path='/tmp/au_victory.png')
     pg.evaluate("__nf.state='play';const g=__nf.G;g.enemies.length=0;g.p.hp=2;const e=__nf.spawnEnemy('boar',0,5,1);e.x=g.p.x;e.y=g.p.y;")
     pg.wait_for_timeout(2600);pg.screenshot(path='/tmp/au_over.png')
     print(errs);b.close()
