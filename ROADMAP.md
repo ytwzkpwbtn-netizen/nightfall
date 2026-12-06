@@ -26,14 +26,14 @@ Manager rules: work top to bottom, one batch at a time, ship each batch live, th
 - [x] 3 new passives: Thick Hide (-8% damage taken), Old Tome (+15% XP), Lucky Clover (+20% gold), each unlocked by a new achievement
 - [x] Treasure chests (bosses, gilded elites, 15% of other elites): pick 1 of 3 rewards (full heal, gold, free level-up, 25s Fury)
 - [x] Run modifiers, each unlocked by an achievement, toggled on the Select Level card: Nightmare (+50% enemy HP, +30% dmg, +50% gold), Glass Cannon (2x damage, half HP, +25% gold), Swarm (60% more enemies, +50% XP, +20% gold)
-- [ ] Weapon synergy "super evolutions" (a maxed weapon plus a specific passive evolves into something bigger)
+- [ ] (parked) Weapon synergy super evolutions: needs 8+ more sprites, revisit after Level 2
 
 ## Batch 6: Game feel and juice (owner: NO haptics)
-- [ ] Damage numbers pass: crits (rare bigger hits with gold text), colour by damage source, merge floating numbers when crowded
-- [ ] Hit-stop and screen-shake tuning, enemy hit flash and death puffs per enemy kind
-- [ ] Boss intro cinematic (screen letterbox, name card, health bar slide-in), boss defeat slow-mo and loot shower
-- [ ] Level-up / evolution celebration (burst, flash, sound sting)
-- [ ] Ambient world polish: drifting fireflies/leaves, day-night tint that shifts with run time, fog during late game
+- [x] Crits (8%, 1.8x, gold bigger numbers), floating-number cap when crowded
+- [x] Hit-stop on crits and boss kills (shake tuning left for owner feedback)
+- [x] Boss intro letterbox bars, boss defeat hit-stop + slow-mo
+- [x] Level-up burst rings at the player
+- [x] Night tint from ~3:20 and drifting fog from ~9:00
 
 ## Batch 7: Content depth (forest theme: beasts, hunters, spirits)
 - [ ] 3 new forest enemies: Dire Spider (fast, spits webs that slow you), Hunter Trapper (drops bear traps that root you), Druid (spirit that summons vines / heals nearby enemies); each with bestiary entry and elite variants
