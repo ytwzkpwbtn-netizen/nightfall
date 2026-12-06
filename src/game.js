@@ -1,4 +1,4 @@
-const VERSION='0.29';
+const VERSION='0.30';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -16,7 +16,7 @@ const fpx=s=>Math.max(12,Math.round(s*1.6));
 
 /* ================= SAVE ================= */
 const SAVE_KEY='nightfall_survivors_v2';
-const defSave=()=>({v:2,gold:0,best:0,bestEndless:0,runs:0,wins:0,mute:false,nomus:false,vmus:1,vsfx:1,noshake:false,nonums:false,lowfx:false,wused:{},
+const defSave=()=>({v:2,gold:0,best:0,bestEndless:0,lv2:{best:0,wins:0,bestEndless:0},runs:0,wins:0,mute:false,nomus:false,vmus:1,vsfx:1,noshake:false,nonums:false,lowfx:false,wused:{},
   stats:{kills:0,beasts:0,hunters:0,spirits:0,heal:0,elites:0,frenzies:0},
   ach:{},claimed:{},unl:{},seen:{w:{},p:{},k:{}},bes:{},elites:{},mods:{},shop:{hp:[0,0],dmg:[0,0],spd:[0,0],mag:[0,0],xp:[0,0],gold:[0,0]}});
 let save=defSave();
@@ -32,6 +32,7 @@ function loadSave(){
       save.claimed=s.claimed||Object.assign({},save.ach);   // old saves: everything earned was already applied
       save.seen=Object.assign({w:{},p:{},k:{}},s.seen||{});save.bes=s.bes||{};save.elites=s.elites||{};
       for(const k of ['gold','best','bestEndless','runs','wins']){if(!(save[k]>=0)||!isFinite(save[k]))save[k]=0;}
+      save.lv2=Object.assign({best:0,wins:0,bestEndless:0},s.lv2||{});for(const k of ['best','wins','bestEndless']){if(!(save.lv2[k]>=0)||!isFinite(save.lv2[k]))save.lv2[k]=0;}
       for(const k in d.shop){const v=save.shop[k];if(!Array.isArray(v)||v.length!==2||!(v[0]>=0)||!(v[1]>=0))save.shop[k]=[0,0];}
     }
   }catch(e){
@@ -138,7 +139,16 @@ const ETYPES={
   captain:{spr:'captain',S:52,kind:'boss',boss:'captain',hp:2000,sp:62,dmg:12,r:24,xp:80,ai:'captain',col:'#b02a2a',name:'HUNTER CAPTAIN'},
   spider_queen:{spr:'spider_queen',S:66,kind:'boss',boss:'queen',hp:560,sp:62,dmg:11,r:24,xp:40,ai:'queen',col:'#a04ac0',name:'SPIDER QUEEN'},
   hound_master:{spr:'hound_master',S:52,kind:'boss',boss:'hound',hp:1250,sp:56,dmg:13,r:20,xp:60,ai:'hound',col:'#8a5a30',name:'HOUND MASTER'},
-  stag:{spr:'stag',S:88,kind:'boss',boss:'stag',hp:6000,sp:46,dmg:24,r:36,xp:120,ai:'stag',col:'#cfe9ff',name:'THE ELDER STAG'}
+  stag:{spr:'stag',S:88,kind:'boss',boss:'stag',hp:6000,sp:46,dmg:24,r:36,xp:120,ai:'stag',col:'#cfe9ff',name:'THE ELDER STAG'},
+  // ---- Level 2: the Haunted Graveyard
+  skeleton:{lv:2,spr:'skeleton',S:34,kind:'undead',hp:9,sp:72,dmg:5,r:10,xp:1,from:0,w:10,col:'#e4dcc0',name:'Skeleton'},
+  zombie:{lv:2,spr:'zombie',S:36,kind:'undead',hp:32,sp:36,dmg:7,r:12,xp:2,from:60,w:4,mass:1,col:'#7f9a6e',name:'Zombie'},
+  ghost:{lv:2,spr:'ghost',S:34,kind:'spirit',hp:13,sp:92,dmg:6,r:10,xp:2,from:160,w:4,col:'#cfe6ff',name:'Restless Ghost'},
+  skeleton_archer:{lv:2,spr:'skeleton_archer',S:34,kind:'undead',hp:18,sp:60,dmg:7,r:10,xp:3,from:240,w:4,ai:'ranged',col:'#7dff9a',name:'Skeleton Archer'},
+  skeleton_knight:{lv:2,spr:'skeleton_knight',S:38,kind:'undead',hp:85,sp:48,dmg:10,r:13,xp:5,from:360,w:3,armor:0.3,col:'#8a94a6',name:'Skeleton Knight'},
+  grave_knight:{lv:2,spr:'grave_knight',S:76,kind:'boss',boss:'gknight',hp:1000,sp:54,dmg:12,r:26,xp:70,ai:'gknight',col:'#4a4e66',name:'THE GRAVE KNIGHT'},
+  necromancer:{lv:2,spr:'necromancer',S:74,kind:'boss',boss:'necro',hp:1700,sp:44,dmg:10,r:20,xp:90,ai:'necro',col:'#6a3aa8',name:'THE NECROMANCER'},
+  lich:{lv:2,spr:'lich',S:112,kind:'boss',boss:'lich',hp:6000,sp:42,dmg:18,r:30,xp:150,ai:'lich',col:'#6ae0ff',name:'THE LICH'}
 };
 const MODS={
   nightmare:{name:'Nightmare',icon:'skull',desc:'Enemies have +50% HP and +30% damage. +50% gold.',gold:1.5},
@@ -148,6 +158,12 @@ const MODS={
 const modOn=k=>!!(G?G.mods&&G.mods[k]:(hasU('mod:'+k)&&save.mods[k]));
 const BOSS_SCHED=[{t:180,k:'spider_queen'},{t:300,k:'boar_king'},{t:480,k:'hound_master'},{t:600,k:'captain'},{t:WIN_TIME,k:'stag'}];
 const BOSS_CYCLE=['boar_king','captain','stag'];
+const LEVELS={
+  1:{name:'THE WHISPERING FOREST',sched:BOSS_SCHED,cycle:BOSS_CYCLE,win:'stag',swarm:'bat',clear:'THE FOREST IS CLEAR'},
+  2:{name:'THE HAUNTED GRAVEYARD',sched:[{t:180,k:'grave_knight'},{t:360,k:'necromancer'},{t:540,k:'grave_knight',m:1.9},{t:720,k:'necromancer',m:2.1},{t:WIN_TIME,k:'lich'}],
+     cycle:['necromancer','grave_knight','lich'],win:'lich',swarm:'ghost',clear:'THE GRAVEYARD IS AT REST'}
+};
+const LVL=()=>LEVELS[(G&&G.lv)||1];
 
 /* ================= CODEX DATA ================= */
 const BEST=[
@@ -166,7 +182,15 @@ const BEST=[
   {k:'hound_master',name:'Hound Master',cat:'BOSS',lore:'A grizzled huntsman who rushes in with his pack close behind.'},
   {k:'boar_king',name:'The Boar King',cat:'BOSS',lore:'Lord of the beasts. Charges in a straight line when angered.'},
   {k:'captain',name:'Hunter Captain',cat:'BOSS',lore:'Commands the hunters. Strikes hard and hates to be flanked.'},
-  {k:'stag',name:'The Elder Stag',cat:'BOSS',lore:'The forest itself given form. Its antlers glow with old magic.'}
+  {k:'stag',name:'The Elder Stag',cat:'BOSS',lore:'The forest itself given form. Its antlers glow with old magic.'},
+  {lv:2,k:'skeleton',name:'Skeleton',cat:'UNDEAD',lore:'Rattling bones that remember only how to hunt the living. Brittle but endless.'},
+  {lv:2,k:'zombie',name:'Zombie',cat:'UNDEAD',lore:'Slow, stubborn and always arriving in crowds. They claw their way out together.'},
+  {lv:2,k:'skeleton_archer',name:'Skeleton Archer',cat:'UNDEAD',lore:'A hooded skeleton with a bone-dry bow. Its arrows still fly true.'},
+  {lv:2,k:'skeleton_knight',name:'Skeleton Knight',cat:'UNDEAD',lore:'Armoured in rusted plate and a heavy shield. Shrugs off a third of every blow.'},
+  {lv:2,k:'ghost',name:'Restless Ghost',cat:'SPIRIT',lore:'A pale shape that drifts through the headstones. Quick and cold to the touch.'},
+  {lv:2,k:'grave_knight',name:'The Grave Knight',cat:'BOSS',lore:'A horned champion bound to the cemetery gates. Charges, then sends bone shards flying.'},
+  {lv:2,k:'necromancer',name:'The Necromancer',cat:'BOSS',lore:'Raises the dead in rings and vanishes in a puff of green smoke.'},
+  {lv:2,k:'lich',name:'The Lich',cat:'BOSS',lore:'A crowned corpse of frost and ruin. Its hordes grow as its bones crack.'}
 ];
 const GLOSS_TOTAL=Object.keys(WDEF).length+Object.keys(EVO).length+Object.keys(PASS).length+7;
 
@@ -214,10 +238,20 @@ ACH.push(
   {id:'trap_master',name:'Trap Springer',desc:'Defeat 20 Hunter Trappers',rw:'gold:150',rwt:'+150 gold',c:c=>(save.bes.trapper||0)>=20},
   {id:'druid_bane',name:'Druid Bane',desc:'Defeat 15 Forest Druids',rw:'gold:150',rwt:'+150 gold',c:c=>(save.bes.druid||0)>=15},
   {id:'frenzied',name:'Into the Frenzy',desc:'Survive 3 frenzies',rw:'gold:150',rwt:'+150 gold',c:c=>c.life.frenzies>=3});
+ACH.push(
+  {id:'gknight_slayer',vis:1,name:'Fallen Champion',desc:'Defeat the Grave Knight',rw:'gold:200',rwt:'+200 gold',c:c=>c.run.boss.gknight>0},
+  {id:'necro_slayer',vis:1,name:'Dead and Buried',desc:'Defeat the Necromancer',rw:'gold:300',rwt:'+300 gold',c:c=>c.run.boss.necro>0},
+  {id:'graveyard_clear',vis:1,name:'Rest in Peace',desc:'Defeat the Lich',rw:'gold:600',rwt:'+600 gold',c:c=>c.run.boss.lich>0},
+  {id:'night_watch',name:'Night Watch',desc:'Survive 10 minutes in the Graveyard',rw:'gold:150',rwt:'+150 gold',c:c=>c.lv===2&&c.t>=600},
+  {id:'bone_collector',name:'Bone Collector',desc:'Defeat 500 undead',rw:'gold:200',rwt:'+200 gold',c:c=>(c.life.undead||0)>=500},
+  {id:'zombie_apoc',name:'Zombie Apocalypse',desc:'Defeat 300 zombies',rw:'gold:200',rwt:'+200 gold',c:c=>(save.bes.zombie||0)>=300},
+  {id:'ghost_story',name:'Ghost Story',desc:'Defeat 100 ghosts',rw:'gold:150',rwt:'+150 gold',c:c=>(save.bes.ghost||0)>=100},
+  {id:'eternal_rest',name:'Eternal Rest',desc:'Survive 20 minutes in Graveyard endless',rw:'gold:500',rwt:'+500 gold',c:c=>c.lv===2&&c.endless&&c.t>=1200}
+);
 const BEST_ACH=['naturalist','field_guide','bestiary_full'];
 const ACH_ICON={first_steps:'tree',maxed:'ic_bow',forest_clear:'stag',beast_hunter:'boar',veteran:'ic_boots',brambles:'ic_thorn',spirit_guide:'ic_wisp',
   second_wind:'ic_heart',trigger_happy:'ic_skull',boar_slayer:'boar_king',captains_end:'captain',untouchable:'ic_regen',piggy:'ic_coin',still_waters:'shroom',
-  evolved:'ic_star',elite_hunter:'ic_bolt',light_way:'ic_lantern',moonlit:'ic_moon',spirit_breaker:'ic_storm',prismatic:'ic_shield',frenzied:'ic_tonic',goblin_hunter:'goblin',web_walker:'spider',queen_slayer:'spider_queen',hound_slayer:'hound_master',trap_master:'trapper',druid_bane:'druid',mod_nightmare:'ic_skull',mod_glass:'ic_bolt',mod_swarm:'ic_moon',seasoned:'ic_hide',scholar:'ic_tome',fortunate:'ic_clover',apex:'huntress',eternal:'bat',naturalist:'bat',field_guide:'archer',bestiary_full:'treant',collector:'ic_magnet',curator:'chest'};
+  evolved:'ic_star',gknight_slayer:'grave_knight',necro_slayer:'necromancer',graveyard_clear:'lich',night_watch:'skeleton',bone_collector:'skeleton_knight',zombie_apoc:'zombie',ghost_story:'ghost',eternal_rest:'crypt',elite_hunter:'ic_bolt',light_way:'ic_lantern',moonlit:'ic_moon',spirit_breaker:'ic_storm',prismatic:'ic_shield',frenzied:'ic_tonic',goblin_hunter:'goblin',web_walker:'spider',queen_slayer:'spider_queen',hound_slayer:'hound_master',trap_master:'trapper',druid_bane:'druid',mod_nightmare:'ic_skull',mod_glass:'ic_bolt',mod_swarm:'ic_moon',seasoned:'ic_hide',scholar:'ic_tome',fortunate:'ic_clover',apex:'huntress',eternal:'bat',naturalist:'bat',field_guide:'archer',bestiary_full:'treant',collector:'ic_magnet',curator:'chest'};
 const hasU=k=>!!save.unl[k];
 let toasts=[];
 function unlockAch(a){   // earned: reward is only applied once claimed from the Achievements screen
@@ -244,7 +278,7 @@ function markSeen(kind,key){
 }
 function checkAch(){
   if(!G)return;
-  const c={t:G.t,p:G.p,run:G.run,life:save.stats,endless:G.endless,kills:G.kills};
+  const c={t:G.t,p:G.p,run:G.run,life:save.stats,endless:G.endless,kills:G.kills,lv:G.lv};
   for(const a of ACH){if(!save.ach[a.id]&&a.c(c))unlockAch(a);}
 }
 
@@ -330,7 +364,11 @@ const MUS={bpm:92,step:0,next:0,timer:null,on:false,int:0,duck:1,layers:{}};
 const CHORDS=[ // [pad chord, bass root] two bars each: Am F C G Am F Dm E
   [[57,60,64],45],[[53,57,60],53],[[52,55,60],48],[[50,55,59],55],
   [[57,60,64],45],[[53,57,60],53],[[53,57,62],50],[[52,56,59],52]];
+const CHORDS2=[ // graveyard theme: Dm Bb Gm A | Dm Bb Fmaj7 A
+  [[57,62,65],50],[[58,62,65],46],[[55,58,62],43],[[57,61,64],45],
+  [[57,62,65],50],[[58,62,65],46],[[57,60,65],53],[[57,61,64],45]];
 const ARPP=[0,1,2,1,0,2,3,2, 0,1,2,3,2,1,2,1];
+const ARPP2=[0,2,1,2,0,2,3,2, 1,2,3,2,0,1,2,1];
 function musInit(){
   MUS.layers={};
   for(const k of ['pad','arp','bass','drum']){const g=AC.createGain();g.gain.value=0;g.connect(musBus);MUS.layers[k]=g;}
@@ -347,7 +385,7 @@ function musPump(){
   while(MUS.next<AC.currentTime+0.25){musStep(MUS.step,MUS.next);MUS.next+=sd;MUS.step++;}
 }
 function musStep(s,t){
-  const L=MUS.layers,bar=Math.floor(s/16)%16,ch=CHORDS[Math.floor(bar/2)],i16=s%16,int=MUS.int;
+  const L=MUS.layers,bar=Math.floor(s/16)%16,t2=MUS.theme===2,ch=(t2?CHORDS2:CHORDS)[Math.floor(bar/2)],i16=s%16,int=MUS.int;
   if(s%32===0){ // pad swell for the 2-bar chord
     const dur=2*16*60/MUS.bpm/4+0.6;
     for(const m of ch[0]){
@@ -363,8 +401,8 @@ function musStep(s,t){
   }
   // arpeggio plucks (eighths; sixteenths when intense)
   if(int>=2||i16%2===0){
-    const idx=ARPP[i16]%4,m=ch[0][idx%3]+12+(idx===3?12:0);
-    tone(mtof(m),0.28,'triangle',int>=2?0.11:0.14,0,t,L.arp,0.004);
+    const idx=(t2?ARPP2:ARPP)[i16]%4,m=ch[0][idx%3]+12+(idx===3?12:0);
+    tone(mtof(m),t2?0.4:0.28,t2?'sine':'triangle',int>=2?0.11:0.14,0,t,L.arp,0.004);
     if(int===0&&i16%8===0)tone(mtof(m+12),0.5,'sine',0.05,0,t+0.02,L.arp,0.01);
   }
   if(int>=1&&i16%2===0){ // bass pulses
@@ -393,8 +431,9 @@ function musTick(){
     const g=G;i=1;if(g&&g.t>300)i=2;if(g&&(g.t>720||(g.boss&&!g.boss.dead)||g.frenzy>0))i=3;
     if(state!=='play')du=0.4;
   }else if(state==='over'||state==='victory')du=0.5;
-  const k=i+'|'+du+'|'+save.nomus;
-  if(k!==musKey){musKey=k;MUS.int=i;MUS.duck=du;musApply(false);}
+  const th=(G&&G.lv===2&&(state==='play'||state==='levelup'||state==='pause'||state==='over'||state==='victory'))?2:1;
+  const k=i+'|'+du+'|'+save.nomus+'|'+th;
+  if(k!==musKey){musKey=k;MUS.int=i;MUS.duck=du;if(MUS.theme!==th){MUS.theme=th;MUS.bpm=th===2?(MUS.bpm1||(MUS.bpm1=MUS.bpm))*0.82:(MUS.bpm1||MUS.bpm);}musApply(false);}
 }
 function sfxTest(names,gapSec){
   const secs=names.length*gapSec+1,oc=new OfflineAudioContext(2,44100*secs,44100),prev=[AC,master,sfxBus,musBus,MUS.layers,save.mute];
@@ -556,19 +595,19 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==='play'){state='pause';joy=null;}persist();if(AC&&AC.suspend){try{AC.suspend();}catch(e){}}}else if(AC&&AC.resume){try{AC.resume();}catch(e){}}});
 
 /* ================= GAME SETUP ================= */
-function newGame(endlessMode){
+function newGame(endlessMode,lv){
   const act={};for(const k in MODS)if(hasU('mod:'+k)&&save.mods[k])act[k]=1;
   const maxHp=100*(1+sval('hp')/100)*(act.glass?0.5:1);
   const p={x:0,y:0,r:11,hp:maxHp,maxHp,speed:112*(1+sval('spd')/100),face:1,inv:0,moving:0,
     magnet:60*(1+sval('mag')/100),dmgMul:(1+sval('dmg')/100)*(act.glass?2:1),xpMul:(1+sval('xp')/100)*(act.swarm?1.5:1),
     cdMul:1,regen:0,level:1,xp:0,xpNext:5};
-  G={mods:act,p,t:0,enemies:[],proj:[],eproj:[],gems:[],floats:[],parts:[],fx:[],patches:[],
+  G={lv:lv===2?2:1,summons:[],mods:act,p,t:0,enemies:[],proj:[],eproj:[],gems:[],floats:[],parts:[],fx:[],patches:[],
     weapons:{bow:{id:'bow',stage:0,lvl:1,t:0.3,a:0}},passives:{},
     kills:0,coins:0,spawnAcc:0,shake:0,flash:0,cam:{x:-VW/2,y:-VH/2},
     bossIdx:0,nextSwarm:40,nextCycle:WIN_TIME+180,cycleI:0,pending:0,chests:0,chest:false,opts:[],lvlDelay:0,
     banner:null,boss:null,frenzy:0,nextEvent:100+Math.random()*30,achT:0.5,saveT:10,won:false,endless:!!endlessMode,newAch:[],
     still:0,hint:save.runs===0?5:0,
-    run:{hits:0,maxStill:0,maxed:false,evolved:0,stage2:false,coins:0,boss:{boar:0,captain:0,stag:0,queen:0,hound:0}}};
+    run:{hits:0,maxStill:0,maxed:false,evolved:0,stage2:false,coins:0,boss:{boar:0,captain:0,stag:0,queen:0,hound:0,gknight:0,necro:0,lich:0}}};
   joy=null;scrollY=0;state='play';
   markSeen('w','bow');
 }
@@ -649,13 +688,13 @@ function healP(v){
 function pickType(t){
   let tot=0;const c=[];
   for(const k in ETYPES){
-    const d=ETYPES[k];if(d.from>t||!d.w||d.kind==='boss')continue;
-    let w=d.w;if(k==='bat')w=Math.max(2,10-t/60);
+    const d=ETYPES[k];if((d.lv||1)!==(G.lv||1)||d.from>t||!d.w||d.kind==='boss')continue;
+    let w=d.w;if(k==='bat')w=Math.max(2,10-t/60);else if(k==='skeleton')w=Math.max(3,10-t/70);
     c.push([k,w]);tot+=w;
   }
   let r=Math.random()*tot;
   for(const[k,w]of c){r-=w;if(r<=0)return k;}
-  return'bat';
+  return G.lv===2?'skeleton':'bat';
 }
 function spawnEnemy(key,ang,dist,hpMul){
   const d=ETYPES[key],g=G,p=g.p;
@@ -674,7 +713,7 @@ function spawnEnemy(key,ang,dist,hpMul){
   const e={k:key,x:p.x+Math.cos(ang)*dist,y:p.y+Math.sin(ang)*dist,hp:d.hp*hm,maxHp:d.hp*hm,
     r:d.r,sp:d.sp*(0.8+Math.random()*0.4),dmg:d.dmg*(1+g.t/900)*(g.mods.nightmare?1.3:1),xp:d.xp,S:d.S,spr:d.spr,
     kx:0,ky:0,bt:0,flash:0,slow:0,age:0,dead:false,boss:d.kind==='boss',face:1,ph:Math.random()*8,
-    sh:1+Math.random()*2,t2:5,pt:2,pst:0,dx:0,dy:0,kind:d.kind};
+    sh:1+Math.random()*2,t2:5,pt:2,pst:0,dx:0,dy:0,kind:d.kind,armor:d.armor||0};
   g.enemies.push(e);return e;
 }
 const PICKS={4:{ic:'ic_magnet',col:'#7a9aff'},5:{ic:'ic_bolt',col:'#b58aff'},6:{ic:'ic_shield',col:'#7fb4ff'},7:{ic:'ic_tonic',col:'#5ee89a'}};
@@ -692,14 +731,21 @@ function makeElite(e,kind){
   return e;
 }
 function spawnNormal(t){
-  const e=spawnEnemy(pickType(t));
+  const k0=pickType(t);
+  if(ETYPES[k0].mass){
+    const n=2+Math.floor(Math.random()*3)+Math.floor(t/360),a0=Math.random()*TAU,d0=Math.max(VW,VH)*0.58+Math.random()*100;let f=null;
+    for(let i=0;i<n;i++){const e=spawnEnemy(k0,a0+rnd(-0.16,0.16),d0+rnd(0,80));f=f||e;}
+    G.spawnAcc-=(n-1)*0.7;return f;
+  }
+  const e=spawnEnemy(k0);
   const ch=t<60?0:Math.min(0.025,0.004+t/60000)*(G.frenzy>0?1.5:1);
   if(!e.boss&&Math.random()<ch)makeElite(e,['swift','brute','savage','gilded'][Math.floor(Math.random()*4)]);
   return e;
 }
 function pickEvent(t){
   const pool=[['frenzy',3]];
-  if(t>=180)pool.push(['stampede',2]);
+  if(G.lv===2){if(t>=150)pool.push(['graverise',3.5]);}
+  else if(t>=180)pool.push(['stampede',2]);
   if(t>=240)pool.push(['moon',2]);
   if(t>=200)pool.push(['fog',1.5]);
   if(t>=120)pool.push(['goblin',1.5]);
@@ -715,6 +761,9 @@ function startEvent(kind){
     g.moon=35;g.banner={text:'BLOOD MOON',t:2.6,col:'#ff4a4a'};g.shake=Math.max(g.shake,6);sfx('boss',90,0.8,'sawtooth',0.1,-30);
   }else if(kind==='fog'){
     g.fog=30;g.banner={text:'A THICK FOG ROLLS IN',t:2.6,col:'#cfd8e8'};sfx('pwr',200,0.5,'sine',0.06,-100);
+  }else if(kind==='graverise'){
+    addSummon(p.x,p.y,{n:10+Math.floor(g.t/90),keys:['zombie','zombie','skeleton','skeleton','ghost'],r:150,t:1.8,col:'#9a7acb',ev:1});
+    g.banner={text:'THE GRAVES RISE!',t:2.6,col:'#c9a0ff'};g.shake=Math.max(g.shake,6);sfx('boss',80,0.9,'sawtooth',0.1,-20);
   }else if(kind==='goblin'){
     const gb=spawnEnemy('goblin',Math.random()*TAU,Math.max(VW,VH)*0.45,1);gb.e=1;
     g.banner={text:'A TREASURE GOBLIN!',t:2.6,col:'#ffd34d'};sfx('chest',900,0.3,'triangle',0.06,300);
@@ -741,6 +790,36 @@ function spawnBoss(key,hpMul){
 function eShot(x,y,ang,spd,dmg,col,r,web){
   const q={x,y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,dmg,life:3.5,r:r||5,col:col||'#e0c070',ang,web:!!web};G.eproj.push(q);return q;
 }
+function addSummon(x,y,o){o.x=x;o.y=y;o.max=o.t;G.summons.push(o);sfx('pwr',120,0.5,'sine',0.06,200);}
+function updSummons(dt){
+  const g=G,p=g.p;
+  for(const s of g.summons){
+    s.t-=dt;
+    if(s.t>0)continue;
+    if(s.drain){
+      const dx=p.x-s.x,dy=p.y-s.y;
+      g.fx.push({k:'ring',x:s.x,y:s.y,r0:s.r*0.4,r1:s.r*1.1,t:0.5,max:0.5,c:'#8ee8ff',w:4});
+      if(dx*dx+dy*dy<s.r*s.r&&p.inv<=0){hurtPlayer(s.dmg);addFloat(p.x,p.y-24,'DRAINED','#8ee8ff');if(s.src&&!s.src.dead)s.src.hp=Math.min(s.src.maxHp,s.src.hp+s.src.maxHp*0.03);}
+      g.shake=Math.max(g.shake,5);sfx('boss',160,0.3,'sawtooth',0.08,-80);
+    }else{
+      for(let i=0;i<s.n;i++){
+        const a=i/s.n*TAU+rnd(-0.2,0.2),d=s.r*(0.45+0.55*Math.random()),k=s.keys[Math.floor(Math.random()*s.keys.length)];
+        const e=spawnEnemy(k,0,1,s.hm);e.x=s.x+Math.cos(a)*d;e.y=s.y+Math.sin(a)*d;e.age=0;
+        if(g.parts.length<PC())for(let j=0;j<3;j++)g.parts.push({x:e.x,y:e.y+4,vx:rnd(-30,30),vy:rnd(-70,-20),t:0.45,max:0.45,c:'#4a3a30',r:2});
+      }
+      g.fx.push({k:'ring',x:s.x,y:s.y,r0:s.r*0.3,r1:s.r*1.15,t:0.55,max:0.55,c:s.col||'#9a7acb',w:4});
+      g.shake=Math.max(g.shake,4);sfx('boss',100,0.4,'sawtooth',0.08,-40);
+    }
+  }
+  compact(g.summons,s=>s.t>0);
+}
+function bossTeleport(e,dist){
+  const p=G.p,a=Math.random()*TAU;
+  G.fx.push({k:'ring',x:e.x,y:e.y,r0:8,r1:60,t:0.45,max:0.45,c:'#9affc4',w:3});
+  e.x=p.x+Math.cos(a)*dist;e.y=p.y+Math.sin(a)*dist;e.kx=e.ky=0;e.flash=0.15;
+  G.fx.push({k:'ring',x:e.x,y:e.y,r0:60,r1:8,t:0.4,max:0.4,c:'#9affc4',w:3});
+  sfx('dash',420,0.3,'sine',0.06,-250);
+}
 function spawnLogic(dt){
   const g=G,t=g.t;
   g.spawnAcc+=dt*(0.4+t/120)*(g.frenzy>0?1.8:1)*(g.moon>0?1.3:1)*(g.fog>0?1.2:1)*(g.mods.swarm?1.6:1);
@@ -750,15 +829,16 @@ function spawnLogic(dt){
   if(t>=g.nextSwarm){
     g.nextSwarm+=45;
     const n=16+Math.floor(t/25),base=Math.random()*TAU;
-    for(let i=0;i<n;i++)spawnEnemy('bat',base+i/n*TAU,Math.max(VW,VH)*0.56);
+    for(let i=0;i<n;i++)spawnEnemy(LVL().swarm,base+i/n*TAU,Math.max(VW,VH)*0.56);
     g.banner={text:'SWARM!',t:2,col:'#c9a0ff'};
   }
-  if(g.bossIdx<BOSS_SCHED.length){
-    const b=BOSS_SCHED[g.bossIdx];
-    if(t>=b.t){g.bossIdx++;spawnBoss(b.k);}
+  const sched=LVL().sched;
+  if(g.bossIdx<sched.length){
+    const b=sched[g.bossIdx];
+    if(t>=b.t){g.bossIdx++;spawnBoss(b.k,b.m);}
   }else if(t>=g.nextCycle){
     g.nextCycle+=180;
-    const k=BOSS_CYCLE[g.cycleI++%3];
+    const k=LVL().cycle[g.cycleI++%3];
     spawnBoss(k,1+(t-WIN_TIME)/300+g.cycleI*0.3);
   }
 }
@@ -767,6 +847,7 @@ let noCrit=false,dotQuiet=false;
 function hurt(e,dmg,kx,ky,kb){
   if(e.dead)return;
   let crit=false;
+  if(e.armor)dmg*=1-e.armor;
   if(!noCrit&&!e.boss&&Math.random()<0.08){crit=true;dmg*=1.8;}
   else if(!noCrit&&e.boss&&Math.random()<0.05){crit=true;dmg*=1.8;}
   e.hp-=dmg;e.flash=0.08;if(crit){e.flash=0.14;G.hitstop=Math.max(G.hitstop||0,0.035);}
@@ -784,7 +865,7 @@ function onKill(e){
     g.fx.push({k:'ring',x:e.x,y:e.y,r0:6,r1:72,t:0.45,max:0.45,c:'#8fe06a',w:3});
   }
   save.stats.kills++;
-  if(e.kind==='beast')save.stats.beasts++;else if(e.kind==='hunter')save.stats.hunters++;else if(e.kind==='spirit')save.stats.spirits++;
+  if(e.kind==='beast')save.stats.beasts++;else if(e.kind==='hunter')save.stats.hunters++;else if(e.kind==='spirit')save.stats.spirits++;else if(e.kind==='undead')save.stats.undead=(save.stats.undead||0)+1;
   const d=ETYPES[e.k];
   if(e.el){
     const first=!save.elites[e.el];save.elites[e.el]=(save.elites[e.el]||0)+1;save.stats.elites++;
@@ -815,7 +896,7 @@ function onKill(e){
     g.gems.push({x:e.x,y:e.y-14,v:0,t:3,mag:false});
     for(let i=0;i<6;i++)g.gems.push({x:e.x+rnd(-30,30),y:e.y+rnd(-30,30),v:1,t:1,mag:false});
     g.shake=14;g.flash=0.3;g.hitstop=0.12;g.slowT=0.9;if(g.boss===e)g.boss=null;
-    if(e.bossKey==='stag'&&!g.endless&&!g.won){g.won=true;g.winPending=1.2;g.banner={text:'THE FOREST IS CLEAR',t:3,col:'#ffd34d'};}
+    if(e.k===LVL().win&&!g.endless&&!g.won){g.won=true;g.winPending=1.2;g.banner={text:LVL().clear,t:3,col:'#ffd34d'};}
   }else{
     const r=Math.random();
     if(r<0.05)g.gems.push({x:e.x+6,y:e.y,v:1,t:1,mag:false});
@@ -1112,12 +1193,40 @@ function update(dt){
         for(const o of en){if(o.dead||o===e||o.boss)continue;const ox=o.x-e.x,oy=o.y-e.y;if(ox*ox+oy*oy<120*120&&o.hp<o.maxHp){o.hp=Math.min(o.maxHp,o.hp+o.maxHp*0.12);n++;}}
         g.fx.push({k:'ring',x:e.x,y:e.y,r0:8,r1:120,t:0.6,max:0.6,c:n?'#7dffa8':'#3a7a4a',w:3});
       }
-    }else if(ai==='boarking'||ai==='hound'){
+    }else if(ai==='necro'){
+      const hf=e.hp/e.maxHp,rage=hf<0.5;
+      if(d<170){vx=-vx*0.7;vy=-vy*0.7;}else if(d<230){vx=0;vy=0;}
+      e.sh-=dt;
+      if(e.sh<=0){e.sh=rage?2.4:3.2;const b=Math.atan2(dy,dx);for(let i=-1;i<=1;i++)eShot(e.x,e.y,b+i*0.28,115,e.dmg*0.5,'#5aff9a',7);sfx('shoot',260,0.1,'sine',0.05,-120);}
+      e.t2-=dt;
+      if(e.t2<=0){
+        e.t2=rage?7:10;e.cn=(e.cn||0)+1;const hm=1+g.t/260;
+        if(e.cn%2)addSummon(p.x+rnd(-30,30),p.y+rnd(-30,30),{n:5+Math.floor(g.t/300)+(rage?2:0),keys:['skeleton','skeleton','zombie'],r:100,t:1.3,col:'#8a4aff',hm});
+        else addSummon(e.x,e.y,{n:5,keys:['skeleton','skeleton_archer'],r:70,t:0.9,col:'#8a4aff',hm});
+        g.banner={text:'RAISE THE DEAD!',t:1.4,col:'#c9a0ff'};
+      }
+      e.tp=(e.tp===undefined?6:e.tp)-dt;
+      if(e.tp<=0){e.tp=rage?7:9.5;bossTeleport(e,230);}
+    }else if(ai==='lich'){
+      const hf=e.hp/e.maxHp,ph=hf>0.66?1:hf>0.33?2:3,hm=1+g.t/260;
+      if(e.phase!==ph){if(e.phase!==undefined){g.banner={text:ph===2?'THE LICH RISES':'THE LICH UNLEASHES THE DEAD',t:2.4,col:'#8ee8ff'};g.shake=Math.max(g.shake,10);g.flash=0.25;sfx('boss',70,0.9,'sawtooth',0.1,-20);
+        addSummon(p.x,p.y,{n:ph===2?8:11,keys:['skeleton','zombie','skeleton_knight'],r:130,t:1.4,col:'#6ae0ff',hm});}e.phase=ph;}
+      if(d<190){vx=-vx*0.6;vy=-vy*0.6;}else if(d<260){vx=0;vy=0;}
+      e.sh-=dt;
+      if(e.sh<=0){e.sh=ph===1?3.4:ph===2?3.0:2.5;const n=ph===1?10:ph===2?12:14,o=Math.random()*TAU;for(let i=0;i<n;i++)eShot(e.x,e.y,o+i/n*TAU,105,e.dmg*0.4,'#8ee8ff',6);sfx('shoot',500,0.2,'sine',0.05,-200);}
+      e.t2-=dt;
+      if(e.t2<=0){e.t2=ph===1?11:ph===2?9:7.5;addSummon(p.x+rnd(-40,40),p.y+rnd(-40,40),{n:ph===1?7:ph===2?10:13,keys:ph===1?['skeleton','zombie','skeleton_archer']:['skeleton','zombie','skeleton_knight','skeleton_archer'],r:120,t:1.5,col:'#6ae0ff',hm});}
+      e.dr=(e.dr===undefined?7:e.dr)-dt;
+      if(e.dr<=0){e.dr=ph===1?13:ph===2?10.5:8.5;addSummon(p.x,p.y,{drain:1,r:78,t:1.3,col:'#8ee8ff',dmg:e.dmg*1.1,src:e});g.banner={text:'SOUL DRAIN!',t:1.2,col:'#8ee8ff'};}
+      e.tp=(e.tp===undefined?10:e.tp)-dt;
+      if(e.tp<=0){e.tp=11;bossTeleport(e,240);}
+    }else if(ai==='boarking'||ai==='hound'||ai==='gknight'){
+      if(ai==='gknight'){e.t2-=dt;if(e.t2<=0){e.t2=11;addSummon(e.x,e.y,{n:4,keys:['skeleton'],r:60,t:0.9,col:'#d8d0b0',hm:1+g.t/260});}}
       if(ai==='hound'){e.t2-=dt;if(e.t2<=0){e.t2=10;for(let i=0;i<2;i++){const w=spawnEnemy('wolf',0,1,1+g.t/260);w.x=e.x+rnd(-40,40);w.y=e.y+rnd(-40,40);}g.fx.push({k:'ring',x:e.x,y:e.y,r0:10,r1:80,t:0.5,max:0.5,c:'#c9a070',w:3});sfx('boss',200,0.3,'sawtooth',0.07,-60);}}
       e.pt-=dt;
       if(e.pst===0){if(e.pt<=0){e.pst=1;e.pt=0.7;e.dx=dx/d;e.dy=dy/d;}}
       else if(e.pst===1){vx=0;vy=0;e.flash=0.05;if(e.pt<=0){e.pst=2;e.pt=0.8;sfx('dash',180,0.3,'sawtooth',0.07,-100);}}
-      else{vx=e.dx*e.sp*smE*4.4;vy=e.dy*e.sp*smE*4.4;if(e.pt<=0){e.pst=0;e.pt=3.2;g.shake=Math.max(g.shake,5);}}
+      else{vx=e.dx*e.sp*smE*4.4;vy=e.dy*e.sp*smE*4.4;if(e.pt<=0){e.pst=0;e.pt=3.2;g.shake=Math.max(g.shake,5);if(ai==='gknight'){const o=Math.random()*TAU;for(let i=0;i<8;i++)eShot(e.x,e.y,o+i/8*TAU,140,e.dmg*0.45,'#e4dcc0',6);}}}
     }else if(ai==='stag'){
       e.sh-=dt;
       if(e.sh<=0){e.sh=3;const o=Math.random()*TAU;for(let i=0;i<10;i++)eShot(e.x,e.y,o+i/10*TAU,120,e.dmg*0.5,'#8ee8ff',6);sfx('shoot',500,0.2,'sine',0.05,-200);}
@@ -1210,6 +1319,7 @@ function update(dt){
     const dx=p.x-q.x,dy=p.y-q.y,rr=q.r+p.r;
     if(dx*dx+dy*dy<rr*rr&&(p.inv<=0||q.web)){if(q.web){p.slowT=2.4;addFloat(p.x,p.y-24,'WEBBED!','#e8e8f0');q.life=0;if(p.inv<=0)hurtPlayer(q.dmg);}else{hurtPlayer(q.dmg);q.life=0;}}
   }
+  updSummons(dt);
   compact(g.enemies,e=>!e.dead);
   compact(g.proj,pr=>pr.life>0);
   compact(g.eproj,q=>q.life>0);
@@ -1281,11 +1391,12 @@ function endRun(win){
   const g=G;
   checkAch();
   const gold=runGold(win);
-  save.gold+=gold;save.runs++;if(win)save.wins++;
+  save.gold+=gold;save.runs++;if(win){save.wins++;if(g.lv===2)save.lv2.wins++;}
   for(const k in g.weapons)save.wused[k]=(save.wused[k]||0)+1;
-  const newBest=g.t>save.best;
-  if(newBest)save.best=g.t;
-  if(g.endless&&g.t>save.bestEndless)save.bestEndless=g.t;
+  const bs=g.lv===2?save.lv2:save;
+  const newBest=g.t>bs.best;
+  if(newBest)bs.best=g.t;
+  if(g.endless&&g.t>bs.bestEndless)bs.bestEndless=g.t;
   checkAch();
   persist();
   g.result={win,gold,newBest};
@@ -1401,6 +1512,11 @@ const fmtTime=t=>{t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String
 /* ================= WORLD RENDER ================= */
 let dapple=null,motes=null;
 const PC=()=>save.lowfx?50:150;
+let groundTile2=null;
+function getGround2(){
+  if(!groundTile2){if(window.GROUND2){const im=new Image();im.src=window.GROUND2;groundTile2=im;}else groundTile2=makeGround();}
+  return groundTile2;
+}
 function getGround(){
   if(!groundTile){
     if(window.GROUND){const im=new Image();im.src=window.GROUND;groundTile=im;}
@@ -1422,13 +1538,13 @@ function makeDapple(){
   return c;
 }
 function drawWorldBg(cam,t){
-  getGround();
+  const lv=G?G.lv:1,gt=lv===2?getGround2():getGround();
   ctx.imageSmoothingEnabled=false;
-  const ok=groundTile.complete!==false&&(groundTile.naturalWidth||groundTile.width);
-  if(!ok){ctx.fillStyle='#2c5532';ctx.fillRect(cam.x,cam.y,VW,VH);}
+  const ok=gt.complete!==false&&(gt.naturalWidth||gt.width);
+  if(!ok){ctx.fillStyle=lv===2?'#3f4a44':'#2c5532';ctx.fillRect(cam.x,cam.y,VW,VH);}
   else{
     const x0=Math.floor(cam.x/TILE),y0=Math.floor(cam.y/TILE),x1=Math.floor((cam.x+VW)/TILE),y1=Math.floor((cam.y+VH)/TILE);
-    for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++)ctx.drawImage(groundTile,tx*TILE,ty*TILE,TILE+1,TILE+1);
+    for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++)ctx.drawImage(gt,tx*TILE,ty*TILE,TILE+1,TILE+1);
   }
   ctx.imageSmoothingEnabled=true;
   // low decor drawn flat on the ground (flowers)
@@ -1439,7 +1555,17 @@ function drawWorldBg(cam,t){
     if(Math.abs(cx)<1&&Math.abs(cy)<1)continue;
     const t2=hash(cx+9,cy+4),px=cx*C+hash(cx+3,cy+8)*C,py=cy*C+hash(cx+5,cy+2)*C;
     let nm,S,sh;
-    if(t2<0.34){nm='tree';S=64;sh=1;}
+    if(lv===2){
+      if(t2<0.28){nm='deadtree';S=72;sh=1;}
+      else if(t2<0.46){nm='gravestone';S=30;sh=0.7;}
+      else if(t2<0.60){nm='gravestone2';S=30;sh=0.7;}
+      else if(t2<0.70){nm='tombcross';S=34;sh=0.7;}
+      else if(t2<0.77){nm='fence';S=50;sh=0.5;}
+      else if(t2<0.81){nm='crypt';S=78;sh=1;}
+      else if(t2<0.92){nm='bones';S=26;sh=0;}
+      else{nm='candles';S=18;sh=0;}
+    }
+    else if(t2<0.34){nm='tree';S=64;sh=1;}
     else if(t2<0.54){nm='bush';S=34;sh=0.7;}
     else if(t2<0.68){nm='rock';S=32;sh=0.8;}
     else if(t2<0.76){nm='stump';S=28;sh=0.7;}
@@ -1455,7 +1581,10 @@ function drawDecor(d){
   if(d.nm==='tree'||d.nm==='bush'){
     const piv=d.py+d.hh*0.85,sw=Math.sin(menuT*1.25+d.px*0.043+d.py*0.021)*(d.nm==='tree'?0.022:0.03);
     ctx.save();ctx.translate(d.px,piv);ctx.transform(1,0,sw,1,0,0);ctx.translate(-d.px,-piv);drawPix(d.nm,0,d.px,d.py,d.S,false,false);ctx.restore();
-  }else drawPix(d.nm,0,d.px,d.py,d.S,false,false);
+  }else{
+    drawPix(d.nm,0,d.px,d.py,d.S,false,false);
+    if(d.nm==='candles'){const fl=0.14+0.06*Math.sin(menuT*9+d.px*0.3);ctx.save();ctx.globalCompositeOperation='lighter';const gr=ctx.createRadialGradient(d.px,d.py-4,0,d.px,d.py-4,26);gr.addColorStop(0,'rgba(255,170,70,'+fl+')');gr.addColorStop(1,'rgba(255,170,70,0)');ctx.fillStyle=gr;ctx.fillRect(d.px-26,d.py-30,52,52);ctx.restore();}
+  }
 }
 function drawLightWorld(cam,t){
   // drifting canopy dapple (multiply-ish darkening)
@@ -1530,6 +1659,15 @@ function renderWorld(){
       }
     }
   }
+  for(const s of g.summons){
+    const k=1-s.t/s.max,pul=0.5+0.5*Math.sin(g.t*14),dr=!!s.drain;
+    ctx.save();
+    ctx.globalAlpha=0.16+0.14*k;ctx.fillStyle=dr?'#2a7aa8':(s.col||'#7a4aaa');ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,TAU);ctx.fill();
+    ctx.globalAlpha=0.55+0.4*pul;ctx.strokeStyle=dr?'#8ee8ff':(s.col||'#c9a0ff');ctx.lineWidth=2.5;ctx.setLineDash([8,6]);ctx.lineDashOffset=-g.t*30;ctx.beginPath();ctx.arc(s.x,s.y,s.r*(1-0.1*k),0,TAU);ctx.stroke();ctx.setLineDash([]);
+    ctx.globalAlpha=0.5+0.4*k;ctx.lineWidth=2;ctx.beginPath();ctx.arc(s.x,s.y,s.r*k,0,TAU);ctx.stroke();
+    const n=dr?5:7;for(let i=0;i<n;i++){const a=i/n*TAU+g.t*0.8,px=s.x+Math.cos(a)*s.r*0.62,py=s.y+Math.sin(a)*s.r*0.62;ctx.globalAlpha=0.5+0.4*k;ctx.fillStyle=dr?'#cfeeff':'#e6d4ff';ctx.fillRect(px-1.5,py-5,3,10);ctx.fillRect(px-5,py-1.5,10,3);}
+    ctx.restore();
+  }
   if(g.traps)for(const tr of g.traps){
     const a=tr.t<2?tr.t/2:1,ar=tr.arm<=0;ctx.globalAlpha=a*(ar?1:0.55);
     ctx.fillStyle='#2a2e36';ctx.beginPath();ctx.ellipse(tr.x,tr.y,11,6,0,0,TAU);ctx.fill();
@@ -1542,7 +1680,7 @@ function renderWorld(){
   ctx.fillStyle='rgba(0,0,0,0.3)';ctx.beginPath();
   for(const e of g.enemies){if(e.x<L||e.x>R||e.y<T||e.y>B)continue;const sp=SPR[e.spr],pu=e.S/sp.w,S2=Math.min(e.S,sp.h*pu*1.3),sy=e.y+(sp.h/2-1)*pu+1;ctx.moveTo(e.x+S2*0.34,sy);ctx.ellipse(e.x,sy,S2*0.34,S2*0.12,0,0,TAU);}
   ctx.fill();
-  for(const d of decor){if(d.nm==='flowers'||d.nm==='shroom')drawDecor(d);else draws.push({y:d.y,f:()=>drawDecor(d)});}
+  for(const d of decor){if(d.nm==='flowers'||d.nm==='shroom'||d.nm==='bones'||d.nm==='candles')drawDecor(d);else draws.push({y:d.y,f:()=>drawDecor(d)});}
   for(const e of g.enemies){if(e.x<L||e.x>R||e.y<T||e.y>B)continue;draws.push({y:e.y+e.S*0.3,f:()=>drawEnemy(e)});}
   draws.push({y:p.y+16,f:()=>drawPlayer()});
   draws.sort((a,b)=>a.y-b.y);
@@ -1647,20 +1785,20 @@ function renderWorld(){
     for(const f of (save.lowfx?motes.slice(0,8):motes)){
       const mx=((f.x*W-cam.x*Z*0.35+Math.sin(g.t*0.5+f.ph)*18)%W+W)%W,my=((f.y*H-cam.y*Z*0.35+Math.cos(g.t*0.4+f.ph)*14-g.t*5*f.s)%H+H)%H;
       const a=0.35+0.35*Math.sin(g.t*2.2+f.ph*3);
-      ctx.fillStyle='rgba(220,255,140,'+(a*0.18)+')';ctx.beginPath();ctx.arc(mx,my,5*f.s,0,TAU);ctx.fill();
-      ctx.fillStyle='rgba(240,255,190,'+a+')';ctx.fillRect(Math.round(mx),Math.round(my),2,2);
+      const m2=g.lv===2;ctx.fillStyle=m2?'rgba(130,190,255,'+(a*0.18)+')':'rgba(220,255,140,'+(a*0.18)+')';ctx.beginPath();ctx.arc(mx,my,5*f.s,0,TAU);ctx.fill();
+      ctx.fillStyle=m2?'rgba(190,225,255,'+a+')':'rgba(240,255,190,'+a+')';ctx.fillRect(Math.round(mx),Math.round(my),2,2);
     }
     ctx.restore();
   }
   {
-    const t=g.t,na=clamp((t-200)/400,0,1);
-    if(na>0){ctx.fillStyle='rgba(18,26,86,'+(0.2*na)+')';ctx.fillRect(0,0,W,H);}
-    const fa=clamp((t-540)/240,0,1);
+    const t=g.t,l2=g.lv===2,na=l2?clamp(0.5+t/900,0,1):clamp((t-200)/400,0,1);
+    if(na>0){ctx.fillStyle=l2?'rgba(34,18,78,'+(0.24*na)+')':'rgba(18,26,86,'+(0.2*na)+')';ctx.fillRect(0,0,W,H);}
+    const fa=l2?clamp(0.35+t/1200,0,0.9):clamp((t-540)/240,0,1);
     if(fa>0){const fx=((t*12)%W);const fg=ctx.createLinearGradient(fx-W,0,fx+W,0);fg.addColorStop(0,'rgba(190,200,215,0)');fg.addColorStop(0.5,'rgba(190,200,215,'+(0.1*fa)+')');fg.addColorStop(1,'rgba(190,200,215,0)');ctx.fillStyle=fg;ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(170,185,205,'+(0.05*fa)+')';ctx.fillRect(0,0,W,H);}
   }
   // vignette and effects
   const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.35,W/2,H/2,Math.max(W,H)*0.75);
-  vg.addColorStop(0,'rgba(5,15,10,0)');vg.addColorStop(1,'rgba(5,12,8,0.6)');
+  vg.addColorStop(0,'rgba(5,15,10,0)');vg.addColorStop(1,g.lv===2?'rgba(10,6,22,0.68)':'rgba(5,12,8,0.6)');
   ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
   if(g.frenzy>0){const fa=Math.min(1,g.frenzy/2)*(0.1+0.06*Math.sin(g.t*7));ctx.fillStyle='rgba(255,40,30,'+fa+')';ctx.fillRect(0,0,W,H);const fv=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.3,W/2,H/2,Math.max(W,H)*0.7);fv.addColorStop(0,'rgba(255,40,30,0)');fv.addColorStop(1,'rgba(255,40,30,'+0.4*Math.min(1,g.frenzy/2)+')');ctx.fillStyle=fv;ctx.fillRect(0,0,W,H);}
   if(g.moon>0){const ma=Math.min(1,g.moon/2,(35-g.moon)/1.5+0.3)*(0.26+0.06*Math.sin(g.t*3));ctx.fillStyle='rgba(170,0,24,'+ma+')';ctx.fillRect(0,0,W,H);}
@@ -1973,7 +2111,7 @@ function renderStats(){
   const bn=k=>{const b=BEST.find(q=>q.k===k);return b?b.name:(ETYPES[k]&&ETYPES[k].name)||k;};
   const S=save.stats,done=ACH.filter(a=>save.ach[a.id]).length;
   const secs=[
-    ['RUNS',[['Runs played',save.runs],['Victories',save.wins],['Best survival',fmtTime(save.best)],['Best endless',fmtTime(save.bestEndless||0)]]],
+    ['RUNS',[['Runs played',save.runs],['Victories',save.wins],['Best survival',fmtTime(save.best)],['Best endless',fmtTime(save.bestEndless||0)],['Best (Graveyard)',fmtTime(save.lv2.best)],['Graveyard endless',fmtTime(save.lv2.bestEndless)]]],
     ['COMBAT',[['Enemies defeated',S.kills],['Beasts',S.beasts],['Hunters',S.hunters],['Spirits',S.spirits],['Elites',S.elites],['Frenzies survived',S.frenzies],['Health restored',Math.round(S.heal)],['Most defeated',bestK?bn(bestK)+' ('+save.bes[bestK]+')':'-']]],
     ['COLLECTION',[['Achievements',done+' / '+ACH.length],['Bestiary entries',nBes()+' / '+BEST.length],['Glossary entries',nSeen()+' / '+GLOSS_TOTAL],['Favourite weapon',favW&&WDEF[favW]?WDEF[favW].name:'-'],['Gold',save.gold]]]
   ];
@@ -2030,11 +2168,33 @@ function renderLevels(){
   if(cleared)btn(cx+cw*0.5+2,y+ch-48*U,cw*0.5-16*U,38*U,'ENDLESS',()=>newGame(true),{th:'ember',size:11*U});
   y+=ch+18*U;
   const l2=hasU('level2');
-  uiFrame(cx,y,cw,78*U,l2?'newc':'off',false,true);
-  icon(l2?'star':'lock',cx+34*U,y+39*U,28*U);
-  txt('LEVEL 2',cx+64*U,y+24*U,8*U,'#a9c4b0','left');
-  txt(l2?'COMING SOON':'LOCKED',cx+64*U,y+43*U,11*U,l2?'#f6ecd0':'#9aa39e','left');
-  if(!l2)txt('Defeat the Elder Stag',cx+64*U,y+62*U,7*U,'#d8c88a','left');
+  if(!l2){
+    uiFrame(cx,y,cw,78*U,'off',false,true);
+    icon('lock',cx+34*U,y+39*U,28*U);
+    txt('LEVEL 2',cx+64*U,y+24*U,8*U,'#a9c4b0','left');
+    txt('LOCKED',cx+64*U,y+43*U,11*U,'#9aa39e','left');
+    txt('Defeat the Elder Stag',cx+64*U,y+62*U,7*U,'#d8c88a','left');
+  }else{
+    const ch2=160*U;
+    uiFrame(cx,y,cw,ch2,'newc',false,true);
+    const qx=cx+8*U,qy=y+8*U,qw=cw-16*U,qh=54*U,g2=getGround2();
+    ctx.save();ctx.beginPath();ctx.rect(qx,qy,qw,qh);ctx.clip();
+    ctx.imageSmoothingEnabled=false;
+    if(g2&&g2.complete!==false)for(let i=0;i<4;i++)ctx.drawImage(g2,qx+i*100*U-10,qy-26*U,200*U,200*U);
+    ctx.imageSmoothingEnabled=true;
+    drawPix('deadtree',0,cx+40*U,qy+30*U,64*U,false,false,1);drawPix('crypt',0,cx+cw-52*U,qy+34*U,58*U,false,false,1);
+    drawPix('gravestone',0,cx+88*U,qy+42*U,24*U,false,false,1);drawPix('tombcross',0,cx+cw-100*U,qy+44*U,26*U,false,false,1);
+    drawPix('zombie',Math.floor(menuT*4)%4,cx+cw/2-30*U,qy+36*U,34*U,false,false,1);drawPix('skeleton',Math.floor(menuT*6)%4,cx+cw/2+12*U,qy+36*U,32*U,true,false,1);
+    ctx.fillStyle=gradV(qy,qy+qh,[[0,'rgba(20,10,40,0.25)'],[1,'rgba(8,6,18,0.45)']]);ctx.fillRect(qx,qy,qw,qh);
+    ctx.restore();
+    ctx.fillStyle='#b8924c';ctx.fillRect(qx,qy+qh,qw,2);
+    stxt('LEVEL 2',cx+18*U,y+78*U,8*U,'#a9c4b0','left');
+    stxt('THE HAUNTED GRAVEYARD',cx+18*U,y+94*U,11*U,'#e6d9ff','left');
+    const c2=save.lv2.wins>0||save.ach.graveyard_clear;
+    txt('BEST '+fmtTime(save.lv2.best)+(c2?'   CLEARED':''),cx+18*U,y+111*U,8*U,c2?'#ffd34d':'#a9c4b0','left');
+    btn(cx+14*U,y+ch2-44*U,c2?cw*0.46:cw-28*U,36*U,'START',()=>newGame(false,2),{th:'primary',size:12*U});
+    if(c2)btn(cx+cw*0.5+2,y+ch2-44*U,cw*0.5-16*U,36*U,'ENDLESS',()=>newGame(true,2),{th:'ember',size:11*U});
+  }
   backBtn();
 }
 /* ---- shared header for Achievements / Glossary / Bestiary ---- */
@@ -2222,8 +2382,9 @@ function glossSections(){
   ];
 }
 function bestSections(){
-  const mk=cat=>BEST.filter(b=>b.cat===cat).map(b=>({kind:'e',key:b.k,name:ETYPES[b.k].name||b.name,icon:null,spr:ETYPES[b.k].spr,found:save.bes[b.k]!==undefined,kills:save.bes[b.k]||0,cat:b.cat,lore:b.lore,boss:b.cat==='BOSS'}));
+  const mk=(cat,lv)=>BEST.filter(b=>b.cat===cat&&(b.lv||1)===(lv||1)).map(b=>({kind:'e',key:b.k,name:ETYPES[b.k].name||b.name,icon:null,spr:ETYPES[b.k].spr,found:save.bes[b.k]!==undefined,kills:save.bes[b.k]||0,cat:b.cat,lore:b.lore,boss:b.cat==='BOSS'}));
   return[{title:'BEASTS',items:mk('BEAST')},{title:'HUNTERS',items:mk('HUNTER')},{title:'SPIRITS',items:mk('SPIRIT')},{title:'BOSSES',items:mk('BOSS')},
+    {title:'THE UNDEAD',items:mk('UNDEAD',2).concat(mk('SPIRIT',2))},{title:'GRAVEYARD BOSSES',items:mk('BOSS',2)},
     {title:'ELITES',items:Object.keys(ELITE).map(k=>({kind:'x',key:k,name:ELITE[k].name,cat:'ELITE',lore:ELITE[k].lore,kills:save.elites[k]||0,found:!!save.elites[k],col:ELITE[k].col}))}];
 }
 function milestoneLines(it){
@@ -2410,7 +2571,7 @@ function renderVictory(){
   const g=G;
   dim(0.72);popBegin(stateT);
   const y0=H*0.16,ph=Math.min(340*U,H*0.6),pw=panelTitle('Victory!','#ffd86b',y0,ph);
-  txt('THE FOREST IS CLEAR',W/2,y0+84*U,10*U,'#cfe9ff');
+  txt(LVL().clear,W/2,y0+84*U,10*U,'#cfe9ff');
   txt('TIME '+fmtTime(g.t)+'   KILLS '+g.kills,W/2,y0+108*U,9*U,'#e8dcc0');
   txt('GOLD IF YOU FINISH NOW: '+runGold(true),W/2,y0+130*U,8*U,'#ffd34d');
   const bw=Math.min(280*U,pw-36),bh=52*U,bx=W/2-bw/2;
@@ -2454,7 +2615,7 @@ function renderOver(){
   let by=Math.max(py+innerH+40*U,H*0.64);
   const fk=clamp((stateT-0.9)/0.35,0,1);
   ctx.save();ctx.globalAlpha=fk;ctx.translate(0,(1-easeOutCubic(fk))*20*U);
-  btn(bx,by,bw,bh,'PLAY AGAIN',()=>{if(ready)newGame(g.endless);},{th:'primary',size:13*U,shine:1});
+  btn(bx,by,bw,bh,'PLAY AGAIN',()=>{if(ready)newGame(g.endless,g.lv);},{th:'primary',size:13*U,shine:1});
   by+=bh+12*U;
   if(hasU('shop')){btn(bx,by,bw,bh,'SHOP',()=>{if(ready){state='shop';scrollY=0;}},{th:'wood',size:11*U,ico:'coin'});by+=bh+12*U;}
   btn(bx,by,bw,42*U,'MENU',()=>{if(ready)state='menu';},{th:'stone',size:10*U});
@@ -2555,5 +2716,5 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 addEventListener('resize',resize);
 resize();
 requestAnimationFrame(frame);
-window.__nf={startEvent,get scrollY(){return scrollY;},get scrollV(){return scrollV;},setBot:v=>{botMove=v;},spawnEnemy,makeElite,setScroll:v=>{scrollY=v;},audioTest,sfxTest,get AC(){return AC;},get MUS(){return MUS;},sfx,audio,SFXR,claimAch,markSeen,get codexTab(){return codexTab;},set codexTab(v){codexTab=v;},get dexSel(){return dexSel;},set dexSel(v){dexSel=v;},get state(){return state;},get G(){return G;},newGame,update,renderWorld,renderHUD,choose,save,set state(v){state=v;},ACH,checkAch,openLevelUp,endRun,hasU,unlockAch};
+window.__nf={startEvent,spawnBoss,addSummon,get scrollY(){return scrollY;},get scrollV(){return scrollV;},setBot:v=>{botMove=v;},spawnEnemy,makeElite,setScroll:v=>{scrollY=v;},audioTest,sfxTest,get AC(){return AC;},get MUS(){return MUS;},sfx,audio,SFXR,claimAch,markSeen,get codexTab(){return codexTab;},set codexTab(v){codexTab=v;},get dexSel(){return dexSel;},set dexSel(v){dexSel=v;},get state(){return state;},get G(){return G;},newGame,update,renderWorld,renderHUD,choose,save,set state(v){state=v;},ACH,checkAch,openLevelUp,endRun,hasU,unlockAch};
 })();

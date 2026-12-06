@@ -750,15 +750,17 @@ icon('paw', dict(p='#ff8a78', d='#a84036'), [
 import evo_icons
 evo_icons.add_all(add)
 sys.path.insert(0, SRC)
-import chunky, env3
+import chunky, env3, env4
 for _k, _v in chunky.build_all().items():
     S[_k] = _v
 GROUND = env3.ground_cel_b64(128)
+GROUND2 = env4.ground_grave_b64(128)
 
 # ---------------------------------------------------------------- OUTPUT
 with open(os.path.join(SRC,'sprites.js'), 'w') as f:
     f.write('window.SPRITES=' + json.dumps(S, separators=(',', ':'), default=int) + ';\n')
     f.write('window.GROUND=' + json.dumps(GROUND) + ';\n')
+    f.write('window.GROUND2=' + json.dumps(GROUND2) + ';\n')
 
 def render(sprite, scale=8, bg=(34, 58, 38)):
     imgs = []

@@ -1,7 +1,7 @@
 import os
 SRC=os.path.dirname(os.path.abspath(__file__))
 """Chunky (Vampire-Survivors / RotMG-like) sprite set: low-res, bold outline, flat 3-tone cel shading."""
-import art3, hero3, hero4, mobs3, mobs4, env3
+import art3, hero3, hero4, mobs3, mobs4, mobs5, env3, env4
 
 
 def _with(k, fn, n=4):
@@ -29,6 +29,23 @@ def build_all():
     out['goblin'] = _with(0.5, lambda i: mobs4.goblin(i))
     out['trapper'] = _with(0.62, lambda i: mobs3.human(i, 'trapper'))
     out['hound_master'] = _with(0.62, lambda i: mobs3.human(i, 'master'))
+    out['skeleton'] = _with(0.62, lambda i: mobs5.skeleton(i, 'skel'))
+    out['skeleton_archer'] = _with(0.62, lambda i: mobs5.skeleton(i, 'archer'))
+    out['skeleton_knight'] = _with(0.62, lambda i: mobs5.skeleton(i, 'knight'))
+    out['zombie'] = _with(0.62, mobs5.zombie)
+    out['ghost'] = _with(0.5, mobs5.ghost)
+    out['grave_knight'] = _with(0.55, mobs5.grave_knight)
+    out['necromancer'] = _with(0.5, mobs5.necromancer)
+    out['lich'] = _with(0.5, mobs5.lich)
+    art3.K = 0.5
+    out['deadtree'] = art3.pack([env4.deadtree()])
+    out['gravestone'] = art3.pack([env4.gravestone()])
+    out['gravestone2'] = art3.pack([env4.gravestone(kind=1)])
+    out['tombcross'] = art3.pack([env4.tombcross()])
+    out['crypt'] = art3.pack([env4.crypt()])
+    out['fence'] = art3.pack([env4.fence()])
+    out['bones'] = art3.pack([env4.bones()])
+    out['candles'] = art3.pack([env4.candles()])
     art3.K = 0.5
     out['tree'] = art3.pack([env3.tree()])
     out['bush'] = art3.pack([env3.bush()])

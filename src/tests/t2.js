@@ -30,7 +30,7 @@ if(mode==='wtest'){
   }
   process.exit(0);
 }
-nf.newGame(false);
+nf.newGame(false,+process.env.LV||1);
 let errs=0,lastPrint=-1;
 const maxFrames=60*60*(mode==='god'?17:3);
 for(let s=0;s<maxFrames;s++){

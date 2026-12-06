@@ -59,10 +59,10 @@ Manager rules: work top to bottom, one batch at a time, ship each batch live, th
 
 ## Batch 10: Level 2 - The Haunted Graveyard (unlocked by defeating the Elder Stag)
 Theme: undead. New tileset (graves, crypt walls, dead trees, mist), new music theme, own bestiary/glossary section.
-- [ ] Enemy roster, progressing over time: Skeletons -> Skeleton Archers -> Skeleton Knights (tanky, shielded); Zombies (slow but spawn in big numbers); Ghosts/Bats as flavour; elite variants
-- [ ] Boss 1: The Necromancer (AOE summon of skeleton hordes, teleports); Final boss: The Lich (bigger AOE hordes, phases, soul-drain attacks)
-- [ ] Level select screen already exists; make Level 2 playable, with its own win condition and ENDLESS mode
-- [ ] Level 2 achievements, glossary and bestiary entries, level-specific events (e.g. Grave Rise: corpses burst from the ground)
+- [x] Enemy roster: Skeletons, Skeleton Archers, Skeleton Knights (30% damage reduction), Zombies (spawn in groups), Restless Ghosts; elites work as normal
+- [x] Grave Knight mini-boss (3:00 / 9:00), The Necromancer (6:00 / 12:00; telegraphed horde rings, teleports), The Lich (15:00; 3 phases, horde rings, Soul Drain zones, frost rings, teleports)
+- [x] Level 2 playable from Level Select with its own win condition (kill the Lich), ENDLESS, best times and graveyard music (slower minor-key theme)
+- [x] 8 Level 2 achievements, bestiary sections (The Undead, Graveyard Bosses), Grave Rise event
 
 ## Later / deferred by owner
 Save export/import + GitHub sync, second playable character, secret content. (Level 2 is now Batch 10.)
@@ -78,3 +78,5 @@ Save export/import + GitHub sync, second playable character, secret content. (Le
 - Weapon rework: 7 levels, major buffs at 4 and 7; check each feels distinct.
 - Batch 5: are armor/XP/gold passives worth taking vs weapon levels? Does the shop pace feel right (gold per run vs costs)?
 - Batch 7a: new enemies (Dire Spider webs, Trapper bear traps, Druid heals) and mini-bosses at 3:00 / 8:00. Sim: mid-unlock win rate about 33%, was 40%. Do they feel fair?
+
+- Level 2 (0.30): is it fair? Bot wins ~3/8 with mid unlocks. Boss fights (Necromancer horde rings, Lich Soul Drain) and the new music theme need a real playthrough and a listen.
