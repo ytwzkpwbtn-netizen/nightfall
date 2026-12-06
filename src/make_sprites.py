@@ -684,15 +684,42 @@ icon('storm', dict(g='#8a96b0', G='#d4dcf0', y='#ffe86a'), [
 "...yy...",
 "..y.....",
 "........"])
-icon('book', dict(c='#1e5f63', C='#4ca6a9', w='#f4eed6', s='#c9bfa0', g='#ffd34d'), [
-"........",
-".cccccc.",
-"cwwwswww",
-"cwCwswCw",
-"cwwwswww",
-"cwCwswCw",
-"cssssssc",
-".cccccc."])
+icon('book', dict(c='#1e5f63', C='#4ca6a9', w='#f4eed6', s='#a89f80'), [
+"cccccccc",
+"cwwCCwwc",
+"cswCCswc",
+"cwwCCwwc",
+"cswCCswc",
+"cwwCCwwc",
+"cswCCswc",
+"cccccccc"])
+icon('hide', dict(b='#7a4a2a', B='#a8703e', d='#4a2a16', s='#d9c9a0'), [
+".bbbbbb.",
+"bBBBBBBb",
+"bBsBBsBb",
+"bBBBBBBb",
+"bBsBBsBb",
+"bBBBBBBb",
+".bBBBBb.",
+"..dddd.."])
+icon('tome', dict(p='#6a3a8c', P='#a06ad0', w='#f4eed6', g='#ffd34d'), [
+".pppppp.",
+"pPPPPPPp",
+"pPPggPPp",
+"pPgPPgPp",
+"pPPggPPp",
+"pPPPPPPp",
+"pwwwwwwp",
+".pppppp."])
+icon('clover', dict(g='#3fae52', G='#7be08a', d='#1f6a2e'), [
+"..gg.gg.",
+".gGGgGGg",
+".gGGgGGg",
+"..gggg..",
+".gGGgGGg",
+".gGGgGGg",
+"..gg.gd.",
+"......d."])
 icon('paw', dict(p='#ff8a78', d='#a84036'), [
 "........",
 ".pp..pp.",

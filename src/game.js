@@ -47,7 +47,7 @@ const SHOP=[
 ];
 const MAXR=5,MAXM=3,MG=1.7;
 const sval=id=>{const d=SHOP.find(x=>x.id===id),[m,r]=save.shop[id];return d.inc*r*Math.pow(MG,m);};
-const scost=(d,m,r)=>Math.round(d.base*(1+0.35*(m*MAXR+r)));
+const scost=(d,m,r)=>Math.round(d.base*(1+0.28*(m*MAXR+r)));
 const fmtV=v=>(Math.round(v*10)/10).toString();
 
 /* ================= CONTENT ================= */
@@ -101,7 +101,10 @@ const PASS={
   heart:{name:'Iron Heart',icon:'heart',desc:'+20 max HP, heal 20',apply:p=>{p.maxHp+=20;p.hp+=20;}},
   magnet:{name:'Magnetite',icon:'magnet',desc:'+30% pickup range',apply:p=>{p.magnet*=1.3;}},
   haste:{name:'Quickening',icon:'haste',desc:'-10% weapon cooldowns',unl:'passive:haste',apply:p=>{p.cdMul*=0.9;}},
-  regen:{name:'Troll Blood',icon:'regen',desc:'+0.6 HP regen per second',unl:'passive:regen',apply:p=>{p.regen+=0.6;}}
+  regen:{name:'Troll Blood',icon:'regen',desc:'+0.6 HP regen per second',unl:'passive:regen',apply:p=>{p.regen+=0.6;}},
+  hide:{name:'Thick Hide',icon:'hide',desc:'Take 8% less damage',unl:'passive:hide',apply:p=>{p.armor=Math.min(0.6,(p.armor||0)+0.08);}},
+  tome:{name:'Old Tome',icon:'tome',desc:'+15% XP gained',unl:'passive:tome',apply:p=>{p.xpMul+=0.15;}},
+  clover:{name:'Lucky Clover',icon:'clover',desc:'+20% gold from runs',unl:'passive:clover',apply:p=>{p.goldMul=(p.goldMul||1)+0.2;}}
 };
 const ETYPES={
   bat:{spr:'bat',S:38,kind:'beast',hp:6,sp:105,dmg:5,r:9,xp:1,from:0,w:10,col:'#7b57b8'},
@@ -164,11 +167,14 @@ ACH.push(
   {id:'spirit_breaker',vis:1,name:'Spirit Breaker',desc:'Defeat 250 spirits in total',rw:'weapon:storm',rwt:'Unlocks Storm Charm',c:c=>c.life.spirits>=250},
   {id:'elite_hunter',vis:1,name:'Elite Hunter',desc:'Defeat 10 elite enemies',rw:'gold:150',rwt:'+150 gold',c:c=>c.life.elites>=10},
   {id:'prismatic',name:'Prismatic',desc:'Defeat every kind of elite',rw:'gold:300',rwt:'+300 gold',c:c=>Object.keys(save.elites).length>=4},
+  {id:'seasoned',vis:1,name:'Seasoned',desc:'Reach level 15 in one run',rw:'passive:hide',rwt:'Unlocks Thick Hide',c:c=>c.p.level>=15},
+  {id:'scholar',vis:1,name:'Scholar',desc:'Survive for 8 minutes',rw:'passive:tome',rwt:'Unlocks Old Tome',c:c=>c.t>=480},
+  {id:'fortunate',vis:1,name:'Fortunate',desc:'Complete 5 runs',rw:'passive:clover',rwt:'Unlocks Lucky Clover',c:c=>save.runs>=5},
   {id:'frenzied',name:'Into the Frenzy',desc:'Survive 3 frenzies',rw:'gold:150',rwt:'+150 gold',c:c=>c.life.frenzies>=3});
 const BEST_ACH=['naturalist','field_guide','bestiary_full'];
 const ACH_ICON={first_steps:'tree',maxed:'ic_bow',forest_clear:'stag',beast_hunter:'boar',veteran:'ic_boots',brambles:'ic_thorn',spirit_guide:'ic_wisp',
   second_wind:'ic_heart',trigger_happy:'ic_skull',boar_slayer:'boar_king',captains_end:'captain',untouchable:'ic_regen',piggy:'ic_coin',still_waters:'shroom',
-  evolved:'ic_star',elite_hunter:'ic_bolt',light_way:'ic_lantern',moonlit:'ic_moon',spirit_breaker:'ic_storm',prismatic:'ic_shield',frenzied:'ic_tonic',apex:'huntress',eternal:'bat',naturalist:'bat',field_guide:'archer',bestiary_full:'treant',collector:'ic_magnet',curator:'chest'};
+  evolved:'ic_star',elite_hunter:'ic_bolt',light_way:'ic_lantern',moonlit:'ic_moon',spirit_breaker:'ic_storm',prismatic:'ic_shield',frenzied:'ic_tonic',seasoned:'ic_hide',scholar:'ic_tome',fortunate:'ic_clover',apex:'huntress',eternal:'bat',naturalist:'bat',field_guide:'archer',bestiary_full:'treant',collector:'ic_magnet',curator:'chest'};
 const hasU=k=>!!save.unl[k];
 let toasts=[];
 function unlockAch(a){   // earned: reward is only applied once claimed from the Achievements screen
@@ -741,7 +747,7 @@ function nearest(x,y,maxD){
 function hurtPlayer(dmg){
   const g=G,p=g.p;
   if(p.shield>0)return;
-  p.hp-=dmg;p.inv=0.75;g.run.hits++;g.shake=Math.max(g.shake,6);g.hurtT=0.4;
+  dmg*=1-(p.armor||0);p.hp-=dmg;p.inv=0.75;g.run.hits++;g.shake=Math.max(g.shake,6);g.hurtT=0.4;
   if(g.parts.length<150)for(let i=0;i<8;i++){const a=Math.random()*TAU,s=rnd(50,130);g.parts.push({x:p.x,y:p.y-4,vx:Math.cos(a)*s,vy:Math.sin(a)*s-20,t:0.4,max:0.4,c:i%2?'#e2403a':'#ffb0a0',r:2});}
   addFloat(p.x,p.y-18,Math.round(dmg),'#ff5555');
   sfx('hurt',140,0.2,'sawtooth',0.07,-80);
@@ -1103,7 +1109,7 @@ function update(dt){
 }
 function runGold(win){
   const g=G;
-  let gold=(g.coins+Math.floor(g.kills/12)+Math.floor(g.t/6))*(1+sval('gold')/100);
+  let gold=(g.coins+Math.floor(g.kills/10)+Math.floor(g.t/6))*(1+sval('gold')/100)*(g.p.goldMul||1);
   if(win)gold=gold*2+100;
   return Math.round(gold);
 }

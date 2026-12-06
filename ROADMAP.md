@@ -20,7 +20,13 @@ Manager rules: work top to bottom, one batch at a time, ship each batch live, th
 ## Batch 4: Balance and pacing
 - [x] Headless balance sim (tests/balance_run.py): fresh unlocks die ~9-11 min, mid unlocks win ~40% with predictive-dodge bot
 - [x] Boss tuning (Boar King, Captain softened)
-- [ ] Shop upgrade costs
+- [x] Shop upgrade costs eased (cost growth 0.35 -> 0.28, a bit more gold per kill); full shop is about 45-55 runs
+
+## Batch 5: More passives and run variety
+- [x] 3 new passives: Thick Hide (-8% damage taken), Old Tome (+15% XP), Lucky Clover (+20% gold), each unlocked by a new achievement
+- [ ] Weapon synergies / pairing evolutions (e.g. two weapons needed for a super evolution)
+- [ ] Run modifiers chosen before a run (e.g. Hard Mode for more gold, Glass Cannon)
+- [ ] Treasure chests from elites with a pick-1-of-3 reward
 
 ## Later / deferred by owner
 Save export/import + GitHub sync, Level 2, second character, secrets.
@@ -34,3 +40,4 @@ Save export/import + GitHub sync, Level 2, second character, secrets.
 (see git log)
 - Balance v16: does the early game (first 5 min) feel easy enough, and boss fights (Boar King 5:00, Captain 10:00) fair? Tell me if too hard/easy.
 - Weapon rework: 7 levels, major buffs at 4 and 7; check each feels distinct.
+- Batch 5: are armor/XP/gold passives worth taking vs weapon levels? Does the shop pace feel right (gold per run vs costs)?
