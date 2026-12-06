@@ -17,5 +17,5 @@ with sync_playwright() as p:
     pg.mouse.click(195,300);pg.wait_for_timeout(200)
     # buy something in the shop
     pg.evaluate("__nf.state='shop'");pg.wait_for_timeout(700)
-    g0=pg.evaluate("__nf.save.gold");pg.mouse.click(100,300);pg.wait_for_timeout(300);g1=pg.evaluate("__nf.save.gold")
+    g0=pg.evaluate("__nf.save.gold");pg.mouse.click(100,300);pg.wait_for_timeout(300);g1=pg.evaluate("__nf.save.gold");pg.screenshot(path='/tmp/shopbuy.png')
     print('gold',g0,g1,errs);b.close()

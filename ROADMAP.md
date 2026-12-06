@@ -126,3 +126,11 @@ Data: mid-unlock good bot, 3 seeds, per-minute averages.
 - Enemy shots and boss telegraphs are small and low-contrast in a crowd; busy swarms are one colour.
 - Meta: the run-end screen does not show progress toward the next unlock; shop steps are small (+3%) and feel flat.
 Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoothing, (4) shot/telegraph contrast, (5) run-end progress + shop feel.
+
+## Batch 19: Holistic pass (0.44)
+- [x] Pressure curve: extra mini-boss at 12:40 (Boar King x2.2 HP; Grave Knight x2.8 at 13:30 in the Graveyard), spawn ramp from 7:00, tougher enemy HP after 8:00, faster swarms after 8:00, new "Hunt" event (ring of elites) from 6:40. Sim: damage per minute now climbs through minutes 9-12 instead of dropping to zero.
+- [x] Off-screen edge arrows for the boss, shrine, goblin and nearest chest.
+- [x] XP curve: gentler early levels, no more exponential wall. ~3.5 levels/min early, ~2.5 late (was 6 then ~1).
+- [x] Danger visibility: enemy shots glow red-orange, charge telegraph lines (bosses and boars), exclamation above pouncing wolves.
+- [x] Game-over screen shows progress toward the next weapon/passive/modifier unlock. Shop purchases float a "+x% stat" and "MAXED!"/"MASTERED!".
+- Needs owner's feel: late-game difficulty (sim only), level-up cadence, whether edge arrows are too busy.
