@@ -134,3 +134,13 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 - [x] Danger visibility: enemy shots glow red-orange, charge telegraph lines (bosses and boars), exclamation above pouncing wolves.
 - [x] Game-over screen shows progress toward the next weapon/passive/modifier unlock. Shop purchases float a "+x% stat" and "MAXED!"/"MASTERED!".
 - Needs owner's feel: late-game difficulty (sim only), level-up cadence, whether edge arrows are too busy.
+
+## Batch 20: Comprehensive pass, part 1 (0.45)
+- [x] Hit flash is now a white overlay on the sprite instead of a flat white silhouette (enemies and player).
+- [x] Small enemy HP bars only on giants (elites keep their coloured bar) - late game no longer covered in red bars.
+- [x] Giants capped so big base sprites (treants, druids) never reach boss size.
+- [x] Thorn/flask puddle ticks no longer spam damage numbers; their damage now counts toward "most damage".
+- [x] Trees/crypts fade when the huntress walks behind them.
+- [x] Wisp Guard orbs redrawn as warm star-orbs with a trail, so they can't be mistaken for enemy wisps.
+- [x] Level-up draw is weighted toward upgrades of things you own (new content had diluted the pool), evolution offer chance 25% -> 40%.
+- [x] 2 rerolls per run on the level-up screen; level pips on each card; larger card text.
