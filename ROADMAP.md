@@ -25,27 +25,26 @@ Manager rules: work top to bottom, one batch at a time, ship each batch live, th
 ## Batch 5: More passives and run variety
 - [x] 3 new passives: Thick Hide (-8% damage taken), Old Tome (+15% XP), Lucky Clover (+20% gold), each unlocked by a new achievement
 - [x] Treasure chests (bosses, gilded elites, 15% of other elites): pick 1 of 3 rewards (full heal, gold, free level-up, 25s Fury)
-- [ ] Run modifiers picked before a run (Hard Mode = more gold, Glass Cannon = 2x damage / half HP, Swarm = more enemies, more XP)
+- [x] Run modifiers, each unlocked by an achievement, toggled on the Select Level card: Nightmare (+50% enemy HP, +30% dmg, +50% gold), Glass Cannon (2x damage, half HP, +25% gold), Swarm (60% more enemies, +50% XP, +20% gold)
 - [ ] Weapon synergy "super evolutions" (a maxed weapon plus a specific passive evolves into something bigger)
 
-## Batch 6: Game feel and juice
+## Batch 6: Game feel and juice (owner: NO haptics)
 - [ ] Damage numbers pass: crits (rare bigger hits with gold text), colour by damage source, merge floating numbers when crowded
 - [ ] Hit-stop and screen-shake tuning, enemy hit flash and death puffs per enemy kind
 - [ ] Boss intro cinematic (screen letterbox, name card, health bar slide-in), boss defeat slow-mo and loot shower
 - [ ] Level-up / evolution celebration (burst, flash, sound sting)
 - [ ] Ambient world polish: drifting fireflies/leaves, day-night tint that shifts with run time, fog during late game
-- [ ] Haptics on iPhone for hits, level-ups and boss events (where supported), with a toggle
 
-## Batch 7: Content depth
-- [ ] 3 more enemy types (e.g. charging stag-beetle, bomber, summoner) with bestiary entries and elites
-- [ ] 2 more weapons (e.g. frost chakram, holy water pool) with 7 levels + major buffs + evolution + sprites
-- [ ] Mini-bosses between the big bosses (at about 3:00 and 8:00)
-- [ ] More events (Blood Moon: faster enemies but 2x XP; Fog: reduced vision; Treasure goblin: chase for loot)
-- [ ] 6 more achievements with icons covering new content, plus a "secret" one or two
+## Batch 7: Content depth (forest theme: beasts, hunters, spirits)
+- [ ] 3 new forest enemies: Dire Spider (fast, spits webs that slow you), Hunter Trapper (drops bear traps that root you), Druid (spirit that summons vines / heals nearby enemies); each with bestiary entry and elite variants
+- [ ] 2 more weapons: Firefly Swarm (seeking light motes) and Spore Cloud (poison aura); each 7 levels + major buffs at 4/7 + evolution + sprites
+- [ ] Mini-bosses at about 3:00 and 8:00 (e.g. Giant Spider Queen, Hunter Hound Master)
+- [ ] More events (Blood Moon: faster enemies but 2x XP; Fog: reduced vision; Treasure Goblin: chase it for a chest)
+- [ ] 6 more achievements with icons covering new content, plus a secret one or two
 
 ## Batch 8: Menus and meta polish
 - [ ] Main menu overhaul: animated parallax forest, hero idle animation, logo shimmer, better button layout
-- [ ] Settings screen: music / SFX volume sliders, screen shake toggle, damage numbers toggle, haptics toggle, left-handed joystick
+- [ ] Settings screen: music / SFX volume sliders, screen shake toggle, damage numbers toggle, left-handed joystick
 - [ ] Stats page: total kills, best time, runs, favourite weapon, most-defeated enemy
 - [ ] Run summary screen redesign: kills, damage by weapon, items collected, gold breakdown, new-unlock callouts
 - [ ] Pause menu polish and in-run weapon/passive list with levels
@@ -58,10 +57,12 @@ Manager rules: work top to bottom, one batch at a time, ship each batch live, th
 - [ ] Offline/PWA check: service worker update flow, "new version ready" toast
 - [ ] Automated regression: extend tests (all weapons, all evolutions, all events, menus render) and run before every deploy
 
-## Batch 10: Second biome / Level 2 (owner said unlocking Level 2 is a goal, scope when reached)
-- [ ] Level 2 map with its own tileset, music theme, enemy roster and boss
-- [ ] Level select screen (locked until the Elder Stag is defeated)
-- [ ] Level 2 achievements and glossary/bestiary entries
+## Batch 10: Level 2 - The Haunted Graveyard (unlocked by defeating the Elder Stag)
+Theme: undead. New tileset (graves, crypt walls, dead trees, mist), new music theme, own bestiary/glossary section.
+- [ ] Enemy roster, progressing over time: Skeletons -> Skeleton Archers -> Skeleton Knights (tanky, shielded); Zombies (slow but spawn in big numbers); Ghosts/Bats as flavour; elite variants
+- [ ] Boss 1: The Necromancer (AOE summon of skeleton hordes, teleports); Final boss: The Lich (bigger AOE hordes, phases, soul-drain attacks)
+- [ ] Level select screen already exists; make Level 2 playable, with its own win condition and ENDLESS mode
+- [ ] Level 2 achievements, glossary and bestiary entries, level-specific events (e.g. Grave Rise: corpses burst from the ground)
 
 ## Later / deferred by owner
 Save export/import + GitHub sync, second playable character, secret content. (Level 2 is now Batch 10.)

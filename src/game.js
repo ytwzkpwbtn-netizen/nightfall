@@ -1,4 +1,4 @@
-const VERSION='0.18';
+const VERSION='0.19';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -18,7 +18,7 @@ const fpx=s=>Math.max(12,Math.round(s*1.6));
 const SAVE_KEY='nightfall_survivors_v2';
 const defSave=()=>({v:2,gold:0,best:0,bestEndless:0,runs:0,wins:0,mute:false,nomus:false,
   stats:{kills:0,beasts:0,hunters:0,spirits:0,heal:0,elites:0,frenzies:0},
-  ach:{},claimed:{},unl:{},seen:{w:{},p:{},k:{}},bes:{},elites:{},shop:{hp:[0,0],dmg:[0,0],spd:[0,0],mag:[0,0],xp:[0,0],gold:[0,0]}});
+  ach:{},claimed:{},unl:{},seen:{w:{},p:{},k:{}},bes:{},elites:{},mods:{},shop:{hp:[0,0],dmg:[0,0],spd:[0,0],mag:[0,0],xp:[0,0],gold:[0,0]}});
 let save=defSave();
 function loadSave(){
   try{
@@ -28,7 +28,7 @@ function loadSave(){
       save=Object.assign(d,s);
       save.stats=Object.assign(d.stats,s.stats||{});
       save.shop=Object.assign(d.shop,s.shop||{});
-      save.ach=s.ach||{};save.unl=s.unl||{};
+      save.ach=s.ach||{};save.unl=s.unl||{};save.mods=s.mods||{};
       save.claimed=s.claimed||Object.assign({},save.ach);   // old saves: everything earned was already applied
       save.seen=Object.assign({w:{},p:{},k:{}},s.seen||{});save.bes=s.bes||{};save.elites=s.elites||{};
     }
@@ -119,6 +119,12 @@ const ETYPES={
   captain:{spr:'captain',S:52,kind:'boss',boss:'captain',hp:2300,sp:64,dmg:14,r:24,xp:80,ai:'captain',col:'#b02a2a',name:'HUNTER CAPTAIN'},
   stag:{spr:'stag',S:88,kind:'boss',boss:'stag',hp:6000,sp:46,dmg:24,r:36,xp:120,ai:'stag',col:'#cfe9ff',name:'THE ELDER STAG'}
 };
+const MODS={
+  nightmare:{name:'Nightmare',icon:'skull',desc:'Enemies have +50% HP and +30% damage. +50% gold.',gold:1.5},
+  glass:{name:'Glass Cannon',icon:'bolt',desc:'Deal double damage, but start with half HP. +25% gold.',gold:1.25},
+  swarm:{name:'Swarm',icon:'moon',desc:'60% more enemies and 50% more XP. +20% gold.',gold:1.2}
+};
+const modOn=k=>!!(G?G.mods&&G.mods[k]:(hasU('mod:'+k)&&save.mods[k]));
 const BOSS_SCHED=[{t:300,k:'boar_king'},{t:600,k:'captain'},{t:WIN_TIME,k:'stag'}];
 const BOSS_CYCLE=['boar_king','captain','stag'];
 
@@ -171,11 +177,14 @@ ACH.push(
   {id:'seasoned',vis:1,name:'Seasoned',desc:'Reach level 15 in one run',rw:'passive:hide',rwt:'Unlocks Thick Hide',c:c=>c.p.level>=15},
   {id:'scholar',vis:1,name:'Scholar',desc:'Survive for 8 minutes',rw:'passive:tome',rwt:'Unlocks Old Tome',c:c=>c.t>=480},
   {id:'fortunate',vis:1,name:'Fortunate',desc:'Complete 5 runs',rw:'passive:clover',rwt:'Unlocks Lucky Clover',c:c=>save.runs>=5},
+  {id:'mod_nightmare',vis:1,name:'Forest Conqueror',desc:'Defeat the Elder Stag',rw:'mod:nightmare',rwt:'Unlocks Nightmare modifier',c:c=>c.run.boss.stag>0},
+  {id:'mod_glass',vis:1,name:'Daredevil',desc:'Survive 6 minutes while taking 3 hits or fewer',rw:'mod:glass',rwt:'Unlocks Glass Cannon modifier',c:c=>c.t>=360&&c.run.hits<=3},
+  {id:'mod_swarm',vis:1,name:'Crowd Control',desc:'Defeat 400 enemies in a single run',rw:'mod:swarm',rwt:'Unlocks Swarm modifier',c:c=>c.kills>=400},
   {id:'frenzied',name:'Into the Frenzy',desc:'Survive 3 frenzies',rw:'gold:150',rwt:'+150 gold',c:c=>c.life.frenzies>=3});
 const BEST_ACH=['naturalist','field_guide','bestiary_full'];
 const ACH_ICON={first_steps:'tree',maxed:'ic_bow',forest_clear:'stag',beast_hunter:'boar',veteran:'ic_boots',brambles:'ic_thorn',spirit_guide:'ic_wisp',
   second_wind:'ic_heart',trigger_happy:'ic_skull',boar_slayer:'boar_king',captains_end:'captain',untouchable:'ic_regen',piggy:'ic_coin',still_waters:'shroom',
-  evolved:'ic_star',elite_hunter:'ic_bolt',light_way:'ic_lantern',moonlit:'ic_moon',spirit_breaker:'ic_storm',prismatic:'ic_shield',frenzied:'ic_tonic',seasoned:'ic_hide',scholar:'ic_tome',fortunate:'ic_clover',apex:'huntress',eternal:'bat',naturalist:'bat',field_guide:'archer',bestiary_full:'treant',collector:'ic_magnet',curator:'chest'};
+  evolved:'ic_star',elite_hunter:'ic_bolt',light_way:'ic_lantern',moonlit:'ic_moon',spirit_breaker:'ic_storm',prismatic:'ic_shield',frenzied:'ic_tonic',mod_nightmare:'ic_skull',mod_glass:'ic_bolt',mod_swarm:'ic_moon',seasoned:'ic_hide',scholar:'ic_tome',fortunate:'ic_clover',apex:'huntress',eternal:'bat',naturalist:'bat',field_guide:'archer',bestiary_full:'treant',collector:'ic_magnet',curator:'chest'};
 const hasU=k=>!!save.unl[k];
 let toasts=[];
 function unlockAch(a){   // earned: reward is only applied once claimed from the Achievements screen
@@ -202,7 +211,7 @@ function markSeen(kind,key){
 }
 function checkAch(){
   if(!G)return;
-  const c={t:G.t,p:G.p,run:G.run,life:save.stats,endless:G.endless};
+  const c={t:G.t,p:G.p,run:G.run,life:save.stats,endless:G.endless,kills:G.kills};
   for(const a of ACH){if(!save.ach[a.id]&&a.c(c))unlockAch(a);}
 }
 
@@ -511,11 +520,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==
 
 /* ================= GAME SETUP ================= */
 function newGame(endlessMode){
-  const maxHp=100*(1+sval('hp')/100);
+  const act={};for(const k in MODS)if(hasU('mod:'+k)&&save.mods[k])act[k]=1;
+  const maxHp=100*(1+sval('hp')/100)*(act.glass?0.5:1);
   const p={x:0,y:0,r:11,hp:maxHp,maxHp,speed:112*(1+sval('spd')/100),face:1,inv:0,moving:0,
-    magnet:60*(1+sval('mag')/100),dmgMul:1+sval('dmg')/100,xpMul:1+sval('xp')/100,
+    magnet:60*(1+sval('mag')/100),dmgMul:(1+sval('dmg')/100)*(act.glass?2:1),xpMul:(1+sval('xp')/100)*(act.swarm?1.5:1),
     cdMul:1,regen:0,level:1,xp:0,xpNext:5};
-  G={p,t:0,enemies:[],proj:[],eproj:[],gems:[],floats:[],parts:[],fx:[],patches:[],
+  G={mods:act,p,t:0,enemies:[],proj:[],eproj:[],gems:[],floats:[],parts:[],fx:[],patches:[],
     weapons:{bow:{id:'bow',stage:0,lvl:1,t:0.3,a:0}},passives:{},
     kills:0,coins:0,spawnAcc:0,shake:0,flash:0,cam:{x:-VW/2,y:-VH/2},
     bossIdx:0,nextSwarm:40,nextCycle:WIN_TIME+180,cycleI:0,pending:0,chests:0,chest:false,opts:[],lvlDelay:0,
@@ -623,9 +633,9 @@ function spawnEnemy(key,ang,dist,hpMul){
     ang=best;la.push(ang);if(la.length>6)la.shift();
   }
   if(dist===undefined)dist=Math.max(VW,VH)*0.58+Math.random()*150;
-  let hm=hpMul||(1+g.t/220);
+  let hm=hpMul||(1+g.t/220);if(g.mods.nightmare&&!hpMul)hm*=1.5;
   const e={k:key,x:p.x+Math.cos(ang)*dist,y:p.y+Math.sin(ang)*dist,hp:d.hp*hm,maxHp:d.hp*hm,
-    r:d.r,sp:d.sp*(0.8+Math.random()*0.4),dmg:d.dmg*(1+g.t/900),xp:d.xp,S:d.S,spr:d.spr,
+    r:d.r,sp:d.sp*(0.8+Math.random()*0.4),dmg:d.dmg*(1+g.t/900)*(g.mods.nightmare?1.3:1),xp:d.xp,S:d.S,spr:d.spr,
     kx:0,ky:0,bt:0,flash:0,slow:0,age:0,dead:false,boss:d.kind==='boss',face:1,ph:Math.random()*8,
     sh:1+Math.random()*2,t2:5,pt:2,pst:0,dx:0,dy:0,kind:d.kind};
   g.enemies.push(e);return e;
@@ -679,8 +689,8 @@ function eShot(x,y,ang,spd,dmg,col,r){
 }
 function spawnLogic(dt){
   const g=G,t=g.t;
-  g.spawnAcc+=dt*(0.4+t/120)*(g.frenzy>0?1.8:1);
-  const cap=Math.min(300,16+t*0.4)+(g.frenzy>0?40:0);
+  g.spawnAcc+=dt*(0.4+t/120)*(g.frenzy>0?1.8:1)*(g.mods.swarm?1.6:1);
+  const cap=(Math.min(300,16+t*0.4)+(g.frenzy>0?40:0))*(g.mods.swarm?1.5:1);
   while(g.spawnAcc>=1){g.spawnAcc-=1;if(g.enemies.length<cap)spawnNormal(t);}
   if(t>=g.nextEvent&&!(g.boss&&!g.boss.dead)){g.nextEvent=t+110+Math.random()*50;startEvent(t>=180&&Math.random()<0.4?'stampede':'frenzy');}
   if(t>=g.nextSwarm){
@@ -1123,7 +1133,7 @@ function update(dt){
 }
 function runGold(win){
   const g=G;
-  let gold=(g.coins+Math.floor(g.kills/10)+Math.floor(g.t/6))*(1+sval('gold')/100)*(g.p.goldMul||1);
+  let gold=(g.coins+Math.floor(g.kills/10)+Math.floor(g.t/6))*(1+sval('gold')/100)*(g.p.goldMul||1);for(const k in g.mods)gold*=MODS[k].gold;
   if(win)gold=gold*2+100;
   return Math.round(gold);
 }
@@ -1681,7 +1691,7 @@ function renderLevels(){
   menuBg();dim(0.5);
   ttl('Select Level',W/2,SAT+38*U,42*U,'#ffd86b','center',W-30);
   const cw=Math.min(W-30,360),cx=W/2-cw/2;let y=SAT+78*U;
-  const ch=196*U;
+  const ch=274*U;
   uiFrame(cx,y,cw,ch,'newc',false,true);
   getGround();
   const px0=cx+8*U,py0=y+8*U,pw=cw-16*U,phh=76*U;
@@ -1698,6 +1708,17 @@ function renderLevels(){
   stxt('THE WHISPERING FOREST',cx+18*U,y+124*U,11*U,'#f6ecd0','left');
   const cleared=save.wins>0||save.ach.forest_clear;
   txt('BEST '+fmtTime(save.best)+(cleared?'   CLEARED':''),cx+18*U,y+143*U,8*U,cleared?'#ffd34d':'#a9c4b0','left');
+  {
+    const my=y+176*U,mw=(cw-28*U-12*U)/3;
+    stxt('RUN MODIFIERS',cx+18*U,my-10*U,7*U,'#a9c4b0','left');
+    Object.keys(MODS).forEach((k,i)=>{
+      const m=MODS[k],un=hasU('mod:'+k),on=un&&save.mods[k],bx=cx+14*U+i*(mw+6*U);
+      btn(bx,my,mw,40*U,'',()=>{if(un){save.mods[k]=!save.mods[k];persist();toasts.push({title:m.name+(save.mods[k]?' ON':' OFF'),sub:m.desc,t:2.5});}else toasts.push({title:m.name,sub:'Locked: see Achievements',t:2});},{th:on?'ember':un?'wood':'off',quiet:1});
+      icon(un?m.icon:'lock',bx+mw/2,my+14*U,15*U);
+      stxt(un?m.name.toUpperCase():'LOCKED',bx+mw/2,my+31*U,5.6*U,on?'#fff2c0':un?'#d8d0b8':'#7a817d');
+      if(on){ctx.strokeStyle='#ffd34d';ctx.lineWidth=2;ctx.strokeRect(bx+1,my+1,mw-2,40*U-2);}
+    });
+  }
   btn(cx+14*U,y+ch-48*U,cleared?cw*0.46:cw-28*U,38*U,'START',()=>newGame(false),{th:'primary',size:12*U});
   if(cleared)btn(cx+cw*0.5+2,y+ch-48*U,cw*0.5-16*U,38*U,'ENDLESS',()=>newGame(true),{th:'ember',size:11*U});
   y+=ch+18*U;
