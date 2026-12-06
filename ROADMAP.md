@@ -159,3 +159,8 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 - Frenzy, swarm, stampede and hunt events removed as banner events. They are now silent spawn formations (ring, pack rush, boar/ghost charge line, late elite ring) rolled inside normal spawning every ~16-40s. Moon, fog, shrine, goblin, graverise remain named events.
 - "Into the Frenzy" achievement became "Into the Fray" (survive 6 ambushes; same id so claims are kept).
 - Chests no longer offer a choice: 1-3 cards auto-apply after the animation: coins always, then an upgrade to an owned weapon/passive, then an evolution if one is ready (evolution makes 3 cards likelier).
+
+## Batch 24 (v0.49)
+- Three behavioural elites (from 4 min): Packleader (calls wolves/skeletons every 9s), Juggernaut (slow, armoured, telegraphed ground slam), Hexer (keeps distance, wards nearby enemies for 60% less damage every 6s). Also appear in the late elite ring.
+- Boss second phases at 50% hp (Boar King, Hunter Captain, Spider Queen, Hound Master, Elder Stag, Grave Knight): banner, red glow, extra summons, faster attacks. Necromancer and Lich already had phases.
+- Gravedigger (graveyard, from 5 min): keeps distance and digs a telegraphed grave beside you every 7s; skeletons rise from it. New sprite.

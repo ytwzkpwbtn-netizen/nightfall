@@ -1,4 +1,4 @@
-const VERSION='0.48';
+const VERSION='0.49';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -164,6 +164,7 @@ const ETYPES={
   zombie:{lv:2,mv:'lurch',spr:'zombie',S:36,kind:'undead',hp:32,sp:36,dmg:7,r:12,xp:2,from:60,w:4,mass:1,col:'#7f9a6e',name:'Zombie'},
   ghost:{lv:2,mv:'weave',spr:'ghost',S:34,kind:'spirit',hp:13,sp:92,dmg:6,r:10,xp:2,from:160,w:4,col:'#cfe6ff',name:'Restless Ghost'},
   skeleton_archer:{lv:2,spr:'skeleton_archer',S:34,kind:'undead',hp:18,sp:60,dmg:7,r:10,xp:3,from:240,w:4,ai:'ranged',col:'#7dff9a',name:'Skeleton Archer'},
+  gravedigger:{lv:2,mv:'hang',spr:'gravedigger',S:38,kind:'undead',hp:70,sp:48,dmg:7,r:12,xp:5,from:300,w:3,ai:'digger',col:'#b8b4a0',name:'Gravedigger'},
   skeleton_knight:{lv:2,spr:'skeleton_knight',S:38,kind:'undead',hp:85,sp:48,dmg:10,r:13,xp:5,from:360,w:3,armor:0.3,col:'#8a94a6',name:'Skeleton Knight'},
   grave_knight:{lv:2,spr:'grave_knight',S:76,kind:'boss',boss:'gknight',hp:1000,sp:54,dmg:12,r:26,xp:70,ai:'gknight',col:'#4a4e66',name:'THE GRAVE KNIGHT'},
   necromancer:{lv:2,spr:'necromancer',S:74,kind:'boss',boss:'necro',hp:1700,sp:44,dmg:10,r:20,xp:90,ai:'necro',col:'#6a3aa8',name:'THE NECROMANCER'},
@@ -205,6 +206,7 @@ const BEST=[
   {lv:2,k:'skeleton',name:'Skeleton',cat:'UNDEAD',lore:'Rattling bones that remember only how to hunt the living. Brittle but endless.'},
   {lv:2,k:'zombie',name:'Zombie',cat:'UNDEAD',lore:'Slow, stubborn and always arriving in crowds. They claw their way out together.'},
   {lv:2,k:'skeleton_archer',name:'Skeleton Archer',cat:'UNDEAD',lore:'A hooded skeleton with a bone-dry bow. Its arrows still fly true.'},
+  {lv:2,k:'gravedigger',name:'Gravedigger',cat:'UNDEAD',lore:'Keeps the cemetery tidy by digging new graves. Every few seconds he digs one beside you, and something climbs out.'},
   {lv:2,k:'skeleton_knight',name:'Skeleton Knight',cat:'UNDEAD',lore:'Armoured in rusted plate and a heavy shield. Shrugs off a third of every blow.'},
   {lv:2,k:'ghost',name:'Restless Ghost',cat:'SPIRIT',lore:'A pale shape that drifts through the headstones. Quick and cold to the touch.'},
   {lv:2,k:'grave_knight',name:'The Grave Knight',cat:'BOSS',lore:'A horned champion bound to the cemetery gates. Charges, then sends bone shards flying.'},
@@ -792,12 +794,20 @@ const ELITE={
   swift:{name:'Swift',col:'#5ee0ff',lore:'A cyan glow marks it. Moves far faster than others of its kind.'},
   brute:{name:'Brute',col:'#ff9a3a',lore:'An orange glow marks it. Huge and very hard to put down.'},
   savage:{name:'Savage',col:'#ff4fd0',lore:'A magenta glow marks it. Hits several times harder than normal.'},
-  gilded:{name:'Gilded',col:'#ffd34d',lore:'A golden glow marks it. Carries a fortune and pays out richly.'}};
+  gilded:{name:'Gilded',col:'#ffd34d',lore:'A golden glow marks it. Carries a fortune and pays out richly.'},
+  packleader:{name:'Packleader',col:'#9fe05a',lore:'A green glow marks it. Calls its pack to its side every few seconds.'},
+  juggernaut:{name:'Juggernaut',col:'#ff7a3a',lore:'A burning glow marks it. Slow and armoured, it stops to slam the ground around it.'},
+  hexer:{name:'Hexer',col:'#c06aff',lore:'A violet glow marks it. Keeps its distance and wards nearby enemies against harm.'}};
+const ELITE_BASIC=['swift','brute','savage','gilded'],ELITE_ALL=['swift','brute','savage','gilded','packleader','juggernaut','hexer'];
+const pickElite=t=>{const a=t>=240?ELITE_ALL:ELITE_BASIC;return a[Math.floor(Math.random()*a.length)];};
 function makeElite(e,kind){
   const el=ELITE[kind];e.el=kind;e.elc=el.col;
   if(kind==='swift'){e.sp*=1.75;e.hp=e.maxHp=e.maxHp*1.2;e.xp*=3;}
   else if(kind==='brute'){e.hp=e.maxHp=e.maxHp*4;e.S*=1.3;e.r*=1.3;e.sp*=0.85;e.xp*=3;}
   else if(kind==='savage'){e.dmg*=2.6;e.hp=e.maxHp=e.maxHp*1.3;e.xp*=3;}
+  else if(kind==='packleader'){e.hp=e.maxHp=e.maxHp*2.4;e.xp*=4;e.S*=1.1;e.r*=1.1;e.et=rnd(1.5,3);}
+  else if(kind==='juggernaut'){e.hp=e.maxHp=e.maxHp*5;e.S*=1.45;e.r*=1.45;e.sp*=0.8;e.xp*=5;e.armor=Math.max(e.armor||0,0.25);e.dmg*=1.3;e.et=rnd(3,5);}
+  else if(kind==='hexer'){e.hp=e.maxHp=e.maxHp*2;e.xp*=4;e.et=rnd(2,4);}
   else{e.hp=e.maxHp=e.maxHp*2;e.xp*=6;e.sp*=1.1;}
   return e;
 }
@@ -810,7 +820,7 @@ function spawnNormal(t){
   }
   const e=spawnEnemy(k0);
   const ch=t<60?0:Math.min(0.025,0.004+t/60000)*(G.frenzy>0?1.5:1);
-  if(!e.boss&&Math.random()<ch)makeElite(e,['swift','brute','savage','gilded'][Math.floor(Math.random()*4)]);
+  if(!e.boss&&Math.random()<ch)makeElite(e,pickElite(t));
   return e;
 }
 function pickEvent(t){
@@ -861,7 +871,12 @@ function updSummons(dt){
   for(const s of g.summons){
     s.t-=dt;
     if(s.t>0)continue;
-    if(s.drain){
+    if(s.slam){
+      const dx=p.x-s.x,dy=p.y-s.y;
+      g.fx.push({k:'ring',x:s.x,y:s.y,r0:s.r*0.3,r1:s.r*1.15,t:0.4,max:0.4,c:'#ff9a5a',w:5});
+      if(dx*dx+dy*dy<s.r*s.r&&p.inv<=0)hurtPlayer(s.dmg,'juggernaut');
+      g.shake=Math.max(g.shake,6);sfx('boss',90,0.35,'sawtooth',0.08,-60);
+    }else if(s.drain){
       const dx=p.x-s.x,dy=p.y-s.y;
       g.fx.push({k:'ring',x:s.x,y:s.y,r0:s.r*0.4,r1:s.r*1.1,t:0.5,max:0.5,c:'#8ee8ff',w:4});
       if(dx*dx+dy*dy<s.r*s.r&&p.inv<=0){hurtPlayer(s.dmg,'lich');addFloat(p.x,p.y-24,'DRAINED','#8ee8ff');if(s.src&&!s.src.dead)s.src.hp=Math.min(s.src.maxHp,s.src.hp+s.src.maxHp*0.03);}
@@ -886,13 +901,14 @@ function bossTeleport(e,dist){
   sfx('dash',420,0.3,'sine',0.06,-250);
 }
 /* silent spawn formations: part of normal spawning, no banner, no sound */
-function spawnFormation(t){
+function spawnFormation(t,force){
   const g=G,p=g.p,D=Math.max(VW,VH);
   const pool=[['ring',3],['pack',2.2]];
   if(t>=60)pool.push(['charge',2.4]);
   if(t>=400)pool.push(['elites',1.6]);
   let tot=0;for(const q of pool)tot+=q[1];let r=Math.random()*tot,kind='ring';
   for(const q of pool){r-=q[1];if(r<=0){kind=q[0];break;}}
+  if(force)kind=force;
   if(kind==='ring'){
     const n=Math.min(44,14+Math.floor(t/22)),base=Math.random()*TAU;
     for(let i=0;i<n;i++)spawnEnemy(LVL().swarm,base+i/n*TAU,D*0.56);
@@ -909,10 +925,45 @@ function spawnFormation(t){
       e.stamp=true;e.sdx=-dx;e.sdy=-dy;e.life=(dist*2.2)/230;e.sp=230;e.dmg*=0.8;e.xp=2;
     }
   }else{
-    const n=Math.min(9,3+Math.floor((t-400)/110)),base=Math.random()*TAU,ks=['swift','brute','savage','gilded'];
-    for(let i=0;i<n;i++){const e=spawnNormal(t);const a=base+i/n*TAU;e.x=p.x+Math.cos(a)*D*0.5;e.y=p.y+Math.sin(a)*D*0.5;if(!e.el&&!e.boss)makeElite(e,ks[i%4]);}
+    const n=Math.min(9,3+Math.floor((t-400)/110)),base=Math.random()*TAU;
+    for(let i=0;i<n;i++){const e=spawnNormal(t);const a=base+i/n*TAU;e.x=p.x+Math.cos(a)*D*0.5;e.y=p.y+Math.sin(a)*D*0.5;if(!e.el&&!e.boss)makeElite(e,ELITE_ALL[i%7]);}
   }
-  g.amb.push(t+14);
+  if(!force)g.amb.push(t+14);
+}
+const P2={
+  boarking:{t:'THE BOAR KING IS ENRAGED',f(e){spawnFormation(G.t,'charge');e.sp*=1.15;}},
+  captain:{t:'THE CAPTAIN CALLS HIS ARCHERS',f(e){addSummon(e.x,e.y,{n:4,keys:['archer'],r:90,t:1.0,col:'#ff9a5a',hm:1+G.t/260});}},
+  queen:{t:'THE SPIDER QUEEN SWARMS',f(e){addSummon(e.x,e.y,{n:6,keys:['spider'],r:80,t:1.0,col:'#c27aff',hm:1+G.t/260});}},
+  hound:{t:'THE HOUNDS ARE LOOSED',f(e){addSummon(e.x,e.y,{n:5,keys:['wolf'],r:90,t:1.0,col:'#c9a070',hm:1+G.t/260});}},
+  stag:{t:'THE ELDER STAG AWAKENS',f(e){e.sp*=1.25;addSummon(e.x,e.y,{n:8,keys:['wisp'],r:110,t:1.2,col:'#8ee8ff',hm:1+G.t/220});}},
+  gknight:{t:'THE GRAVE KNIGHT RISES',f(e){e.sp*=1.15;addSummon(e.x,e.y,{n:6,keys:['skeleton','skeleton_knight'],r:90,t:1.0,col:'#d8d0b0',hm:1+G.t/260});}}
+};
+function bossPhase2(e,def){
+  const g=G;e.p2=1;g.banner={text:def.t,t:2.4,col:'#ff5a3a'};g.shake=Math.max(g.shake,10);g.flash=Math.max(g.flash||0,0.2);
+  sfx('boss',70,0.9,'sawtooth',0.1,-20);
+  for(let i=0;i<3;i++)g.fx.push({k:'ring',x:e.x,y:e.y,r0:10,r1:90+i*50,t:0.5+i*0.12,max:0.5+i*0.12,c:'#ff5a3a',w:4-i});
+  def.f(e);
+}
+function eliteAI(e,dt,dx,dy,d,vx,vy,sp){
+  const g=G;e.et-=dt;
+  if(e.el==='packleader'){
+    if(e.et<=0&&d<520&&g.enemies.length<360){
+      e.et=9;const n=3+Math.floor(g.t/200),k=g.lv===2?'skeleton':'wolf';
+      for(let i=0;i<n;i++){const a=i/n*TAU+rnd(-0.3,0.3),w=spawnEnemy(k,0,1);w.x=e.x+Math.cos(a)*34;w.y=e.y+Math.sin(a)*34;w.age=0;}
+      g.fx.push({k:'ring',x:e.x,y:e.y,r0:8,r1:70,t:0.5,max:0.5,c:'#9fe05a',w:3});sfx('pwr',300,0.25,'sine',0.04,200);
+    }
+  }else if(e.el==='juggernaut'){
+    if(e.hold>0){e.hold-=dt;e.flash=Math.max(e.flash,0.03);return[0,0];}
+    if(e.et<=0&&d<260){e.et=5.5;e.hold=0.9;addSummon(e.x,e.y,{slam:1,r:100,t:0.9,col:'#ff7a3a',dmg:e.dmg*1.1});}
+  }else if(e.el==='hexer'){
+    if(e.et<=0){
+      e.et=6;
+      for(const o of g.enemies){if(o.dead||o.boss)continue;const ox=o.x-e.x,oy=o.y-e.y;if(ox*ox+oy*oy<150*150)o.ward=3.2;}
+      g.fx.push({k:'ring',x:e.x,y:e.y,r0:8,r1:150,t:0.6,max:0.6,c:'#c06aff',w:3});sfx('pwr',220,0.2,'sine',0.04,-80);
+    }
+    if(d<190)return[-dx/d*sp*0.9-dy/d*sp*0.3*e.sd,-dy/d*sp*0.9+dx/d*sp*0.3*e.sd];
+    if(d<250)return[-dy/d*sp*0.5*e.sd,dx/d*sp*0.5*e.sd];
+  }
 }
 function spawnLogic(dt){
   const g=G,t=g.t;
@@ -938,6 +989,7 @@ function hurt(e,dmg,kx,ky,kb){
   if(e.dead)return;
   let crit=false;
   if(e.armor)dmg*=1-e.armor;
+  if(e.ward>0)dmg*=0.4;
   if(G.p.wrath&&!dotQuiet)dmg*=1+G.p.wrath*0.22*(1-clamp(G.p.hp/G.p.maxHp,0,1));
   const cb=(G&&G.p&&G.p.crit)||0;
   if(!noCrit&&!e.boss&&Math.random()<0.08+cb){crit=true;dmg*=1.8;}
@@ -1339,6 +1391,7 @@ function update(dt){
     if(!e.boss&&d>70){const wv=Math.sin(g.t*1.3+e.ph)*0.4;vx+=-dy/d*sp*wv;vy+=dx/d*sp*wv;}
     const ai=ETYPES[e.k].ai,mvp=!e.boss&&ETYPES[e.k].mv;
     e.mt+=dt;
+    if(e.boss&&!e.p2&&P2[ai]&&e.hp<e.maxHp*0.5)bossPhase2(e,P2[ai]);
     if(mvp){
       const ux=dx/d,uy=dy/d,px=-uy,py=ux;
       if(mvp==='dart'){
@@ -1377,22 +1430,25 @@ function update(dt){
       e.sh-=dt;
       if(ai==='ranged'&&e.sh<=0&&d<330){e.sh=2.4+Math.random();eShot(e.x,e.y,Math.atan2(dy,dx),150,e.dmg,'#e0c070');}
       if(ai==='captain'){
-        if(e.sh<=0){e.sh=2.2;const b=Math.atan2(dy,dx);for(let i=-2;i<=2;i++)eShot(e.x,e.y,b+i*0.24,170,e.dmg*0.65,'#ff9f5a',6);sfx('shoot',300,0.1,'square',0.04,-100);}
+        if(e.sh<=0){e.sh=e.p2?1.5:2.2;const b=Math.atan2(dy,dx),fn2=e.p2?3:2;for(let i=-fn2;i<=fn2;i++)eShot(e.x,e.y,b+i*0.24,170,e.dmg*0.65,'#ff9f5a',6);sfx('shoot',300,0.1,'square',0.04,-100);}
         e.t2-=dt;
-        if(e.t2<=0){e.t2=7;const o=Math.random()*TAU;for(let i=0;i<14;i++)eShot(e.x,e.y,o+i/14*TAU,130,e.dmg*0.55,'#ff6a6a',6);}
+        if(e.t2<=0){e.t2=e.p2?5:7;const o=Math.random()*TAU;for(let i=0;i<14;i++)eShot(e.x,e.y,o+i/14*TAU,130,e.dmg*0.55,'#ff6a6a',6);}
       }
     }else if(ai==='spider'||ai==='queen'){
       e.sh-=dt;
       if(ai==='spider'){
         if(e.sh<=0&&d<280&&d>80){e.sh=4.5+Math.random()*2;eShot(e.x,e.y,Math.atan2(dy,dx),130,e.dmg*0.4,'#ffffff',6,true);}
       }else{
-        if(e.sh<=0){e.sh=3.4;const b=Math.atan2(dy,dx);for(let i=-1;i<=1;i++)eShot(e.x,e.y,b+i*0.3,120,e.dmg*0.35,'#ffffff',7,true);sfx('shoot',420,0.1,'square',0.04,-100);}
+        if(e.sh<=0){e.sh=e.p2?2.4:3.4;const b=Math.atan2(dy,dx),qn=e.p2?2:1;for(let i=-qn;i<=qn;i++)eShot(e.x,e.y,b+i*0.3,120,e.dmg*0.35,'#ffffff',7,true);sfx('shoot',420,0.1,'square',0.04,-100);}
         e.t2-=dt;
-        if(e.t2<=0){e.t2=9;for(let i=0;i<3;i++){const w=spawnEnemy('spider',0,1,1+g.t/260);w.x=e.x+rnd(-40,40);w.y=e.y+rnd(-40,40);}g.fx.push({k:'ring',x:e.x,y:e.y,r0:10,r1:80,t:0.5,max:0.5,c:'#c27aff',w:3});}
+        if(e.t2<=0){e.t2=e.p2?6:9;for(let i=0;i<(e.p2?5:3);i++){const w=spawnEnemy('spider',0,1,1+g.t/260);w.x=e.x+rnd(-40,40);w.y=e.y+rnd(-40,40);}g.fx.push({k:'ring',x:e.x,y:e.y,r0:10,r1:80,t:0.5,max:0.5,c:'#c27aff',w:3});}
       }
     }else if(ai==='trapper'){
       e.t2-=dt;
       if(e.t2<=0&&d<420){e.t2=5.5;(g.traps||(g.traps=[])).push({x:e.x,y:e.y+6,t:16,arm:0.8,dmg:e.dmg});}
+    }else if(ai==='digger'){
+      e.t2-=dt;
+      if(e.t2<=0&&d<430){const a=Math.random()*TAU,rr=rnd(40,150);e.t2=7;addSummon(p.x+Math.cos(a)*rr,p.y+Math.sin(a)*rr,{n:2+Math.floor(g.t/400),keys:['skeleton','skeleton','skeleton_archer'],r:46,t:1.2,col:'#a07a4a',hm:1+g.t/260});}
     }else if(ai==='druid'){
       e.t2-=dt;
       if(e.t2<=0){
@@ -1428,18 +1484,20 @@ function update(dt){
       e.tp=(e.tp===undefined?10:e.tp)-dt;
       if(e.tp<=0){e.tp=11;bossTeleport(e,240);}
     }else if(ai==='boarking'||ai==='hound'||ai==='gknight'){
-      if(ai==='gknight'){e.t2-=dt;if(e.t2<=0){e.t2=11;addSummon(e.x,e.y,{n:4,keys:['skeleton'],r:60,t:0.9,col:'#d8d0b0',hm:1+g.t/260});}}
-      if(ai==='hound'){e.t2-=dt;if(e.t2<=0){e.t2=10;for(let i=0;i<2;i++){const w=spawnEnemy('wolf',0,1,1+g.t/260);w.x=e.x+rnd(-40,40);w.y=e.y+rnd(-40,40);}g.fx.push({k:'ring',x:e.x,y:e.y,r0:10,r1:80,t:0.5,max:0.5,c:'#c9a070',w:3});sfx('boss',200,0.3,'sawtooth',0.07,-60);}}
+      if(ai==='gknight'){e.t2-=dt;if(e.t2<=0){e.t2=e.p2?7:11;addSummon(e.x,e.y,{n:e.p2?6:4,keys:['skeleton'],r:60,t:0.9,col:'#d8d0b0',hm:1+g.t/260});}}
+      if(ai==='hound'){e.t2-=dt;if(e.t2<=0){e.t2=e.p2?6:10;for(let i=0;i<(e.p2?3:2);i++){const w=spawnEnemy('wolf',0,1,1+g.t/260);w.x=e.x+rnd(-40,40);w.y=e.y+rnd(-40,40);}g.fx.push({k:'ring',x:e.x,y:e.y,r0:10,r1:80,t:0.5,max:0.5,c:'#c9a070',w:3});sfx('boss',200,0.3,'sawtooth',0.07,-60);}}
       e.pt-=dt;
-      if(e.pst===0){if(e.pt<=0){e.pst=1;e.pt=0.7;e.dx=dx/d;e.dy=dy/d;}}
+      if(e.pst===0){if(e.pt<=0){e.pst=1;e.pt=e.p2?0.5:0.7;e.dx=dx/d;e.dy=dy/d;}}
       else if(e.pst===1){vx=0;vy=0;e.flash=0.05;if(e.pt<=0){e.pst=2;e.pt=0.8;sfx('dash',180,0.3,'sawtooth',0.07,-100);}}
-      else{vx=e.dx*e.sp*smE*4.4;vy=e.dy*e.sp*smE*4.4;if(e.pt<=0){e.pst=0;e.pt=3.2;g.shake=Math.max(g.shake,5);if(ai==='gknight'){const o=Math.random()*TAU;for(let i=0;i<8;i++)eShot(e.x,e.y,o+i/8*TAU,140,e.dmg*0.45,'#e4dcc0',6);}}}
+      else{vx=e.dx*e.sp*smE*4.4;vy=e.dy*e.sp*smE*4.4;if(e.pt<=0){e.pst=0;e.pt=e.p2?2.2:3.2;g.shake=Math.max(g.shake,5);if(ai==='gknight'){const o=Math.random()*TAU,gn=e.p2?12:8;for(let i=0;i<gn;i++)eShot(e.x,e.y,o+i/gn*TAU,140,e.dmg*0.45,'#e4dcc0',6);}else if(ai==='boarking'&&e.p2){const o=Math.random()*TAU;for(let i=0;i<10;i++)eShot(e.x,e.y,o+i/10*TAU,135,e.dmg*0.4,'#c9a070',6);}}}
     }else if(ai==='stag'){
       e.sh-=dt;
-      if(e.sh<=0){e.sh=3;const o=Math.random()*TAU;for(let i=0;i<10;i++)eShot(e.x,e.y,o+i/10*TAU,120,e.dmg*0.5,'#8ee8ff',6);sfx('shoot',500,0.2,'sine',0.05,-200);}
+      if(e.sh<=0){e.sh=e.p2?2.2:3;const o=Math.random()*TAU,sn=e.p2?14:10;for(let i=0;i<sn;i++)eShot(e.x,e.y,o+i/sn*TAU,120,e.dmg*0.5,'#8ee8ff',6);sfx('shoot',500,0.2,'sine',0.05,-200);}
       e.t2-=dt;
-      if(e.t2<=0){e.t2=9;for(let i=0;i<5;i++){const w=spawnEnemy('wisp',0,1,1+g.t/220);w.x=e.x+rnd(-50,50);w.y=e.y+rnd(-50,50);}}
+      if(e.t2<=0){e.t2=e.p2?6:9;for(let i=0;i<(e.p2?7:5);i++){const w=spawnEnemy('wisp',0,1,1+g.t/220);w.x=e.x+rnd(-50,50);w.y=e.y+rnd(-50,50);}}
     }
+    if(e.ward>0)e.ward-=dt;
+    if(e.el&&e.et!==undefined){const r=eliteAI(e,dt,dx,dy,d,vx,vy,sp);if(r){vx=r[0];vy=r[1];}}
     e.x+=(vx+e.kx)*dt;e.y+=(vy+e.ky)*dt;
     const k=Math.exp(-8*dt);e.kx*=k;e.ky*=k;
     if(Math.abs(dx)>2)e.face=dx>0?1:-1;
@@ -2089,7 +2147,8 @@ function renderWorld(){
     const fr=Math.floor(g.t*8+e.ph)%4;
     const ak=e.boss?1:clamp((e.age||0)/0.35,0,1),sc=e.boss?1:0.6+0.4*easeOutBack(ak);
     if(ak<1)ctx.globalAlpha=ak;
-    if(e.el){ctx.globalAlpha=(0.55+0.3*Math.sin(g.t*6+e.ph))*ak;drawPix(e.spr,fr,e.x,e.y+bob+(1-sc)*e.S*0.25,e.S*sc*1.2,e.face<0,e.elc);ctx.globalAlpha=ak<1?ak:1;}
+    if(e.ward>0){ctx.globalAlpha=0.55*Math.min(1,e.ward);ctx.strokeStyle='#c06aff';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(e.x,e.y+e.S*0.18,e.S*0.42,e.S*0.2,0,0,TAU);ctx.stroke();ctx.globalAlpha=ak<1?ak:1;}
+    if(e.el||e.p2){ctx.globalAlpha=(0.55+0.3*Math.sin(g.t*6+e.ph))*ak;drawPix(e.spr,fr,e.x,e.y+bob+(1-sc)*e.S*0.25,e.S*sc*1.2,e.face<0,e.el?e.elc:'#ff3a2a');ctx.globalAlpha=ak<1?ak:1;}
     drawPix(e.spr,fr,e.x,e.y+bob+(1-sc)*e.S*0.25,e.S*sc,e.face<0,false);
     if(e.flash>0){ctx.globalAlpha=Math.min(1,e.flash/0.08)*0.8*ak;drawPix(e.spr,fr,e.x,e.y+bob+(1-sc)*e.S*0.25,e.S*sc,e.face<0,true);}
     ctx.globalAlpha=1;

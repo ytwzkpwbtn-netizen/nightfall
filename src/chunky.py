@@ -33,6 +33,7 @@ def build_all():
     out['skeleton_archer'] = _with(0.62, lambda i: mobs5.skeleton(i, 'archer'))
     out['skeleton_knight'] = _with(0.62, lambda i: mobs5.skeleton(i, 'knight'))
     out['zombie'] = _with(0.62, mobs5.zombie)
+    out['gravedigger'] = _with(0.62, lambda i: mobs5.zombie(i, 'digger'))
     out['ghost'] = _with(0.5, mobs5.ghost)
     out['grave_knight'] = _with(0.55, mobs5.grave_knight)
     out['necromancer'] = _with(0.5, mobs5.necromancer)

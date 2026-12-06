@@ -91,14 +91,14 @@ def skeleton(frame, kind='skel'):
     return s
 
 
-def zombie(frame):
+def zombie(frame, kind='zombie'):
     s = Sprite(42, 50)
     ph = frame / 4 * 2 * np.pi
     cx = 19
     bob = -abs(np.sin(ph)) * 1.0
     sw = np.sin(ph) * 2.4
-    SK = R('#7f9a6e', 5, shadow_hue=0.07, light_hue=-0.03, dark=0.36, light=1.3)
-    CL = R('#5a4a7a', 5, dark=0.34, light=1.4)
+    SK = R('#7f9a6e' if kind == 'zombie' else '#b8b4a0', 5, shadow_hue=0.07, light_hue=-0.03, dark=0.36, light=1.3)
+    CL = R('#5a4a7a' if kind == 'zombie' else '#6a4a2a', 5, dark=0.34, light=1.4)
     PT = R('#4a4034', 5, dark=0.34, light=1.4)
     gy = 47; hip = gy - 14; top = hip - 12 + bob
     for far in (True, False):
@@ -121,6 +121,14 @@ def zombie(frame):
     s.line(cx - 0.6, hy + 2.9, cx + 3.6, hy + 3.1, DARK, 1.0)
     s.px(cx + 0.4, hy + 3.1, '#e8e0c8'); s.px(cx + 2.2, hy + 3.1, '#e8e0c8')
     s.line(cx - 3.2, hy - 4, cx + 1, hy - 4.8, R('#3a2a22', 3)[1], 1.2)
+    if kind == 'digger':
+        HAT = R('#3a3026', 5, dark=0.3, light=1.5)
+        m, h = s.m_ellipse(cx + 1.4, hy - 4.6, 8.6, 2.0); s.paint(m, h, HAT)
+        m, h = s.m_ellipse(cx + 1.4, hy - 6.6, 4.2, 3.0); s.paint(m, h, HAT)
+        # shovel held up in the near hand
+        s.line(cx + 14, top + 5, cx + 17, top - 11, '#8a6a3a', 1.3)
+        m, h = s.m_poly([(cx + 14, top - 10), (cx + 20, top - 10), (cx + 20, top - 3), (cx + 17, top)], soft=1.0); s.paint(m, h, R('#8a94a6', 5, shadow_hue=0.08, dark=0.32, light=1.6))
+        s.px(cx + 12, top + 18, '#3a2a1a')
     s.outline(0.3)
     return s
 
