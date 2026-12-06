@@ -101,3 +101,8 @@ Save export/import + GitHub sync, second playable character, secret content. (Le
 
 ## Batch 15: Polish audit (0.40)
 - [x] Full screen audit; toasts no longer draw under the pause / level-up overlays, pause dim deepened so HUD ghosts do not show through.
+
+## Batch 16: Early ramp + new passives (0.41)
+- [x] Early game busier (+0.6 spawn/s at start easing out by 100s, higher early enemy cap). Sim: kills in minute 1 up ~40%, hp loss unchanged.
+- [x] 4 new passives with icons: Sharp Eye (+6% crit), Thorn Mail (damage + knockback when hit), Blood Vial (heal 1 HP per ~8 kills per level), Phoenix Feather (max 2 levels, revive at 50% then 60%). Unlocked by Queen Slayer, Hound Breaker, Trap Springer, Captain's End (previously gold; retro-unlocked for saves that already claimed them).
+- Needs owner's eyes: do the new passives feel worth taking? Early-game pace.

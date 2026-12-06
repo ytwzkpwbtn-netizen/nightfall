@@ -656,6 +656,43 @@ icon('tonic', dict(d='#6a4a28', w='#e4e8f0', G='#3ad07a', g='#1f8f4a'), [
 ".wGgGGw.",
 ".wGGGgw.",
 "..wwww.."])
+# ---- batch 16 passive icons
+icon('eye', dict(d='#1c1830', w='#f4eed6', r='#e2403a', k='#101020'), [
+"..dddd..",
+".dwwwwd.",
+"dwrrrrwd",
+"dwrkkrwd",
+"dwrkkrwd",
+"dwrrrrwd",
+".dwwwwd.",
+"..dddd.."])
+icon('spikes', dict(d='#2a2a38', s='#aab4c8', S='#e8f0ff'), [
+"..s..s..",
+".s.ss.s.",
+"s.dddd.s",
+"..dSsd..",
+"s.dssd.s",
+".s.dd.s.",
+"..s..s..",
+"........"])
+icon('vial', dict(d='#3a0e18', r='#d02a3c', R='#ff6a78', w='#ffffff'), [
+"...dd...",
+"..dRrd..",
+".dRwrrd.",
+".drrrrd.",
+".drrrrd.",
+"..drrd..",
+"...dd...",
+"........"])
+icon('feather', dict(d='#5a1a0a', o='#ff8a2a', y='#ffd34d', Y='#fff1a8'), [
+"......dd",
+".....dyd",
+"....doyd",
+"...doYod",
+"..doyoyd",
+".dooyod.",
+"dd.dd...",
+"d......."])
 # ---- batch 3 weapon icons
 icon('lantern', dict(d='#3a2a18', y='#ffd34d', Y='#fff1a8', o='#ff8a3a'), [
 "...dd...",

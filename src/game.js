@@ -1,4 +1,4 @@
-const VERSION='0.40';
+const VERSION='0.41';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -30,7 +30,8 @@ function loadSave(){
       save.shop=Object.assign(d.shop,s.shop||{});
       save.ach=s.ach||{};save.unl=s.unl||{};save.mods=s.mods||{};save.wused=s.wused||{};
       if(typeof save.startW!=='string'||!WDEF[save.startW])save.startW='bow';
-      save.claimed=s.claimed||Object.assign({},save.ach);   // old saves: everything earned was already applied
+      save.claimed=s.claimed||Object.assign({},save.ach);
+      for(const[a,u]of[['queen_slayer','passive:eye'],['hound_slayer','passive:spikes'],['trap_master','passive:vial'],['captains_end','passive:feather']])if(save.claimed[a])save.unl[u]=1;   // old saves: everything earned was already applied
       save.seen=Object.assign({w:{},p:{},k:{}},s.seen||{});save.bes=s.bes||{};save.elites=s.elites||{};
       for(const k of ['gold','best','bestEndless','runs','wins']){if(!(save[k]>=0)||!isFinite(save[k]))save[k]=0;}
       save.lv2=Object.assign({best:0,wins:0,bestEndless:0},s.lv2||{});for(const k of ['best','wins','bestEndless']){if(!(save.lv2[k]>=0)||!isFinite(save.lv2[k]))save.lv2[k]=0;}
@@ -122,8 +123,13 @@ const PASS={
   regen:{name:'Troll Blood',icon:'regen',desc:'+0.6 HP regen per second',unl:'passive:regen',apply:p=>{p.regen+=0.6;}},
   hide:{name:'Thick Hide',icon:'hide',desc:'Take 8% less damage',unl:'passive:hide',apply:p=>{p.armor=Math.min(0.6,(p.armor||0)+0.08);}},
   tome:{name:'Old Tome',icon:'tome',desc:'+15% XP gained',unl:'passive:tome',apply:p=>{p.xpMul+=0.15;}},
-  clover:{name:'Lucky Clover',icon:'clover',desc:'+20% gold from runs',unl:'passive:clover',apply:p=>{p.goldMul=(p.goldMul||1)+0.2;}}
+  clover:{name:'Lucky Clover',icon:'clover',desc:'+20% gold from runs',unl:'passive:clover',apply:p=>{p.goldMul=(p.goldMul||1)+0.2;}},
+  eye:{name:'Sharp Eye',icon:'eye',desc:'+6% critical hit chance',unl:'passive:eye',apply:p=>{p.crit=(p.crit||0)+0.06;}},
+  spikes:{name:'Thorn Mail',icon:'spikes',desc:'Foes that hit you get spiked',unl:'passive:spikes',apply:p=>{p.spike=(p.spike||0)+1;}},
+  vial:{name:'Blood Vial',icon:'vial',desc:'Heal a little as you defeat foes',unl:'passive:vial',apply:p=>{p.leech=(p.leech||0)+1;}},
+  feather:{name:'Phoenix Feather',icon:'feather',desc:'Rise once from defeat with half your health',max:2,unl:'passive:feather',apply:p=>{p.revive=(p.revive||0)+1;}}
 };
+const pmax=k=>PASS[k].max||5;
 const ETYPES={
   bat:{spr:'bat',S:38,kind:'beast',hp:6,sp:105,dmg:5,r:9,xp:1,from:0,w:10,col:'#7b57b8'},
   wolf:{spr:'wolf',S:50,kind:'beast',hp:20,sp:100,dmg:7,r:11,xp:2,from:45,w:7,col:'#9aa0aa'},
@@ -207,7 +213,7 @@ const ACH=[
   {id:'second_wind',name:'Second Wind',desc:'Heal 250 HP in total',rw:'passive:regen',rwt:'Unlocks Troll Blood',c:c=>c.life.heal>=250},
   {id:'trigger_happy',name:'Trigger Happy',desc:'Defeat 1000 enemies in total',rw:'passive:haste',rwt:'Unlocks Quickening',c:c=>c.life.kills>=1000},
   {id:'boar_slayer',name:'Boar Slayer',desc:'Defeat the Boar King',rw:'gold:150',rwt:'+150 gold',c:c=>c.run.boss.boar>0},
-  {id:'captains_end',name:"Captain's End",desc:'Defeat the Hunter Captain',rw:'gold:300',rwt:'+300 gold',c:c=>c.run.boss.captain>0},
+  {id:'captains_end',name:"Captain's End",desc:'Defeat the Hunter Captain',rw:'passive:feather',rwt:'Unlocks Phoenix Feather',c:c=>c.run.boss.captain>0},
   {id:'untouchable',name:'Untouchable',desc:'Survive 3 minutes without taking damage',rw:'gold:200',rwt:'+200 gold',c:c=>c.t>=180&&c.run.hits===0},
   {id:'piggy',name:'Piggy Bank',desc:'Collect 60 coins in one run',rw:'gold:150',rwt:'+150 gold',c:c=>c.run.coins>=60},
   {id:'still_waters',name:'Still Waters',desc:'Stand perfectly still for 30 seconds',rw:'gold:100',rwt:'+100 gold',c:c=>c.run.maxStill>=30},
@@ -234,9 +240,9 @@ ACH.push(
   {id:'mod_swarm',vis:1,name:'Crowd Control',desc:'Defeat 400 enemies in a single run',rw:'mod:swarm',rwt:'Unlocks Swarm modifier',c:c=>c.kills>=400},
   {id:'goblin_hunter',vis:1,name:'Chasing Lights',desc:'Catch a Treasure Goblin',rw:'weapon:firefly',rwt:'Unlocks Firefly Swarm',c:c=>(save.bes.goblin||0)>=1},
   {id:'web_walker',vis:1,name:'Marsh Walker',desc:'Defeat 25 Dire Spiders',rw:'weapon:spore',rwt:'Unlocks Spore Cloud',c:c=>(save.bes.spider||0)>=25},
-  {id:'queen_slayer',vis:1,name:'Queen Slayer',desc:'Defeat the Spider Queen',rw:'gold:150',rwt:'+150 gold',c:c=>c.run.boss.queen>0},
-  {id:'hound_slayer',vis:1,name:'Hound Breaker',desc:'Defeat the Hound Master',rw:'gold:200',rwt:'+200 gold',c:c=>c.run.boss.hound>0},
-  {id:'trap_master',name:'Trap Springer',desc:'Defeat 20 Hunter Trappers',rw:'gold:150',rwt:'+150 gold',c:c=>(save.bes.trapper||0)>=20},
+  {id:'queen_slayer',vis:1,name:'Queen Slayer',desc:'Defeat the Spider Queen',rw:'passive:eye',rwt:'Unlocks Sharp Eye',c:c=>c.run.boss.queen>0},
+  {id:'hound_slayer',vis:1,name:'Hound Breaker',desc:'Defeat the Hound Master',rw:'passive:spikes',rwt:'Unlocks Thorn Mail',c:c=>c.run.boss.hound>0},
+  {id:'trap_master',name:'Trap Springer',desc:'Defeat 20 Hunter Trappers',rw:'passive:vial',rwt:'Unlocks Blood Vial',c:c=>(save.bes.trapper||0)>=20},
   {id:'druid_bane',name:'Druid Bane',desc:'Defeat 15 Forest Druids',rw:'gold:150',rwt:'+150 gold',c:c=>(save.bes.druid||0)>=15},
   {id:'frenzied',name:'Into the Frenzy',desc:'Survive 3 frenzies',rw:'gold:150',rwt:'+150 gold',c:c=>c.life.frenzies>=3});
 ACH.push(
@@ -637,7 +643,7 @@ function openLevelUp(){
   const pool=[],wc=Object.keys(g.weapons).length,pc=Object.keys(g.passives).length;
   for(const k in g.weapons){const w=g.weapons[k];if(w.lvl<wmax(w))pool.push({kind:'w',key:k,lvl:w.lvl+1});}
   if(wc<4)for(const k in WDEF){if(!g.weapons[k]&&(!WDEF[k].unl||hasU(WDEF[k].unl)))pool.push({kind:'w',key:k,lvl:1});}
-  for(const k in g.passives){if(g.passives[k]<5)pool.push({kind:'p',key:k,lvl:g.passives[k]+1});}
+  for(const k in g.passives){if(g.passives[k]<pmax(k))pool.push({kind:'p',key:k,lvl:g.passives[k]+1});}
   if(pc<4)for(const k in PASS){if(!g.passives[k]&&(!PASS[k].unl||hasU(PASS[k].unl)))pool.push({kind:'p',key:k,lvl:1});}
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
   let opts=pool.slice(0,3);
@@ -833,8 +839,8 @@ function bossTeleport(e,dist){
 }
 function spawnLogic(dt){
   const g=G,t=g.t;
-  g.spawnAcc+=dt*(0.4+t/120)*(g.frenzy>0?1.8:1)*(g.moon>0?1.3:1)*(g.fog>0?1.2:1)*(g.mods.swarm?1.6:1);
-  const cap=(Math.min(300,16+t*0.4)+(g.frenzy>0?40:0))*(g.mods.swarm?1.5:1);
+  g.spawnAcc+=dt*(0.4+t/120+0.6*Math.max(0,1-t/100))*(g.frenzy>0?1.8:1)*(g.moon>0?1.3:1)*(g.fog>0?1.2:1)*(g.mods.swarm?1.6:1);
+  const cap=(Math.min(300,20+t*0.4)+(g.frenzy>0?40:0))*(g.mods.swarm?1.5:1);
   while(g.spawnAcc>=1){g.spawnAcc-=1;if(g.enemies.length<cap)spawnNormal(t);}
   if(t>=g.nextEvent&&!(g.boss&&!g.boss.dead)){g.nextEvent=t+110+Math.random()*50;startEvent(pickEvent(t));}
   if(t>=g.nextSwarm){
@@ -859,8 +865,9 @@ function hurt(e,dmg,kx,ky,kb){
   if(e.dead)return;
   let crit=false;
   if(e.armor)dmg*=1-e.armor;
-  if(!noCrit&&!e.boss&&Math.random()<0.08){crit=true;dmg*=1.8;}
-  else if(!noCrit&&e.boss&&Math.random()<0.05){crit=true;dmg*=1.8;}
+  const cb=(G&&G.p&&G.p.crit)||0;
+  if(!noCrit&&!e.boss&&Math.random()<0.08+cb){crit=true;dmg*=1.8;}
+  else if(!noCrit&&e.boss&&Math.random()<0.05+cb*0.6){crit=true;dmg*=1.8;}
   if(curW){const dw=G.run.dmgW;dw[curW]=(dw[curW]||0)+Math.min(dmg,Math.max(0,e.hp));}
   e.hp-=dmg;e.flash=0.08;if(crit){e.flash=0.14;G.hitstop=Math.max(G.hitstop||0,0.035);}
   if(kb){const m=e.boss?0.1:1;e.kx+=kx*kb*m;e.ky+=ky*kb*m;}
@@ -887,6 +894,7 @@ function deathFx(e,d){
 }
 function onKill(e){
   const g=G;g.kills++;
+  if(g.p.leech&&g.p.hp<g.p.maxHp){g.leechAcc=(g.leechAcc||0)+0.12*g.p.leech;if(g.leechAcc>=1){g.leechAcc-=1;g.p.hp=Math.min(g.p.maxHp,g.p.hp+1);save.stats.heal+=1;addFloat(g.p.x+rnd(-8,8),g.p.y-20,'+1','#ff7a8a',false);}}
   if(e.psn>0&&g.sporeChain){
     for(const o of g.enemies){if(o.dead||o===e)continue;const dx=o.x-e.x,dy=o.y-e.y;if(dx*dx+dy*dy<72*72){o.psn=3;o.pdps=Math.max(o.pdps||0,e.pdps||5);}}
     g.fx.push({k:'ring',x:e.x,y:e.y,r0:6,r1:72,t:0.45,max:0.45,c:'#8fe06a',w:3});
@@ -948,6 +956,11 @@ function hurtPlayer(dmg,who){
   if(g.parts.length<PC())for(let i=0;i<8;i++){const a=Math.random()*TAU,s=rnd(50,130);g.parts.push({x:p.x,y:p.y-4,vx:Math.cos(a)*s,vy:Math.sin(a)*s-20,t:0.4,max:0.4,c:i%2?'#e2403a':'#ffb0a0',r:2});}
   addFloat(p.x,p.y-18,Math.round(dmg),'#ff5555');
   sfx('hurt',140,0.2,'sawtooth',0.07,-80);
+  if(p.spike){
+    const R=54+10*p.spike;g.fx.push({k:'ring',x:p.x,y:p.y,r0:8,r1:R,t:0.3,max:0.3,c:'#cfe0ff',w:3});
+    const sd=(12+10*p.spike)*p.dmgMul;
+    for(const o of g.enemies){if(o.dead)continue;const dx=o.x-p.x,dy=o.y-p.y;if(dx*dx+dy*dy<(R+o.r)*(R+o.r)){const d=Math.hypot(dx,dy)||1;hurt(o,sd,dx/d,dy/d,120);}}
+  }
 }
 
 /* ================= WEAPONS ================= */
@@ -1405,7 +1418,14 @@ function update(dt){
   g.achT-=dt;if(g.achT<=0){g.achT=0.5;checkAch();}
   g.saveT-=dt;if(g.saveT<=0){g.saveT=10;persist();}
 
-  if(p.hp<=0){endRun(false);return;}
+  if(p.hp<=0){
+    if(p.revive>0){
+      p.revive--;p.hp=p.maxHp*(p.revive>0?0.6:0.5);p.inv=2.5;g.flash=0.7;g.shake=10;g.hitstop=0.12;
+      g.banner={text:'RISE AGAIN',t:2.2,col:'#ffb347'};sfx('boss',300,0.6,'triangle',0.1,600);
+      g.fx.push({k:'ring',x:p.x,y:p.y,r0:10,r1:220,t:0.7,max:0.7,c:'#ffb347',w:5});g.fx.push({k:'ring',x:p.x,y:p.y,r0:4,r1:140,t:0.5,max:0.5,c:'#ffffff',w:3});
+      for(const o of g.enemies){if(o.dead||o.boss)continue;const dx=o.x-p.x,dy=o.y-p.y,d=Math.hypot(dx,dy)||1;if(d<220){o.kx+=dx/d*420;o.ky+=dy/d*420;}}
+    }else{endRun(false);return;}
+  }
   if(g.winPending){g.winPending-=dt;if(g.winPending<=0){g.winPending=0;checkAch();state='victory';joy=null;return;}}
   if(g.pending>0&&state==='play')openLevelUp();
   else if(g.chests>0&&state==='play')openChest();
@@ -2840,7 +2860,7 @@ function loadout(cx,y,sz,showStats){
     }
   };
   rowDraw(ws.map(k=>{const w=g.weapons[k];return{ico:w.stage>0?wkey(w):WDEF[k].icon,lv:w.lvl,max:w.lvl>=wmax(w),evo:w.stage>0};}),y,'WEAPONS');
-  rowDraw(ps.map(k=>({ico:PASS[k].icon,lv:g.passives[k],max:g.passives[k]>=5,evo:false})),y+sz+22*U,'PASSIVES');
+  rowDraw(ps.map(k=>({ico:PASS[k].icon,lv:g.passives[k],max:g.passives[k]>=pmax(k),evo:false})),y+sz+22*U,'PASSIVES');
 }
 function wrapF(s,maxW,px){
   ctx.font=px+'px '+FT;const words=s.split(' '),lines=[];let cur='';
@@ -3157,5 +3177,5 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 addEventListener('resize',resize);
 resize();
 requestAnimationFrame(frame);
-window.__nf={startEvent,spawnBoss,addSummon,get scrollY(){return scrollY;},get scrollV(){return scrollV;},setBot:v=>{botMove=v;},spawnEnemy,makeElite,setScroll:v=>{scrollY=v;},audioTest,sfxTest,get AC(){return AC;},get MUS(){return MUS;},sfx,audio,SFXR,claimAch,markSeen,get codexTab(){return codexTab;},set codexTab(v){codexTab=v;},get dexSel(){return dexSel;},set dexSel(v){dexSel=v;},get state(){return state;},get G(){return G;},newGame,update,renderWorld,renderHUD,choose,save,set state(v){state=v;},ACH,checkAch,openLevelUp,endRun,hasU,unlockAch};
+window.__nf={startEvent,spawnBoss,addSummon,get scrollY(){return scrollY;},get scrollV(){return scrollV;},setBot:v=>{botMove=v;},spawnEnemy,makeElite,setScroll:v=>{scrollY=v;},audioTest,sfxTest,get AC(){return AC;},get MUS(){return MUS;},sfx,audio,SFXR,claimAch,markSeen,get codexTab(){return codexTab;},set codexTab(v){codexTab=v;},get dexSel(){return dexSel;},set dexSel(v){dexSel=v;},get state(){return state;},get G(){return G;},newGame,update,renderWorld,renderHUD,choose,save,set state(v){state=v;},ACH,checkAch,openLevelUp,endRun,hasU,unlockAch,hurtPlayer,hurt,onKill};
 })();
