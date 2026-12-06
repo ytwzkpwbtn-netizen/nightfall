@@ -24,12 +24,47 @@ Manager rules: work top to bottom, one batch at a time, ship each batch live, th
 
 ## Batch 5: More passives and run variety
 - [x] 3 new passives: Thick Hide (-8% damage taken), Old Tome (+15% XP), Lucky Clover (+20% gold), each unlocked by a new achievement
-- [ ] Weapon synergies / pairing evolutions (e.g. two weapons needed for a super evolution)
-- [ ] Run modifiers chosen before a run (e.g. Hard Mode for more gold, Glass Cannon)
-- [ ] Treasure chests from elites with a pick-1-of-3 reward
+- [ ] Treasure chests dropped by elites and bosses: open for a pick-1-of-3 reward (free level-up, big heal, gold burst)
+- [ ] Run modifiers picked before a run (Hard Mode = more gold, Glass Cannon = 2x damage / half HP, Swarm = more enemies, more XP)
+- [ ] Weapon synergy "super evolutions" (a maxed weapon plus a specific passive evolves into something bigger)
+
+## Batch 6: Game feel and juice
+- [ ] Damage numbers pass: crits (rare bigger hits with gold text), colour by damage source, merge floating numbers when crowded
+- [ ] Hit-stop and screen-shake tuning, enemy hit flash and death puffs per enemy kind
+- [ ] Boss intro cinematic (screen letterbox, name card, health bar slide-in), boss defeat slow-mo and loot shower
+- [ ] Level-up / evolution celebration (burst, flash, sound sting)
+- [ ] Ambient world polish: drifting fireflies/leaves, day-night tint that shifts with run time, fog during late game
+- [ ] Haptics on iPhone for hits, level-ups and boss events (where supported), with a toggle
+
+## Batch 7: Content depth
+- [ ] 3 more enemy types (e.g. charging stag-beetle, bomber, summoner) with bestiary entries and elites
+- [ ] 2 more weapons (e.g. frost chakram, holy water pool) with 7 levels + major buffs + evolution + sprites
+- [ ] Mini-bosses between the big bosses (at about 3:00 and 8:00)
+- [ ] More events (Blood Moon: faster enemies but 2x XP; Fog: reduced vision; Treasure goblin: chase for loot)
+- [ ] 6 more achievements with icons covering new content, plus a "secret" one or two
+
+## Batch 8: Menus and meta polish
+- [ ] Main menu overhaul: animated parallax forest, hero idle animation, logo shimmer, better button layout
+- [ ] Settings screen: music / SFX volume sliders, screen shake toggle, damage numbers toggle, haptics toggle, left-handed joystick
+- [ ] Stats page: total kills, best time, runs, favourite weapon, most-defeated enemy
+- [ ] Run summary screen redesign: kills, damage by weapon, items collected, gold breakdown, new-unlock callouts
+- [ ] Pause menu polish and in-run weapon/passive list with levels
+- [ ] First-run tutorial hints (move, auto-attack, collect gems) shown only once
+
+## Batch 9: Performance and reliability
+- [ ] Profile headless frame cost with 300+ enemies; cull off-screen draw work and cap particles on slow devices
+- [ ] Quality toggle (low / high) saved in settings
+- [ ] Save safety: validate and migrate saves so new fields never break old data; protect against corrupted localStorage
+- [ ] Offline/PWA check: service worker update flow, "new version ready" toast
+- [ ] Automated regression: extend tests (all weapons, all evolutions, all events, menus render) and run before every deploy
+
+## Batch 10: Second biome / Level 2 (owner said unlocking Level 2 is a goal, scope when reached)
+- [ ] Level 2 map with its own tileset, music theme, enemy roster and boss
+- [ ] Level select screen (locked until the Elder Stag is defeated)
+- [ ] Level 2 achievements and glossary/bestiary entries
 
 ## Later / deferred by owner
-Save export/import + GitHub sync, Level 2, second character, secrets.
+Save export/import + GitHub sync, second playable character, secret content. (Level 2 is now Batch 10.)
 
 ## Needs owner's eyes
 - Batch 2: elite spawn rate (about 1 per 10-15s mid-run), frenzy/stampede frequency (every ~2 min), pickup drop rates (~1% of kills). Needs playtest feel.
