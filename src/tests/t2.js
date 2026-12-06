@@ -32,7 +32,7 @@ if(mode==='wtest'){
 }
 nf.newGame(false,+process.env.LV||1);
 let errs=0,lastPrint=-1;
-const maxFrames=60*60*(mode==='god'?17:3);
+const maxFrames=60*60*(mode==='god'?22:3);
 for(let s=0;s<maxFrames;s++){
   try{if(mode==='god'&&nf.G)nf.G.p.hp=nf.G.p.maxHp;step(1);}catch(e){console.log('ERR',e.stack);errs++;break;}
   if(nf.state==='levelup'){nf.G.lvlDelay=0;nf.choose(nf.G.opts[Math.floor(Math.random()*nf.G.opts.length)]);}
