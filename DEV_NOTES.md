@@ -40,3 +40,6 @@ UI: forest-and-bronze pixel frames (not generic). Brunette feminine huntress. Sp
 - Owner prefers: less "Claude-generic" look, polished animations, achievements/mystery unlocks, hidden achievements shown as ???.
 - Save backup/export and GitHub sync are deliberately deferred by the owner. Do not build them unless asked.
 - Politics/sources preference in the owner's profile is irrelevant to this work.
+
+## Versioning
+Version is `const VERSION` at the top of `src/game.js` (currently 0.17, shown bottom-right of the main menu). Each deploy bumps the minor number (0.18, 0.19, ...); 1.0 is reserved for the full release. `build.py` writes the matching service-worker cache name into `sw.js` automatically.

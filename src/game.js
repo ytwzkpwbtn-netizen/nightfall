@@ -1,3 +1,4 @@
+const VERSION='0.17';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -1660,6 +1661,7 @@ function renderMenu(){
   uiFrame(W/2-gw/2,gyy-12*U,gw,26*U,'panel');
   icon('coin',W/2-gw/2+18*U,gyy+1*U,16*U);stxt(String(save.gold),W/2-gw/2+32*U,gyy+2*U,12*U,'#ffd34d','left');
   txt('BEST '+fmtTime(save.best),W/2,H-SAB-8*U,8*U,'#a9c4b0');
+  txt('v'+VERSION,W-10*U,H-SAB-8*U,7*U,'#6f8a7c','right');
   renderToasts();
 }
 function renderLevels(){
