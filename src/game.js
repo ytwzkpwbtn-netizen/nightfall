@@ -1,4 +1,4 @@
-const VERSION='0.21';
+const VERSION='0.22';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -31,8 +31,13 @@ function loadSave(){
       save.ach=s.ach||{};save.unl=s.unl||{};save.mods=s.mods||{};save.wused=s.wused||{};
       save.claimed=s.claimed||Object.assign({},save.ach);   // old saves: everything earned was already applied
       save.seen=Object.assign({w:{},p:{},k:{}},s.seen||{});save.bes=s.bes||{};save.elites=s.elites||{};
+      for(const k of ['gold','best','bestEndless','runs','wins']){if(!(save[k]>=0)||!isFinite(save[k]))save[k]=0;}
+      for(const k in d.shop){const v=save.shop[k];if(!Array.isArray(v)||v.length!==2||!(v[0]>=0)||!(v[1]>=0))save.shop[k]=[0,0];}
     }
-  }catch(e){}
+  }catch(e){
+    try{const raw=localStorage.getItem(SAVE_KEY);if(raw)localStorage.setItem(SAVE_KEY+'_corrupt',raw);}catch(e2){}
+    save=defSave();
+  }
 }
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
 loadSave();
@@ -2310,7 +2315,7 @@ function frame(ts){
   renderUIFx(dt);
   if(stateT<0.25){ctx.fillStyle='rgba(4,9,7,'+(0.55*(1-stateT/0.25))+')';ctx.fillRect(0,0,W,H);}
 }
-try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol.startsWith('http')){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)toasts.push({title:'Update installed',sub:'Close and reopen the game for the newest version',t:6});});}}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 addEventListener('resize',resize);
 resize();

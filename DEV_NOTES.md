@@ -43,3 +43,6 @@ UI: forest-and-bronze pixel frames (not generic). Brunette feminine huntress. Sp
 
 ## Versioning
 Version is `const VERSION` at the top of `src/game.js` (currently 0.17, shown bottom-right of the main menu). Each deploy bumps the minor number (0.18, 0.19, ...); 1.0 is reserved for the full release. `build.py` writes the matching service-worker cache name into `sw.js` automatically.
+
+## Regression check
+Run `bash src/tests/check.sh` before every deploy: builds, syntax-checks, runs normal/god/per-weapon sims and renders the menus, settings, modifiers and evolutions in headless Chrome checking for page errors.

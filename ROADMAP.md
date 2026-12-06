@@ -53,9 +53,9 @@ Manager rules: work top to bottom, one batch at a time, ship each batch live, th
 ## Batch 9: Performance and reliability
 - [ ] Profile headless frame cost with 300+ enemies; cull off-screen draw work and cap particles on slow devices
 - [x] Low effects mode in settings (caps particles at 50, fewer motes)
-- [ ] Save safety: validate and migrate saves so new fields never break old data; protect against corrupted localStorage
-- [ ] Offline/PWA check: service worker update flow, "new version ready" toast
-- [ ] Automated regression: extend tests (all weapons, all evolutions, all events, menus render) and run before every deploy
+- [x] Save safety: validation of numeric fields, corrupt saves backed up to a _corrupt key
+- [x] Update toast when a new service worker takes over
+- [x] tests/check.sh runs the whole regression suite
 
 ## Batch 10: Level 2 - The Haunted Graveyard (unlocked by defeating the Elder Stag)
 Theme: undead. New tileset (graves, crypt walls, dead trees, mist), new music theme, own bestiary/glossary section.
