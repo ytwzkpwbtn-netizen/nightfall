@@ -39,7 +39,7 @@ Manager rules: work top to bottom, one batch at a time, ship each batch live, th
 - [x] 3 new forest enemies: Dire Spider (fast, spits webs that slow you), Hunter Trapper (drops bear traps that root you), Druid (spirit that summons vines / heals nearby enemies); each with bestiary entry and elite variants
 - [ ] 2 more weapons: Firefly Swarm (seeking light motes) and Spore Cloud (poison aura); each 7 levels + major buffs at 4/7 + evolution + sprites
 - [x] Mini-bosses: Spider Queen at 3:00 (webs, summons spiders), Hound Master at 8:00 (dashes, summons wolves)
-- [ ] More events (Blood Moon: faster enemies but 2x XP; Fog: reduced vision; Treasure Goblin: chase it for a chest)
+- [x] More events: Blood Moon (faster enemies, 2x XP), Fog (reduced vision), Treasure Goblin (chase it for a chest)
 - [ ] 6 more achievements with icons covering new content, plus a secret one or two
 
 ## Batch 8: Menus and meta polish

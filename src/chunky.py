@@ -26,6 +26,7 @@ def build_all():
     out['spider'] = _with(0.5, lambda i: mobs4.spider(i))
     out['spider_queen'] = _with(0.5, lambda i: mobs4.spider(i, queen=True))
     out['druid'] = _with(0.5, lambda i: mobs4.druid(i))
+    out['goblin'] = _with(0.5, lambda i: mobs4.goblin(i))
     out['trapper'] = _with(0.62, lambda i: mobs3.human(i, 'trapper'))
     out['hound_master'] = _with(0.62, lambda i: mobs3.human(i, 'master'))
     art3.K = 0.5

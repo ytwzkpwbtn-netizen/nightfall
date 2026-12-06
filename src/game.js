@@ -1,4 +1,4 @@
-const VERSION='0.24';
+const VERSION='0.25';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -122,6 +122,7 @@ const ETYPES={
   spider:{spr:'spider',S:38,kind:'beast',hp:24,sp:104,dmg:7,r:10,xp:3,from:220,w:4,ai:'spider',col:'#8a4aa8'},
   trapper:{spr:'trapper',S:34,kind:'hunter',hp:62,sp:60,dmg:10,r:12,xp:4,from:330,w:4,ai:'trapper',col:'#8a6a46'},
   druid:{spr:'druid',S:42,kind:'spirit',hp:95,sp:52,dmg:8,r:12,xp:6,from:560,w:2,ai:'druid',col:'#6bbf4a'},
+  goblin:{spr:'goblin',S:36,kind:'beast',hp:140,sp:96,dmg:0,r:10,xp:12,from:9999,w:0,ai:'goblin',col:'#f0c040',name:'Treasure Goblin'},
   treant:{spr:'treant',S:52,kind:'spirit',hp:260,sp:42,dmg:16,r:18,xp:10,from:520,w:2,col:'#6bbf4a'},
   boar_king:{spr:'boar_king',S:72,kind:'boss',boss:'boar',hp:1300,sp:56,dmg:16,r:30,xp:60,ai:'boarking',col:'#8c2a2a',name:'THE BOAR KING'},
   captain:{spr:'captain',S:52,kind:'boss',boss:'captain',hp:2000,sp:62,dmg:12,r:24,xp:80,ai:'captain',col:'#b02a2a',name:'HUNTER CAPTAIN'},
@@ -143,6 +144,7 @@ const BEST=[
   {k:'bat',name:'Night Bat',cat:'BEAST',lore:'Swarms out of the dark in great flocks. Weak alone, deadly in number.'},
   {k:'wolf',name:'Greywolf',cat:'BEAST',lore:'A fast pack hunter that circles anything that bleeds.'},
   {k:'boar',name:'Tusker Boar',cat:'BEAST',lore:'Slow, stubborn and thick skinned. Hits like a runaway cart.'},
+  {k:'goblin',name:'Treasure Goblin',cat:'BEAST',lore:'A sneaky thief with a sack of gold. Catch it before it vanishes and claim a chest.'},
   {k:'spider',name:'Dire Spider',cat:'BEAST',lore:'Fast and venomous. Spits sticky webs that slow anyone caught in them.'},
   {k:'archer',name:'Hunter Archer',cat:'HUNTER',lore:'Shoots from a distance and never wastes an arrow. Keep moving.'},
   {k:'poacher',name:'Poacher',cat:'HUNTER',lore:'Carries a hatchet and a grudge against everything in the forest.'},
@@ -676,10 +678,27 @@ function spawnNormal(t){
   if(!e.boss&&Math.random()<ch)makeElite(e,['swift','brute','savage','gilded'][Math.floor(Math.random()*4)]);
   return e;
 }
+function pickEvent(t){
+  const pool=[['frenzy',3]];
+  if(t>=180)pool.push(['stampede',2]);
+  if(t>=240)pool.push(['moon',2]);
+  if(t>=200)pool.push(['fog',1.5]);
+  if(t>=120)pool.push(['goblin',1.5]);
+  let tot=0;for(const q of pool)tot+=q[1];
+  let r=Math.random()*tot;for(const q of pool){r-=q[1];if(r<=0)return q[0];}
+  return 'frenzy';
+}
 function startEvent(kind){
   const g=G,p=g.p;
   if(kind==='frenzy'){
     g.frenzy=18;g.banner={text:'FRENZY!',t:2.4,col:'#ff6a5a'};g.shake=Math.max(g.shake,8);sfx('boss',110,0.7,'sawtooth',0.1,-40);
+  }else if(kind==='moon'){
+    g.moon=35;g.banner={text:'BLOOD MOON',t:2.6,col:'#ff4a4a'};g.shake=Math.max(g.shake,6);sfx('boss',90,0.8,'sawtooth',0.1,-30);
+  }else if(kind==='fog'){
+    g.fog=30;g.banner={text:'A THICK FOG ROLLS IN',t:2.6,col:'#cfd8e8'};sfx('pwr',200,0.5,'sine',0.06,-100);
+  }else if(kind==='goblin'){
+    const gb=spawnEnemy('goblin',Math.random()*TAU,Math.max(VW,VH)*0.45,1);gb.e=1;
+    g.banner={text:'A TREASURE GOBLIN!',t:2.6,col:'#ffd34d'};sfx('chest',900,0.3,'triangle',0.06,300);
   }else{
     const a=Math.floor(Math.random()*4)*Math.PI/2+rnd(-0.3,0.3),dx=Math.cos(a),dy=Math.sin(a),n=10+Math.floor(g.t/70);
     const dist=Math.max(VW,VH)*0.62;
@@ -705,10 +724,10 @@ function eShot(x,y,ang,spd,dmg,col,r,web){
 }
 function spawnLogic(dt){
   const g=G,t=g.t;
-  g.spawnAcc+=dt*(0.4+t/120)*(g.frenzy>0?1.8:1)*(g.mods.swarm?1.6:1);
+  g.spawnAcc+=dt*(0.4+t/120)*(g.frenzy>0?1.8:1)*(g.moon>0?1.3:1)*(g.fog>0?1.2:1)*(g.mods.swarm?1.6:1);
   const cap=(Math.min(300,16+t*0.4)+(g.frenzy>0?40:0))*(g.mods.swarm?1.5:1);
   while(g.spawnAcc>=1){g.spawnAcc-=1;if(g.enemies.length<cap)spawnNormal(t);}
-  if(t>=g.nextEvent&&!(g.boss&&!g.boss.dead)){g.nextEvent=t+110+Math.random()*50;startEvent(t>=180&&Math.random()<0.4?'stampede':'frenzy');}
+  if(t>=g.nextEvent&&!(g.boss&&!g.boss.dead)){g.nextEvent=t+110+Math.random()*50;startEvent(pickEvent(t));}
   if(t>=g.nextSwarm){
     g.nextSwarm+=45;
     const n=16+Math.floor(t/25),base=Math.random()*TAU;
@@ -753,12 +772,17 @@ function onKill(e){
     g.fx.push({k:'ring',x:e.x,y:e.y,r0:8,r1:70,t:0.5,max:0.5,c:e.elc,w:3});
     persist();
   }
+  if(e.k==='goblin'){
+    g.gems.push({x:e.x,y:e.y,v:0,t:3,mag:false});
+    for(let i=0;i<10;i++)g.gems.push({x:e.x+rnd(-24,24),y:e.y+rnd(-24,24),v:3,t:1,mag:false});
+    g.banner={text:'TREASURE GOBLIN DOWN!',t:2,col:'#ffd34d'};
+  }
   if(save.bes[e.k]===undefined){save.bes[e.k]=0;toasts.push({title:'New bestiary entry',sub:(d.name||BEST.find(b=>b.k===e.k).name),t:3});persist();}
   save.bes[e.k]++;
   if(g.gems.length>300){
     const old=g.gems.find(m=>m.t===0);
     if(old){old.v+=e.xp;if(!old.mag){old.mag=true;old.mt=0;}}
-  }else g.gems.push({x:e.x,y:e.y,v:e.xp,t:0,mag:false});
+  }else g.gems.push({x:e.x,y:e.y,v:e.xp*(g.moon>0?2:1),t:0,mag:false});
   if(g.fx.length<36)g.fx.push({k:'ghost',spr:e.spr,S:e.S,x:e.x,y:e.y,face:e.face,t:0.2,max:0.2});
   if(e.boss){
     for(let i=0;i<3;i++)g.fx.push({k:'ring',x:e.x,y:e.y,r0:12,r1:130+i*45,t:0.7+i*0.15,max:0.7+i*0.15,c:i?'#ffd34d':'#ffffff',w:4-i});
@@ -966,6 +990,7 @@ function update(dt){
   if(g.cine>0)g.cine-=dt;
   if(g.banner){g.banner.t-=dt;g.banner.a=(g.banner.a||0)+dt;if(g.banner.t<=0)g.banner=null;}
   if(g.hint>0)g.hint-=dt;
+  if(g.moon>0)g.moon-=dt;if(g.fog>0)g.fog-=dt;
   if(g.frenzy>0){g.frenzy-=dt;if(g.frenzy<=0){g.frenzy=0;save.stats.frenzies++;g.banner={text:'FRENZY OVER',t:1.6,col:'#cfe9ff'};persist();}}
   if(p.shield>0)p.shield-=dt;
   if(p.fury>0){if(!p.furyOn){p.furyOn=1;p.dmgMul*=1.5;}p.fury-=dt;if(p.fury<=0){p.fury=0;p.furyOn=0;p.dmgMul/=1.5;}}
@@ -975,7 +1000,7 @@ function update(dt){
   updWeapons(dt);
 
   const en=g.enemies,far=Math.max(VW,VH)*0.85;
-  const sm=(0.5+0.55*Math.min(1,g.t/840)+Math.max(0,Math.min(0.25,(g.t-900)/2400)))*(g.frenzy>0?1.12:1);
+  const sm=(0.5+0.55*Math.min(1,g.t/840)+Math.max(0,Math.min(0.25,(g.t-900)/2400)))*(g.frenzy>0?1.12:1)*(g.moon>0?1.22:1);
   for(const e of en){
     if(e.dead)continue;
     e.bt-=dt;e.flash-=dt;e.slow-=dt;e.age+=dt;
@@ -984,6 +1009,14 @@ function update(dt){
       e.life-=dt;e.x+=(e.sdx*e.sp+e.kx)*dt;e.y+=(e.sdy*e.sp+e.ky)*dt;const kk=Math.exp(-8*dt);e.kx*=kk;e.ky*=kk;e.face=e.sdx>0?1:-1;
       if(e.life<=0){e.dead=true;continue;}
       if(Math.hypot(p.x-e.x,p.y-e.y)<e.r+p.r&&p.inv<=0)hurtPlayer(e.dmg);
+      continue;
+    }
+    if(e.k==='goblin'){
+      e.gt=(e.gt===undefined?26:e.gt)-dt;
+      const gx=e.x-p.x,gy2=e.y-p.y,gd=Math.hypot(gx,gy2)||1,gs=e.sp*(e.slow>0?0.6:1);
+      e.x+=(gx/gd*gs+Math.sin(g.t*3+e.ph)*30*(-gy2/gd)+e.kx)*dt;e.y+=(gy2/gd*gs+Math.sin(g.t*3+e.ph)*30*(gx/gd)+e.ky)*dt;
+      const kk=Math.exp(-8*dt);e.kx*=kk;e.ky*=kk;e.face=gx>0?1:-1;
+      if(e.gt<=0){e.dead=true;g.fx.push({k:'ring',x:e.x,y:e.y,r0:6,r1:40,t:0.4,max:0.4,c:'#f0c040',w:2});g.banner={text:'THE GOBLIN ESCAPED',t:1.6,col:'#cfe9ff'};}
       continue;
     }
     let dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;
@@ -1543,6 +1576,8 @@ function renderWorld(){
   vg.addColorStop(0,'rgba(5,15,10,0)');vg.addColorStop(1,'rgba(5,12,8,0.6)');
   ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
   if(g.frenzy>0){const fa=Math.min(1,g.frenzy/2)*(0.1+0.06*Math.sin(g.t*7));ctx.fillStyle='rgba(255,40,30,'+fa+')';ctx.fillRect(0,0,W,H);const fv=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.3,W/2,H/2,Math.max(W,H)*0.7);fv.addColorStop(0,'rgba(255,40,30,0)');fv.addColorStop(1,'rgba(255,40,30,'+0.4*Math.min(1,g.frenzy/2)+')');ctx.fillStyle=fv;ctx.fillRect(0,0,W,H);}
+  if(g.moon>0){const ma=Math.min(1,g.moon/2,(35-g.moon)/1.5+0.3)*(0.26+0.06*Math.sin(g.t*3));ctx.fillStyle='rgba(170,0,24,'+ma+')';ctx.fillRect(0,0,W,H);}
+  if(g.fog>0){const fa2=Math.min(1,g.fog/3,(30-g.fog)/2+0.2),fr=Math.min(W,H)*0.3;const fv2=ctx.createRadialGradient(W/2,H*0.5,fr*0.6,W/2,H*0.5,Math.max(W,H)*0.62);fv2.addColorStop(0,'rgba(175,190,205,0)');fv2.addColorStop(0.55,'rgba(175,190,205,'+(0.5*fa2)+')');fv2.addColorStop(1,'rgba(175,190,205,'+(0.88*fa2)+')');ctx.fillStyle=fv2;ctx.fillRect(0,0,W,H);}
   if(g.hurtT>0){const hv=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.25,W/2,H/2,Math.max(W,H)*0.72);hv.addColorStop(0,'rgba(220,20,20,0)');hv.addColorStop(1,'rgba(220,20,20,'+(g.hurtT/0.4*0.5)+')');ctx.fillStyle=hv;ctx.fillRect(0,0,W,H);}
   if(p.hp/p.maxHp<0.3){ctx.fillStyle='rgba(200,0,0,'+(0.08+0.06*Math.sin(g.t*8))+')';ctx.fillRect(0,0,W,H);}
   if(g.flash>0){ctx.fillStyle='rgba(255,255,255,'+clamp(g.flash*1.6,0,0.8)+')';ctx.fillRect(0,0,W,H);}
@@ -2383,5 +2418,5 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 addEventListener('resize',resize);
 resize();
 requestAnimationFrame(frame);
-window.__nf={get scrollY(){return scrollY;},get scrollV(){return scrollV;},setBot:v=>{botMove=v;},spawnEnemy,makeElite,setScroll:v=>{scrollY=v;},audioTest,sfxTest,get AC(){return AC;},get MUS(){return MUS;},sfx,audio,SFXR,claimAch,markSeen,get codexTab(){return codexTab;},set codexTab(v){codexTab=v;},get dexSel(){return dexSel;},set dexSel(v){dexSel=v;},get state(){return state;},get G(){return G;},newGame,update,choose,save,set state(v){state=v;},ACH,checkAch,openLevelUp,endRun,hasU,unlockAch};
+window.__nf={startEvent,get scrollY(){return scrollY;},get scrollV(){return scrollV;},setBot:v=>{botMove=v;},spawnEnemy,makeElite,setScroll:v=>{scrollY=v;},audioTest,sfxTest,get AC(){return AC;},get MUS(){return MUS;},sfx,audio,SFXR,claimAch,markSeen,get codexTab(){return codexTab;},set codexTab(v){codexTab=v;},get dexSel(){return dexSel;},set dexSel(v){dexSel=v;},get state(){return state;},get G(){return G;},newGame,update,choose,save,set state(v){state=v;},ACH,checkAch,openLevelUp,endRun,hasU,unlockAch};
 })();

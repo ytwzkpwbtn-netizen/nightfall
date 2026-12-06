@@ -90,5 +90,43 @@ def druid(frame, nf=4):
     return s
 
 
+def goblin(frame, nf=4):
+    s = Sprite(34, 40)
+    ph = frame / 4 * 2 * np.pi
+    cx = 15
+    bob = -abs(np.sin(ph)) * 1.3
+    SK = R('#7fcf5a', 5, shadow_hue=0.08, light_hue=-0.03, dark=0.38, light=1.3)
+    CL = R('#8a5a3a', 5, dark=0.34, light=1.45)
+    GOLD = R('#f0c040', 5, shadow_hue=-0.04, dark=0.5, light=1.2)
+    sw = np.sin(ph) * 3.2
+    gy = 36
+    hip = gy - 11
+    top = hip - 11 + bob
+    for far in (True, False):
+        o = -sw if far else sw
+        fx = cx + (-1.5 if far else 1.5) + o
+        m, h = s.m_capsule(cx + (-1 if far else 1), hip, fx, gy - 2, 2.1, 1.7); s.paint(m, h, SK, ambient=-0.15 if far else 0)
+        m, h = s.m_ellipse(fx + 1.2, gy - 0.6, 3.0, 1.6); s.paint(m, h, CL, ambient=-0.15 if far else 0)
+    # sack on back
+    m, h = s.m_ellipse(cx - 6, top + 5.5, 6.2, 7.0); s.paint(m, h, R('#b99a62', 5, dark=0.4, light=1.3))
+    s.line(cx - 8.5, top - 1, cx - 3.5, top - 1, R('#6a4a2a', 4)[2], 1.4)
+    for i in range(4): s.px(cx - 9 + i * 1.8, top + 3 + (i % 2) * 2.4, GOLD[3])
+    # torso
+    m, h = s.m_poly([(cx - 4, top + 2), (cx + 4, top + 2), (cx + 4.6, hip + 1), (cx - 4.6, hip + 1)], soft=2.0); s.paint(m, h, CL)
+    # head with ears
+    hy = top - 3.6
+    for sgn in (-1, 1):
+        m, h = s.m_poly([(cx + 0.6 + sgn * 3.4, hy - 0.6), (cx + 0.6 + sgn * 11, hy - 4.6 - sw * 0.0), (cx + 0.6 + sgn * 4.2, hy + 2.6)], soft=0.6); s.paint(m, h, SK)
+    m, h = s.m_ellipse(cx + 0.6, hy, 5.2, 4.8); s.paint(m, h, SK)
+    s.solid(s.m_ellipse(cx + 2.8, hy - 0.4, 1.0, 1.3)[0], '#2a1a10'); s.solid(s.m_ellipse(cx - 1.4, hy - 0.4, 1.0, 1.3)[0], '#2a1a10')
+    s.px(cx + 3.0, hy - 0.9, '#ffffff'); s.px(cx - 1.2, hy - 0.9, '#ffffff')
+    s.line(cx - 1.4, hy + 2.6, cx + 3.2, hy + 2.6, '#f4f0d8', 0.9)
+    # arm holding coin
+    m, h = s.m_capsule(cx + 3, top + 4, cx + 7.5, top + 8, 1.7, 1.5); s.paint(m, h, SK)
+    s.solid(s.m_ellipse(cx + 8.5, top + 8.6, 1.9, 1.9)[0], GOLD[3])
+    s.outline(0.3)
+    return s
+
+
 def build_extra():
     return {}
