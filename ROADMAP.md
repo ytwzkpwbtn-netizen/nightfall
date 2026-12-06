@@ -51,7 +51,7 @@ Manager rules: work top to bottom, one batch at a time, ship each batch live, th
 - [x] "DRAG TO MOVE" hint already shown at run start
 
 ## Batch 9: Performance and reliability
-- [ ] Profile headless frame cost with 300+ enemies; cull off-screen draw work and cap particles on slow devices
+- [x] Profiled headless with 150-700 enemies (tests/perf.py, tests/prof.py): off-screen culling already in place, batched enemy shadows into one fill, cached mirrored sprites instead of per-draw transforms. Headless is software-rendered so numbers are pessimistic; sprite blits dominate
 - [x] Low effects mode in settings (caps particles at 50, fewer motes)
 - [x] Save safety: validation of numeric fields, corrupt saves backed up to a _corrupt key
 - [x] Update toast when a new service worker takes over

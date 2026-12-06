@@ -1,4 +1,4 @@
-const VERSION='0.28';
+const VERSION='0.29';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -460,8 +460,11 @@ function drawPix(name,frame,x,y,S,flip,white,zz){
   const s=SPR[name],pu=S/s.w,dw=(s.w+2)*pu,dh=(s.h+2)*pu;
   const k=Math.max(1,Math.ceil(pu*(zz||Z)*DPR));
   const c=pixCanvas(name,frame,k,white);
-  if(flip){ctx.save();ctx.translate(x,y);ctx.scale(-1,1);ctx.drawImage(c,-dw/2,-dh/2,dw,dh);ctx.restore();}
-  else ctx.drawImage(c,x-dw/2,y-dh/2,dw,dh);
+  if(flip){
+    const fk=name+'|'+frame+'|'+k+(white?'w'+white:'')+'F';let fc=pixCache.get(fk);
+    if(!fc){fc=document.createElement('canvas');fc.width=c.width;fc.height=c.height;const fg=fc.getContext('2d');fg.imageSmoothingEnabled=false;fg.translate(c.width,0);fg.scale(-1,1);fg.drawImage(c,0,0);pixCache.set(fk,fc);}
+    ctx.drawImage(fc,x-dw/2,y-dh/2,dw,dh);
+  }else ctx.drawImage(c,x-dw/2,y-dh/2,dw,dh);
 }
 const icon=(name,x,y,size)=>drawPix('ic_'+name,0,x,y,size,false,false,1);
 function hash(a,b){
@@ -1536,13 +1539,15 @@ function renderWorld(){
   }
   // y-sorted drawables: decor, enemies, player
   const draws=[];
+  ctx.fillStyle='rgba(0,0,0,0.3)';ctx.beginPath();
+  for(const e of g.enemies){if(e.x<L||e.x>R||e.y<T||e.y>B)continue;const sp=SPR[e.spr],pu=e.S/sp.w,S2=Math.min(e.S,sp.h*pu*1.3),sy=e.y+(sp.h/2-1)*pu+1;ctx.moveTo(e.x+S2*0.34,sy);ctx.ellipse(e.x,sy,S2*0.34,S2*0.12,0,0,TAU);}
+  ctx.fill();
   for(const d of decor){if(d.nm==='flowers'||d.nm==='shroom')drawDecor(d);else draws.push({y:d.y,f:()=>drawDecor(d)});}
   for(const e of g.enemies){if(e.x<L||e.x>R||e.y<T||e.y>B)continue;draws.push({y:e.y+e.S*0.3,f:()=>drawEnemy(e)});}
   draws.push({y:p.y+16,f:()=>drawPlayer()});
   draws.sort((a,b)=>a.y-b.y);
   for(const d of draws)d.f();
   function drawEnemy(e){
-    {const sp=SPR[e.spr],pu=e.S/sp.w;shadow(e.x,e.y,Math.min(e.S,sp.h*pu*1.3),(sp.h/2-1)*pu+1);}
     const bob=Math.sin(g.t*10+e.ph)*1.2;
     const fr=Math.floor(g.t*8+e.ph)%4;
     const ak=e.boss?1:clamp((e.age||0)/0.35,0,1),sc=e.boss?1:0.6+0.4*easeOutBack(ak);
@@ -2550,5 +2555,5 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 addEventListener('resize',resize);
 resize();
 requestAnimationFrame(frame);
-window.__nf={startEvent,get scrollY(){return scrollY;},get scrollV(){return scrollV;},setBot:v=>{botMove=v;},spawnEnemy,makeElite,setScroll:v=>{scrollY=v;},audioTest,sfxTest,get AC(){return AC;},get MUS(){return MUS;},sfx,audio,SFXR,claimAch,markSeen,get codexTab(){return codexTab;},set codexTab(v){codexTab=v;},get dexSel(){return dexSel;},set dexSel(v){dexSel=v;},get state(){return state;},get G(){return G;},newGame,update,choose,save,set state(v){state=v;},ACH,checkAch,openLevelUp,endRun,hasU,unlockAch};
+window.__nf={startEvent,get scrollY(){return scrollY;},get scrollV(){return scrollV;},setBot:v=>{botMove=v;},spawnEnemy,makeElite,setScroll:v=>{scrollY=v;},audioTest,sfxTest,get AC(){return AC;},get MUS(){return MUS;},sfx,audio,SFXR,claimAch,markSeen,get codexTab(){return codexTab;},set codexTab(v){codexTab=v;},get dexSel(){return dexSel;},set dexSel(v){dexSel=v;},get state(){return state;},get G(){return G;},newGame,update,renderWorld,renderHUD,choose,save,set state(v){state=v;},ACH,checkAch,openLevelUp,endRun,hasU,unlockAch};
 })();
