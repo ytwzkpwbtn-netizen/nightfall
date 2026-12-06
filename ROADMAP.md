@@ -117,3 +117,12 @@ Save export/import + GitHub sync, second playable character, secret content. (Le
 - [x] New weapon Bog Flask (unlocked by Veteran): lobbed arc, splash damage, slow, lingering puddle; evolves to Tar Cauldron (burning pools, heavy slow).
 - [x] 6 new passives: Giant's Ring (area), Twin Charm (+1 projectile, max 2), Hourglass (duration), Ember Charm (ignite), Frost Charm (slow), Wrath Mask (damage at low HP). Unlocked from Into the Frenzy, Apex Huntress, Untouchable, Elite Hunter, Druid Bane, Boar Slayer (retro-unlocked if already claimed).
 - [x] Elite name labels removed from above enemies.
+
+## Holistic audit (after 0.43) - for owner approval
+Data: mid-unlock good bot, 3 seeds, per-minute averages.
+- Danger hump: HP lost/min rises to ~110 at minute 6, then falls to ~0 from minute 9 on while kills run ~450/min and only ~30 enemies are alive. Late game is empty, 10 to 15 min has no pressure and no boss.
+- Early level-up spam: ~6 levels in minute 1, then ~1 per minute after minute 10 (xpNext*1.22+3). Frequent card interruptions early, almost none late.
+- No off-screen indicators for bosses, the shrine, chests or the goblin.
+- Enemy shots and boss telegraphs are small and low-contrast in a crowd; busy swarms are one colour.
+- Meta: the run-end screen does not show progress toward the next unlock; shop steps are small (+3%) and feel flat.
+Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoothing, (4) shot/telegraph contrast, (5) run-end progress + shop feel.
