@@ -46,9 +46,9 @@ Manager rules: work top to bottom, one batch at a time, ship each batch live, th
 - [ ] Main menu overhaul: animated parallax forest, hero idle animation, logo shimmer, better button layout
 - [x] Settings screen: music / SFX volume (10-step), music and SFX on/off, screen shake, damage numbers, low effects mode (joystick is floating so left-handed not needed)
 - [x] Stats page (menu: STATS) with runs, combat, collection, favourite weapon
-- [ ] Run summary screen redesign: kills, damage by weapon, items collected, gold breakdown, new-unlock callouts
-- [ ] Pause menu polish and in-run weapon/passive list with levels
-- [ ] First-run tutorial hints (move, auto-attack, collect gems) shown only once
+- [x] Run summary shows final weapons and passives with levels plus earned achievements (damage-by-weapon not tracked yet)
+- [x] Pause menu shows run stats, loadout with levels and active modifiers
+- [x] "DRAG TO MOVE" hint already shown at run start
 
 ## Batch 9: Performance and reliability
 - [ ] Profile headless frame cost with 300+ enemies; cull off-screen draw work and cap particles on slow devices

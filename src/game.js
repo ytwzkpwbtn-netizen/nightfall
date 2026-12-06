@@ -1,4 +1,4 @@
-const VERSION='0.22';
+const VERSION='0.23';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -2164,12 +2164,34 @@ function panelTitle(title,tcol,y0,h){
   ttl(title,W/2,y0+44*U,46*U,tcol||'#ffd86b','center',pw-30);
   return pw;
 }
+function loadout(cx,y,sz,showStats){
+  const g=G,ws=Object.keys(g.weapons),ps=Object.keys(g.passives);
+  const rowDraw=(items,yy,label)=>{
+    if(!items.length)return;
+    const gp=6*sz/50*U*2,tw=items.length*sz+(items.length-1)*gp;let x=cx-tw/2;
+    stxt(label,cx-tw/2,yy-sz*0.62,6*U,'#a9c4b0','left');
+    for(const it of items){
+      slot(x,yy-sz/2,sz,it.evo);icon(it.ico,x+sz/2,yy-sz/2+sz*0.46,sz*0.72);
+      const t2=it.max?'MAX':'LV '+it.lv;
+      ctx.fillStyle='rgba(0,0,0,0.65)';ctx.fillRect(x+2,yy+sz/2-11*U,sz-4,11*U);
+      stxt(t2,x+sz/2,yy+sz/2-5*U,5.8*U,it.max?'#ffd34d':'#f6ecd0');
+      x+=sz+gp;
+    }
+  };
+  rowDraw(ws.map(k=>{const w=g.weapons[k];return{ico:w.stage>0?wkey(w):WDEF[k].icon,lv:w.lvl,max:w.lvl>=wmax(w),evo:w.stage>0};}),y,'WEAPONS');
+  rowDraw(ps.map(k=>({ico:PASS[k].icon,lv:g.passives[k],max:g.passives[k]>=5,evo:false})),y+sz+22*U,'PASSIVES');
+}
 function renderPause(){
   dim(0.7);popBegin(stateT);
-  const y0=H*0.24,pw=panelTitle('Paused','#ffd86b',y0,Math.min(250*U,H*0.42));
-  const bw=Math.min(260*U,pw-40),bh=50*U,bx=W/2-bw/2;
-  btn(bx,y0+92*U,bw,bh,'RESUME',()=>{state='play';},{th:'primary',size:15*U});
-  btn(bx,y0+92*U+bh+16*U,bw,bh,'END RUN',()=>endRun(false),{th:'danger',size:12*U,quiet:1});
+  const g=G,ph=Math.min(430*U,H*0.74),y0=Math.max(SAT+10*U,(H-ph)/2),pw=panelTitle('Paused','#ffd86b',y0,ph);
+  txt(fmtTime(g.t)+'   LV '+g.p.level+'   KILLS '+g.kills,W/2,y0+84*U,8.5*U,'#e8dcc0');
+  const sz=Math.min(46*U,(pw-60*U)/4.4);
+  loadout(W/2,y0+138*U,sz);
+  const mods=Object.keys(g.mods||{});
+  if(mods.length)txt(mods.map(k=>MODS[k].name.toUpperCase()).join(' + '),W/2,y0+ph-148*U,6.5*U,'#ff9a5a');
+  const bw=Math.min(260*U,pw-40),bh=46*U,bx=W/2-bw/2;
+  btn(bx,y0+ph-132*U,bw,bh,'RESUME',()=>{state='play';},{th:'primary',size:15*U});
+  btn(bx,y0+ph-132*U+bh+12*U,bw,40*U,'END RUN',()=>endRun(false),{th:'danger',size:11*U,quiet:1});
   popEnd();
 }
 function renderVictory(){
@@ -2190,7 +2212,7 @@ function renderOver(){
   dim(0.8);
   const rows=[['SURVIVED',g.t,'time'],['KILLS',g.kills,'n'],['LEVEL',g.p.level,'n'],['GOLD EARNED',r.gold,'gold']];
   const na=Math.min(4,g.newAch.length),pw=Math.min(W-30,360),px=W/2-pw/2,py=H*0.08;
-  const innerH=96*U+rows.length*28*U+(na?48*U+na*18*U:0)+6*U;
+  const innerH=96*U+rows.length*28*U+122*U+(na?48*U+na*18*U:0)+6*U;
   popBegin(stateT,W/2,py+innerH/2);
   uiFrame(px,py,pw,innerH+20*U,'panel',false,true);
   {const k=easeOutBack(clamp((stateT-0.1)/0.5,0,1)),s=0.4+0.6*k;ctx.save();ctx.translate(W/2,py+46*U);ctx.scale(s,s);ctx.globalAlpha=clamp((stateT-0.1)/0.2,0,1);
@@ -2208,6 +2230,7 @@ function renderOver(){
     ctx.restore();
     y+=28*U;ri++;
   }
+  {const k=clamp((stateT-1.0)/0.4,0,1);ctx.save();ctx.globalAlpha=k;loadout(W/2,y+28*U,38*U);ctx.restore();y+=122*U;}
   if(na){
     const k=clamp((stateT-1.3)/0.4,0,1);ctx.save();ctx.globalAlpha=k;
     y+=10*U;txt('EARNED THIS RUN',W/2,y,8*U,'#ffd34d');y+=15*U;txt('CLAIM THEM IN ACHIEVEMENTS',W/2,y,6*U,'#a9c4b0');y+=18*U;
