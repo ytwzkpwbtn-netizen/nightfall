@@ -43,7 +43,7 @@ Manager rules: work top to bottom, one batch at a time, ship each batch live, th
 - [x] 6 more achievements with icons (2 weapon unlocks, 2 mini-boss, 2 kill counts; trapper and druid ones are secret)
 
 ## Batch 8: Menus and meta polish
-- [ ] Main menu overhaul: animated parallax forest, hero idle animation, logo shimmer, better button layout
+- [x] Main menu overhaul: drifting parallax forest with swaying trees, foreground trees and vignette, campfire with embers, wolf companion, breathing hero, logo shimmer and sparkles, shooting stars
 - [x] Settings screen: music / SFX volume (10-step), music and SFX on/off, screen shake, damage numbers, low effects mode (joystick is floating so left-handed not needed)
 - [x] Stats page (menu: STATS) with runs, combat, collection, favourite weapon
 - [x] Run summary shows final weapons and passives with levels plus earned achievements (damage-by-weapon not tracked yet)
