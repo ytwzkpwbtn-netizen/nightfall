@@ -223,3 +223,9 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 - Boss teleports (Necromancer, Lich) show a target circle at the destination before they blink there.
 - Fire rates of those attacks slightly slower to account for the wind-up.
 - Balance (bot does not dodge telegraphs): mid 4/8 survive to 14 min; fresh deaths 312-447s, mostly Boar King.
+
+## Batch 38 (v0.64) - Relics, map features, pickup/XP/gold tuning
+- Relics (12): rare chest card (7% base, +luck, pity), replaces the coins card. Moonstone, Stormglass, Blood Chalice, Gambler's Die, Cursed Idol, Aegis Charm, Lantern of the Lost, Executioner's Axe, Scholar's Candle, Ashen Egg, Heartstone, Hunter's Trophy. HUD row bottom right, Codex section.
+- Map features, seeded per level (640px cells, ~60% occupied, none near spawn). Forest: bog (slows you and foes), thorn thicket (hurts you), campfire (heals), standing stones (+25% fire rate), fairy ring (+40% XP). Graveyard: cursed ground (slows), disturbed grave (ambush + loot), spirit brazier (heals), ritual circle (+25% fire rate).
+- Terminology: traits = shop (permanent); upgrades = in-run passives.
+- Magnetism trait 8->3 per rank, Magnetite +12%/level, hard cap 170px. Wisdom 3->2.5, Old Tome +12%, Lucky Clover +15%. XP multiplier soft cap at x2 (extra counts half), run gold multiplier soft cap x2.5. Cursed Idol nerfed to +35%/-25%.

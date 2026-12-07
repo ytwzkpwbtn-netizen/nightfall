@@ -23,6 +23,7 @@ step(5);nf.state='menu';
 if(UNL==='mid'){for(const k of ['shop','evo','level2','weapon:axe','weapon:thorn','weapon:wisp','weapon:lantern','weapon:crescent','weapon:storm','weapon:firefly','weapon:spore','weapon:flask','weapon:snare','passive:regen','passive:haste','passive:fang','passive:mark'])nf.save.unl[k]=1;nf.save.shop={hp:[0,3],dmg:[0,3],spd:[0,2],mag:[0,2],xp:[0,2],gold:[0,0]};}
 if(process.env.STARTW)nf.save.startW=process.env.STARTW;
 nf.newGame(false,+process.env.LV||1);
+if(process.env.RELIC){for(const k of process.env.RELIC.split(',')){nf.G.relics.push(k);nf.RELICS[k].apply(nf.G.p,nf.G);}}
 const per=SKILL==='good'?10:30;let mv={x:0,y:0},lastHp=null,hpLost=0;const rows=[];let dead=-1;
 function decide(){
   const g=nf.G,p=g.p;
