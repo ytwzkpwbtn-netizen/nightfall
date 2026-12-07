@@ -213,3 +213,7 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 - Graveyard: the dead rising from the ground around you, zombie procession shambling across, ghosts flickering in close, skeleton phalanx marching in a line, skeleton archer volley row.
 - Same event never twice in a row; event summons are quiet (no boom/shake).
 - Boss abilities no longer show text banners (phase 2, Raise the Dead, Lich phases, Soul Drain, Drained).
+
+## Batch 36 (v0.62) - Hunter telegraphs swapped
+- Archer: stops, marks a line toward you (follows the archer), then fires an arrow along it.
+- Poacher: stops and winds up, a target circle appears on the ground, then the net lands over it (slows and hurts if you are inside).
