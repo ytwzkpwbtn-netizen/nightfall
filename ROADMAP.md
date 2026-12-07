@@ -206,3 +206,10 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 - Treasure Sense is now Luck (no mastery): better chests, higher evolution offer chance, chance for coins to double.
 - Bulwark renamed Armour; traits ordered by theme (survival, offence, utility).
 - Only the six basic stats are open; the other traits unlock via achievements (rw 'trait:<id>').
+
+## Batch 35 (v0.61) - Background events per level
+- Silent spawn events now level-specific. Shared: ring, pack, stampede, pincer (two packs from opposite sides), elite ring.
+- Forest: bat migration (a river of bats crossing the screen), spider nest bursting nearby, hunter ambush ring, treant grove closing in with wisps.
+- Graveyard: the dead rising from the ground around you, zombie procession shambling across, ghosts flickering in close, skeleton phalanx marching in a line, skeleton archer volley row.
+- Same event never twice in a row; event summons are quiet (no boom/shake).
+- Boss abilities no longer show text banners (phase 2, Raise the Dead, Lich phases, Soul Drain, Drained).
