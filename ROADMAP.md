@@ -192,3 +192,7 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 - Solo-weapon sim (bot limited to the starting weapon, mid unlocks, 6-8 seeds each): bow, axe, thorn, lantern, flask, spore/wisp/storm mostly died by min 5; crescent, firefly and snare could carry alone. Nerfed crescent x0.8, firefly x0.95, snare x0.9; storm x1.1; spore/wisp no longer nerfed. Sims are noisy; recheck with real play.
 - Level text: weapon upgrades say "slightly faster" where they still shave cooldown; bow no longer says it fires faster every level.
 - Skeleton archers fire their 3-arrow fan every ~5s (was 2.4s) to cut bullet clutter in the graveyard.
+
+## Batch 32 (v0.58)
+- Wolves circle at 170-220px, then on a shared pack signal (every 6-8.5s) they crouch/flash for 0.4s and rush together along a locked line for 0.75s.
+- Bats bite and flutter away for ~0.9s before diving back in.

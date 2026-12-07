@@ -1,4 +1,4 @@
-const VERSION='0.57';
+const VERSION='0.58';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -165,7 +165,7 @@ const pmax=k=>PASS[k].max||5;
 const xpNeed=L=>Math.floor(2+3*L+0.4*Math.pow(L,1.75)+0.012*L*L*L);
 const ETYPES={
   bat:{spr:'bat',mv:'dart',S:38,kind:'beast',hp:6,sp:105,dmg:5,r:9,xp:1,from:0,w:10,col:'#7b57b8'},
-  wolf:{spr:'wolf',mv:'flank',S:50,kind:'beast',hp:20,sp:100,dmg:7,r:11,xp:2,from:45,w:7,col:'#9aa0aa'},
+  wolf:{spr:'wolf',mv:'pack',S:50,kind:'beast',hp:20,sp:100,dmg:7,r:11,xp:2,from:45,w:7,col:'#9aa0aa'},
   boar:{spr:'boar',mv:'charge',S:46,kind:'beast',hp:48,sp:62,dmg:10,r:13,xp:3,from:110,w:5,col:'#a86c3e'},
   archer:{spr:'archer',S:30,kind:'hunter',hp:26,sp:70,dmg:8,r:11,xp:3,from:240,w:6,ai:'ranged',col:'#6e9a50'},
   poacher:{spr:'poacher',S:27,kind:'hunter',hp:75,sp:68,dmg:12,r:13,xp:4,from:260,w:5,col:'#b03a3a'},
@@ -208,8 +208,8 @@ const LVL=()=>LEVELS[(G&&G.lv)||1];
 
 /* ================= CODEX DATA ================= */
 const BEST=[
-  {k:'bat',name:'Night Bat',cat:'BEAST',lore:'Swarms out of the dark in great flocks. Weak alone, deadly in number.'},
-  {k:'wolf',name:'Greywolf',cat:'BEAST',lore:'A fast pack hunter that circles anything that bleeds.'},
+  {k:'bat',name:'Night Bat',cat:'BEAST',lore:'Swarms out of the dark in great flocks. Bites, flutters away, then dives back in.'},
+  {k:'wolf',name:'Greywolf',cat:'BEAST',lore:'A pack hunter. Circles at a distance, then the whole pack rushes in at once.'},
   {k:'boar',name:'Tusker Boar',cat:'BEAST',lore:'Slow, stubborn and thick skinned. Hits like a runaway cart, then stands dazed for a moment afterwards.'},
   {k:'goblin',name:'Treasure Goblin',cat:'BEAST',lore:'A sneaky thief with a sack of gold. Catch it before it vanishes and claim a chest.'},
   {k:'spider',name:'Dire Spider',cat:'BEAST',lore:'Fast and venomous. Spits sticky webs that slow anyone caught in them.'},
@@ -975,7 +975,10 @@ function traitAI(e,dt,d,dx,dy){
   const g=G,k=e.k;
   if(e.snr>0){e.snr-=dt;return[0,0];}
   if(e.dz>0){e.dz-=dt;return[0,0];}
-  if(k==='poacher'){
+  if(k==='bat'){
+    if(e.rt>0){e.rt-=dt;const w=Math.sin(g.t*14+e.ph)*0.6;return[-dx/d*e.sp*1.4+(-dy/d)*e.sp*w,-dy/d*e.sp*1.4+(dx/d)*e.sp*w];}
+    if(d<e.r+15)e.rt=0.9;
+  }else if(k==='poacher'){
     e.tt=(e.tt===undefined?rnd(2,5):e.tt)-dt;
     if(e.tt<=0&&d>90&&d<300){e.tt=rnd(5,7);addSummon(e.x,e.y-6,{line:1,ang:Math.atan2(dy,dx),r:0,t:0.9,col:'#e0452a',dmg:e.dmg*0.9});}
   }else if(k==='treant'){
@@ -1014,6 +1017,7 @@ function eliteAI(e,dt,dx,dy,d,vx,vy,sp){
 }
 function spawnLogic(dt){
   const g=G,t=g.t;
+  g.pkT=(g.pkT===undefined?rnd(4,6):g.pkT)-dt;if(g.pkGo>0)g.pkGo-=dt;if(g.pkT<=0){g.pkT=rnd(6,8.5);g.pkGo=0.2;}
   if(g.revs&&g.revs.length){for(const r of g.revs){r.t-=dt;if(r.t<=0){const n=spawnEnemy('skeleton',0,1,r.hm);n.x=r.x;n.y=r.y;n.age=0;n.rev=1;n.hp*=0.6;for(let i=0;i<4;i++)g.parts.push({x:r.x,y:r.y,vx:rnd(-40,40),vy:rnd(-80,-20),gy:200,t:0.4,max:0.4,c:'#e4dcc0',r:2});}}g.revs=g.revs.filter(r=>r.t>0);}
   g.spawnAcc+=dt*(0.4+t/120+0.6*Math.max(0,1-t/100)+Math.max(0,t-420)/90)*(g.shrine&&g.shrine.st===1?2:1)*(g.moon>0?1.3:1)*(g.fog>0?1.2:1)*(g.mods.swarm?1.6:1);
   const cap=Math.min(300,20+t*0.4)*(g.mods.swarm?1.5:1);
@@ -1483,6 +1487,17 @@ function update(dt){
           e.m1=(e.m1===undefined?rnd(0,0.8):e.m1)-dt;
           if(e.m1<=0&&!(e.pz>0)){e.pz=0.38;e.m1=rnd(3.2,4.8);e.flash=0.06;}
           if(e.pz>0){e.pz-=dt;vx=ux*sp*2.6;vy=uy*sp*2.6;}
+        }
+      }else if(mvp==='pack'){
+        // circle at range, then the whole pack rushes in together when the pack signal fires
+        if(e.pw>0){e.pw-=dt;vx=0;vy=0;e.flash=Math.max(e.flash,0.05);if(e.pw<=0){e.pz=0.75;}}
+        else if(e.pz>0){e.pz-=dt;vx=e.cx*sp*3.0;vy=e.cy*sp*3.0;}
+        else{
+          const R=170+(e.ph%1)*50;
+          if(d>R+30){vx=ux*sp+px*sp*0.5*e.sd;vy=uy*sp+py*sp*0.5*e.sd;}
+          else if(d>R-30){vx=px*sp*1.05*e.sd+ux*(d-R)*0.8;vy=py*sp*1.05*e.sd+uy*(d-R)*0.8;}
+          else{vx=px*sp*0.9*e.sd-ux*sp*0.5;vy=py*sp*0.9*e.sd-uy*sp*0.5;}
+          if(g.pkGo>0&&d<430&&d>60){e.pw=0.4;e.cx=ux;e.cy=uy;}
         }
       }else if(mvp==='charge'){
         e.m1=(e.m1===undefined?rnd(1.2,3.2):e.m1)-dt;
