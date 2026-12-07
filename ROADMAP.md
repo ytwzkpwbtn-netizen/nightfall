@@ -187,3 +187,8 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 
 ## Batch 30 (v0.55)
 - Poacher net is now a projectile: a red aiming line widens for 0.9s, then a net flies along it and webs the player (slow) on hit. The crosshair target telegraph was removed.
+
+## Batch 31 (v0.56-0.57) test and refine
+- Solo-weapon sim (bot limited to the starting weapon, mid unlocks, 6-8 seeds each): bow, axe, thorn, lantern, flask, spore/wisp/storm mostly died by min 5; crescent, firefly and snare could carry alone. Nerfed crescent x0.8, firefly x0.95, snare x0.9; storm x1.1; spore/wisp no longer nerfed. Sims are noisy; recheck with real play.
+- Level text: weapon upgrades say "slightly faster" where they still shave cooldown; bow no longer says it fires faster every level.
+- Skeleton archers fire their 3-arrow fan every ~5s (was 2.4s) to cut bullet clutter in the graveyard.

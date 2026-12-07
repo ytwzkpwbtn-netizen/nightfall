@@ -20,7 +20,7 @@ function step(n){for(let i=0;i<n;i++){ts+=16.7;const f=raf;raf=null;f(ts);}}
 
 const SKILL=process.env.SKILL||'good',UNL=process.env.UNL||'fresh',MAXMIN=+(process.env.MINUTES||16);
 step(5);nf.state='menu';
-if(UNL==='mid'){for(const k of ['shop','evo','level2','weapon:axe','weapon:thorn','weapon:wisp','weapon:lantern','weapon:crescent','weapon:storm','weapon:firefly','weapon:spore','passive:regen','passive:haste'])nf.save.unl[k]=1;nf.save.shop={hp:[0,3],dmg:[0,3],spd:[0,2],mag:[0,2],xp:[0,2],gold:[0,0]};}
+if(UNL==='mid'){for(const k of ['shop','evo','level2','weapon:axe','weapon:thorn','weapon:wisp','weapon:lantern','weapon:crescent','weapon:storm','weapon:firefly','weapon:spore','weapon:flask','weapon:snare','passive:regen','passive:haste','passive:fang','passive:mark'])nf.save.unl[k]=1;nf.save.shop={hp:[0,3],dmg:[0,3],spd:[0,2],mag:[0,2],xp:[0,2],gold:[0,0]};}
 if(process.env.STARTW)nf.save.startW=process.env.STARTW;
 nf.newGame(false,+process.env.LV||1);
 const per=SKILL==='good'?10:30;let mv={x:0,y:0},lastHp=null,hpLost=0;const rows=[];let dead=-1;
@@ -56,7 +56,8 @@ function decide(){
   mv=best;nf.setBot(mv);
 }
 function pickOpt(g){
-  const o=g.opts,score=x=>x.kind==='evo'?100:x.kind==='w'?(x.lvl===1?80:70)+Math.random():x.kind==='p'?50+Math.random():x.kind==='heal'?20:10;
+  let o=g.opts;if(process.env.SOLO){const f=o.filter(x=>x.kind!=='w'||g.weapons[x.key]);if(f.length)o=f;}
+  const score=x=>x.kind==='evo'?100:x.kind==='w'?(x.lvl===1?80:70)+Math.random():x.kind==='p'?50+Math.random():x.kind==='heal'?20:10;
   return o.slice().sort((a,b)=>score(b)-score(a))[0];
 }
 let deathInfo=null;let f=0,min=-1,errs=0,acc={hp:0,en:0,n:0};

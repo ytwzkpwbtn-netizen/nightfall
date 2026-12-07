@@ -1,4 +1,4 @@
-const VERSION='0.55';
+const VERSION='0.57';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -62,27 +62,27 @@ const fmtV=v=>(Math.round(v*10)/10).toString();
 /* ================= CONTENT ================= */
 const WDEF={
   bow:{name:'Hunting Bow',icon:'bow',max:7,evos:['stormbow','skyfall'],unl:null,
-    lv:['Fires at the nearest foe','More damage, fires faster','More damage, fires faster','+1 arrow','More damage, fires faster','More damage, fires faster','Arrows pierce 1 foe']},
+    lv:['Fires at the nearest foe','More damage','More damage, fires slightly faster','+1 arrow','More damage','More damage, fires slightly faster','Arrows pierce 1 foe']},
   axe:{name:'Throwing Axes',icon:'axe',max:7,evos:['hatchets'],unl:'weapon:axe',
-    lv:['Hurls an axe at a random foe','More damage','Throws faster','+1 axe','Throws faster','More damage','Axes set foes ablaze']},
+    lv:['Hurls an axe at a random foe','More damage','Throws slightly faster','+1 axe','Throws slightly faster','More damage','Axes set foes ablaze']},
   thorn:{name:'Thornfield',icon:'thorn',max:7,evos:['briar'],unl:'weapon:thorn',
     lv:['Thorns slow and hurt foes','Bigger patch','More damage','+1 patch','Lasts longer','Bigger and meaner','Patches burst into thorns when they fade']},
   wisp:{name:'Wisp Guard',icon:'wisp',max:7,evos:['choir'],unl:'weapon:wisp',
     lv:['Wisps orbit around you','Burn harder','Wider orbit','+1 wisp','Burn harder','Faster orbit','Wisps shoot down enemy projectiles']},
   lantern:{name:'Ember Lantern',icon:'lantern',max:7,evos:['sunbeacon'],unl:'weapon:lantern',
-    lv:['Pulses of fire burst around you','Pulses faster','Wider pulse','Pulses ignite foes','More damage','Wider and hotter','A second, echoing pulse']},
+    lv:['Pulses of fire burst around you','Pulses slightly faster','Wider pulse','Pulses ignite foes','More damage','Wider and hotter','A second, echoing pulse']},
   crescent:{name:'Crescent Blades',icon:'moon',max:7,evos:['moonstorm'],unl:'weapon:crescent',
     lv:['A moon blade seeks foes and bounces','Bounces more','More damage','+1 blade','Bounces more','More damage','Blades return to you after bouncing']},
   firefly:{name:'Firefly Swarm',icon:'firefly',max:7,evos:['lightswarm'],unl:'weapon:firefly',
-    lv:['Fireflies seek out foes and burn them','More damage','Releases faster','+2 fireflies','More damage','Releases faster','Fireflies burst on impact']},
+    lv:['Fireflies seek out foes and burn them','More damage','Releases slightly faster','+2 fireflies','More damage','Releases slightly faster','Fireflies burst on impact']},
   spore:{name:'Spore Cloud',icon:'spore',max:7,evos:['plaguebloom'],unl:'weapon:spore',
     lv:['A toxic cloud surrounds you','Bigger cloud','More damage','Foes stay poisoned after leaving','Bigger cloud','More damage','Dying foes spread poison to their neighbours']},
   flask:{name:'Bog Flask',icon:'flask',max:7,evos:['tarpit'],unl:'weapon:flask',
-    lv:['Lobs a flask that splashes foes and slows them','More damage','Lobs faster','+1 flask','Bigger splash','More damage','Puddles slow foes to a crawl']},
+    lv:['Lobs a flask that splashes foes and slows them','More damage','Lobs slightly faster','+1 flask','Bigger splash','More damage','Puddles slow foes to a crawl']},
   storm:{name:'Storm Charm',icon:'storm',max:7,evos:['tempest'],unl:'weapon:storm',
-    lv:['Lightning strikes a random foe','Strikes faster','More damage','+1 strike','Wider blasts','More damage','Lightning chains to a nearby foe']},
+    lv:['Lightning strikes a random foe','Strikes slightly faster','More damage','+1 strike','Wider blasts','More damage','Lightning chains to a nearby foe']},
   snare:{name:"Hunter's Snare",icon:'snare',max:7,evos:['ironmaw'],unl:'weapon:snare',
-    lv:['Lays steel traps that bite and hold foes fast','More damage','Lays traps faster','+1 trap','Bigger jaws','More damage','Traps snap again after a short while']}
+    lv:['Lays steel traps that bite and hold foes fast','More damage','Lays traps slightly faster','+1 trap','Bigger jaws','More damage','Traps snap again after a short while']}
 };
 const EVO={
   stormbow:{base:'bow',icon:'stormbow',name:'Stormbow',max:4,desc:'A fan of fast piercing arrows'},
@@ -134,7 +134,9 @@ const ST={
     s.cd=old.map(c=>+(base*(1-0.4*(1-c/c0))).toFixed(2));
     if(s.dmg)s.dmg=s.dmg.map((d,i)=>Math.round(d*(base/c0)*Math.pow((s.cd[i]/s.cd[0])/(old[i]/c0),0.4)));
   }
-  for(const k of ['spore','wisp','plaguebloom','choir'])ST[k].dmg=ST[k].dmg.map(d=>Math.max(1,Math.round(d*0.9)));
+  // solo-weapon sim pass: crescent, firefly and snare carried runs alone; storm was too weak alone
+  const adj={crescent:0.8,firefly:0.95,snare:0.9,storm:1.1};
+  for(const k in adj)for(const j in ST)if(j===k||(EVO[j]&&EVO[j].base===k))ST[j].dmg=ST[j].dmg.map(d=>Math.max(1,Math.round(d*adj[k])));
 })();
 const PASS={
   might:{name:'Power Tonic',icon:'might',desc:'+15% damage',apply:p=>{p.dmgMul+=0.15;}},
@@ -1506,7 +1508,7 @@ function update(dt){
       e.sdt=(e.sdt||0)-dt;if(e.sdt<=0){e.sdt=rnd(2,4);e.sd=-e.sd;}
       if(d<keep*0.7){vx=-vx*0.6;vy=-vy*0.6;}else if(d<keep){if(ai==='ranged'){vx=-dy/d*sp*0.85*e.sd;vy=dx/d*sp*0.85*e.sd;}else{vx=0;vy=0;}}
       e.sh-=dt;
-      if(ai==='ranged'&&e.sh<=0&&d<330){e.sh=2.4+Math.random();if(e.k==='skeleton_archer'){const b0=Math.atan2(dy,dx);for(let i=-1;i<=1;i++)eShot(e.x,e.y,b0+i*0.24,135,e.dmg*0.6,'#7dff9a');}else eShot(e.x,e.y,Math.atan2(dy,dx),150,e.dmg,'#e0c070');}
+      if(ai==='ranged'&&e.sh<=0&&d<330){e.sh=(e.k==='skeleton_archer'?4.2:2.4)+Math.random();if(e.k==='skeleton_archer'){const b0=Math.atan2(dy,dx);for(let i=-1;i<=1;i++)eShot(e.x,e.y,b0+i*0.24,135,e.dmg*0.6,'#7dff9a');}else eShot(e.x,e.y,Math.atan2(dy,dx),150,e.dmg,'#e0c070');}
       if(ai==='captain'){
         if(e.sh<=0){e.sh=e.p2?1.5:2.2;const b=Math.atan2(dy,dx),fn2=e.p2?3:2;for(let i=-fn2;i<=fn2;i++)eShot(e.x,e.y,b+i*0.24,170,e.dmg*0.65,'#ff9f5a',6);sfx('shoot',300,0.1,'square',0.04,-100);}
         e.t2-=dt;
