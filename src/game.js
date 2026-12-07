@@ -1,4 +1,4 @@
-const VERSION='0.50';
+const VERSION='0.51';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -80,7 +80,9 @@ const WDEF={
   flask:{name:'Bog Flask',icon:'flask',max:7,evos:['tarpit'],unl:'weapon:flask',
     lv:['Lobs a flask that splashes foes and slows them','More damage','Lobs faster','+1 flask','Bigger splash','More damage','Puddles slow foes to a crawl']},
   storm:{name:'Storm Charm',icon:'storm',max:7,evos:['tempest'],unl:'weapon:storm',
-    lv:['Lightning strikes a random foe','Strikes faster','More damage','+1 strike','Wider blasts','More damage','Lightning chains to a nearby foe']}
+    lv:['Lightning strikes a random foe','Strikes faster','More damage','+1 strike','Wider blasts','More damage','Lightning chains to a nearby foe']},
+  snare:{name:"Hunter's Snare",icon:'snare',max:7,evos:['ironmaw'],unl:'weapon:snare',
+    lv:['Lays steel traps that bite and hold foes fast','More damage','Lays traps faster','+1 trap','Bigger jaws','More damage','Traps snap again after a short while']}
 };
 const EVO={
   stormbow:{base:'bow',icon:'stormbow',name:'Stormbow',max:4,desc:'A fan of fast piercing arrows'},
@@ -93,6 +95,7 @@ const EVO={
   lightswarm:{base:'firefly',icon:'lightswarm',name:'Aurora Swarm',max:4,desc:'A blazing swarm of seeking lights'},
   plaguebloom:{base:'spore',icon:'plaguebloom',name:'Plague Bloom',max:4,desc:'A vast toxic bloom that never stops spreading'},
   tarpit:{base:'flask',icon:'tarpit',name:'Tar Cauldron',max:4,desc:'Huge splashes that leave burning, sticky pools'},
+  ironmaw:{base:'snare',icon:'ironmaw',name:'Iron Maw',max:4,desc:'Heavy traps that rearm and hold foes in place'},
   tempest:{base:'storm',icon:'tempest',name:'Tempest',max:4,desc:'Chain lightning that rips through crowds'}
 };
 const evoLv=(e,i)=>i===0?EVO[e].desc:['','More damage','Faster and stronger','Peak power'][i];
@@ -117,7 +120,9 @@ const ST={
   flask:{n:[1,1,1,2,2,2,2],cd:[2.5,2.3,2.1,2.1,2.0,1.9,1.8],dmg:[20,24,28,31,36,42,48],r:[42,42,42,44,54,58,62],pd:[2.2,2.4,2.6,2.8,3,3.4,4],heavy:[0,0,0,0,0,0,1]},
   tarpit:{n:[3,3,4,4],cd:[1.8,1.7,1.5,1.4],dmg:[56,66,78,92],r:[72,76,80,88],pd:[4.5,5,5.5,6],heavy:1,burn:1},
   storm:{n:[1,1,1,2,2,2,2],cd:[2.4,2.3,2.1,2.0,1.9,1.7,1.6],dmg:[26,30,34,38,44,50,56],r:[28,30,32,34,36,38,40],chain:[0,0,0,0,0,0,1]},
-  tempest:{n:[4,5,6,7],cd:[1.4,1.3,1.2,1.1],dmg:[56,64,74,86],r:[42,44,46,50],chain:[3,3,4,4]}
+  tempest:{n:[4,5,6,7],cd:[1.4,1.3,1.2,1.1],dmg:[56,64,74,86],r:[42,44,46,50],chain:[3,3,4,4]},
+  snare:{n:[1,1,1,2,2,2,2],cd:[3.2,3,2.8,2.8,2.6,2.4,2.2],dmg:[34,42,50,56,66,76,88],r:[40,40,44,44,48,52,56],dur:[10,10,11,11,12,12,14],hold:[1,1.2,1.2,1.4,1.4,1.6,1.8],again:[0,0,0,0,0,0,1]},
+  ironmaw:{n:[3,3,4,4],cd:[2.2,2,1.8,1.6],dmg:[110,130,150,180],r:[64,68,72,78],dur:[16,16,18,18],hold:[2.2,2.4,2.6,2.8],again:1}
 };
 const PASS={
   might:{name:'Power Tonic',icon:'might',desc:'+15% damage',apply:p=>{p.dmgMul+=0.15;}},
@@ -138,6 +143,8 @@ const PASS={
   ember:{name:'Ember Charm',icon:'ember',desc:'Hits may set foes ablaze',unl:'passive:ember',apply:p=>{p.ember=(p.ember||0)+1;}},
   frost:{name:'Frost Charm',icon:'frost',desc:'Hits may slow foes',unl:'passive:frost',apply:p=>{p.frost=(p.frost||0)+1;}},
   wrath:{name:'Wrath Mask',icon:'wrath',desc:'Deal more damage the lower your health',unl:'passive:wrath',apply:p=>{p.wrath=(p.wrath||0)+1;}},
+  fang:{name:'Wolf Fang',icon:'fang',desc:'Defeating a foe briefly makes you faster',unl:'passive:fang',apply:p=>{p.fang=(p.fang||0)+1;}},
+  mark:{name:"Hunter's Mark",icon:'mark',desc:'+12% damage to elites and bosses',unl:'passive:mark',apply:p=>{p.slayer=(p.slayer||0)+1;}},
   feather:{name:'Phoenix Feather',icon:'feather',desc:'Rise once from defeat with half your health',max:2,unl:'passive:feather',apply:p=>{p.revive=(p.revive||0)+1;}}
 };
 const pmax=k=>PASS[k].max||5;
@@ -245,7 +252,7 @@ ACH.push(
   {id:'moonlit',name:'Moonlit Hunter',desc:'Defeat 300 hunters in total',rw:'weapon:crescent',rwt:'Unlocks Crescent Blades',c:c=>c.life.hunters>=300},
   {id:'spirit_breaker',vis:1,name:'Spirit Breaker',desc:'Defeat 250 spirits in total',rw:'weapon:storm',rwt:'Unlocks Storm Charm',c:c=>c.life.spirits>=250},
   {id:'elite_hunter',vis:1,name:'Elite Hunter',desc:'Defeat 10 elite enemies',rw:'passive:ember',rwt:'Unlocks Ember Charm',c:c=>c.life.elites>=10},
-  {id:'prismatic',name:'Prismatic',desc:'Defeat every kind of elite',rw:'gold:300',rwt:'+300 gold',c:c=>Object.keys(save.elites).length>=4},
+  {id:'prismatic',name:'Prismatic',desc:'Defeat every kind of elite',rw:'gold:300',rwt:'+300 gold',c:c=>Object.keys(save.elites).length>=7},
   {id:'seasoned',vis:1,name:'Seasoned',desc:'Reach level 15 in one run',rw:'passive:hide',rwt:'Unlocks Thick Hide',c:c=>c.p.level>=15},
   {id:'scholar',vis:1,name:'Scholar',desc:'Survive for 8 minutes',rw:'passive:tome',rwt:'Unlocks Old Tome',c:c=>c.t>=480},
   {id:'fortunate',vis:1,name:'Fortunate',desc:'Complete 5 runs',rw:'passive:clover',rwt:'Unlocks Lucky Clover',c:c=>save.runs>=5},
@@ -269,10 +276,15 @@ ACH.push(
   {id:'ghost_story',name:'Ghost Story',desc:'Defeat 100 ghosts',rw:'gold:150',rwt:'+150 gold',c:c=>(save.bes.ghost||0)>=100},
   {id:'eternal_rest',name:'Eternal Rest',desc:'Survive 20 minutes in Graveyard endless',rw:'gold:500',rwt:'+500 gold',c:c=>c.lv===2&&c.endless&&c.t>=1200}
 );
+ACH.push(
+  {id:'snare_poacher',vis:1,name:"Poacher's Bane",desc:'Defeat 40 Poachers',rw:'weapon:snare',rwt:"Unlocks Hunter's Snare",c:c=>(save.bes.poacher||0)>=40},
+  {id:'pack_hunter',name:'Pack Hunter',desc:'Defeat 120 wolves',rw:'passive:fang',rwt:'Unlocks Wolf Fang',c:c=>(save.bes.wolf||0)>=120},
+  {id:'giant_killer',name:'Giant Killer',desc:'Defeat 25 elite enemies',rw:'passive:mark',rwt:"Unlocks Hunter's Mark",c:c=>c.life.elites>=25}
+);
 const BEST_ACH=['naturalist','field_guide','bestiary_full'];
 const ACH_ICON={first_steps:'tree',maxed:'ic_bow',forest_clear:'stag',beast_hunter:'boar',veteran:'ic_boots',brambles:'ic_thorn',spirit_guide:'ic_wisp',
   second_wind:'ic_heart',trigger_happy:'ic_skull',boar_slayer:'boar_king',captains_end:'captain',untouchable:'ic_regen',piggy:'ic_coin',still_waters:'shroom',
-  evolved:'ic_star',gknight_slayer:'grave_knight',necro_slayer:'necromancer',graveyard_clear:'lich',night_watch:'skeleton',bone_collector:'skeleton_knight',zombie_apoc:'zombie',ghost_story:'ghost',eternal_rest:'crypt',elite_hunter:'ic_bolt',light_way:'ic_lantern',moonlit:'ic_moon',spirit_breaker:'ic_storm',prismatic:'ic_shield',frenzied:'ic_tonic',goblin_hunter:'goblin',web_walker:'spider',queen_slayer:'spider_queen',hound_slayer:'hound_master',trap_master:'trapper',druid_bane:'druid',mod_nightmare:'ic_skull',mod_glass:'ic_bolt',mod_swarm:'ic_moon',seasoned:'ic_hide',scholar:'ic_tome',fortunate:'ic_clover',apex:'huntress',eternal:'bat',naturalist:'bat',field_guide:'archer',bestiary_full:'treant',collector:'ic_magnet',curator:'chest'};
+  evolved:'ic_star',gknight_slayer:'grave_knight',necro_slayer:'necromancer',graveyard_clear:'lich',night_watch:'skeleton',bone_collector:'skeleton_knight',zombie_apoc:'zombie',ghost_story:'ghost',eternal_rest:'crypt',elite_hunter:'ic_bolt',light_way:'ic_lantern',moonlit:'ic_moon',spirit_breaker:'ic_storm',prismatic:'ic_shield',frenzied:'ic_tonic',snare_poacher:'ic_snare',pack_hunter:'ic_fang',giant_killer:'ic_mark',goblin_hunter:'goblin',web_walker:'spider',queen_slayer:'spider_queen',hound_slayer:'hound_master',trap_master:'trapper',druid_bane:'druid',mod_nightmare:'ic_skull',mod_glass:'ic_bolt',mod_swarm:'ic_moon',seasoned:'ic_hide',scholar:'ic_tome',fortunate:'ic_clover',apex:'huntress',eternal:'bat',naturalist:'bat',field_guide:'archer',bestiary_full:'treant',collector:'ic_magnet',curator:'chest'};
 const hasU=k=>!!save.unl[k];
 let toasts=[];
 function unlockAch(a){   // earned: reward is only applied once claimed from the Achievements screen
@@ -946,6 +958,7 @@ function bossPhase2(e,def){
 }
 function traitAI(e,dt,d,dx,dy){
   const g=G,k=e.k;
+  if(e.snr>0){e.snr-=dt;return[0,0];}
   if(e.dz>0){e.dz-=dt;return[0,0];}
   if(k==='poacher'){
     e.tt=(e.tt===undefined?rnd(2,5):e.tt)-dt;
@@ -1011,6 +1024,7 @@ function hurt(e,dmg,kx,ky,kb){
   if(e.armor)dmg*=1-e.armor;
   if(e.ward>0)dmg*=0.4;
   if(e.phz>0)dmg*=0.3;
+  if((e.el||e.boss)&&G.p.slayer)dmg*=1+0.12*G.p.slayer;
   if(e.gd>0)dmg*=0.45;
   if(G.p.wrath&&!dotQuiet)dmg*=1+G.p.wrath*0.22*(1-clamp(G.p.hp/G.p.maxHp,0,1));
   const cb=(G&&G.p&&G.p.crit)||0;
@@ -1048,6 +1062,7 @@ function deathFx(e,d){
 }
 function onKill(e){
   const g=G;g.kills++;
+  if(g.p.fang)g.p.rush=2.2;
   if(e.bl)addSummon(e.x,e.y,{slam:1,q:1,r:46,t:0.7,col:'#9aff6a',dmg:e.dmg});
   if(e.k==='skeleton'&&!e.rev&&Math.random()<0.2)(g.revs||(g.revs=[])).push({x:e.x,y:e.y,t:2.2,hm:1+g.t/260});
   if(g.p.leech&&g.p.hp<g.p.maxHp){g.leechAcc=(g.leechAcc||0)+0.12*g.p.leech;if(g.leechAcc>=1){g.leechAcc-=1;g.p.hp=Math.min(g.p.maxHp,g.p.hp+1);save.stats.heal+=1;addFloat(g.p.x+rnd(-8,8),g.p.y-20,'+1','#ff7a8a',false);}}
@@ -1251,6 +1266,33 @@ function strikeAt(e,s,dmg,x,y,ev){
   g.fx.push({k:'ring',x,y,r0:4,r1:s.r,t:0.25,max:0.25,c:ev?'#c090ff':'#e8d8ff',w:ev?5:3});
   for(const o of g.enemies){if(o.dead)continue;const dx=o.x-x,dy=o.y-y;if(dx*dx+dy*dy<(s.r+o.r)*(s.r+o.r))hurt(o,dmg,dx/(Math.hypot(dx,dy)||1),dy/(Math.hypot(dx,dy)||1),60);}
 }
+function updSnare(w,dt){
+  const g=G,p=g.p,s=wst(w),sn=g.snares||(g.snares=[]);
+  w.t-=dt;
+  if(w.t<=0){
+    if(nearestE(p.x,p.y,420)){
+      for(let i=0;i<s.n;i++){const a=Math.random()*TAU,rr=i?rnd(30,70):rnd(10,30);sn.push({x:p.x+Math.cos(a)*rr,y:p.y+Math.sin(a)*rr,r:s.r,dmg:s.dmg*p.dmgMul,life:s.dur,arm:0.45,cool:0,hold:s.hold,again:s.again,evo:w.stage>0});}
+      while(sn.length>(w.stage>0?16:12))sn.shift();
+      w.t=s.cd*p.cdMul;sfx('dash',260,0.12,'square',0.04,-90);
+    }else w.t=0.3;
+  }
+  for(const t of sn){
+    t.life-=dt;t.arm-=dt;t.cool-=dt;
+    if(t.arm>0||t.cool>0)continue;
+    let trig=false;
+    for(const e of g.enemies){if(e.dead)continue;const dx=e.x-t.x,dy=e.y-t.y,rr=t.r*0.55+e.r;if(dx*dx+dy*dy<rr*rr){trig=true;break;}}
+    if(!trig)continue;
+    for(const e of g.enemies){
+      if(e.dead)continue;const dx=e.x-t.x,dy=e.y-t.y,rr=t.r+e.r;
+      if(dx*dx+dy*dy<rr*rr){hurt(e,t.dmg,0,0,0);if(!e.dead){if(e.boss){e.slow=Math.max(e.slow,t.hold*0.5);e.slowH=Math.max(e.slowH,t.hold*0.5);}else e.snr=t.hold;}}
+    }
+    g.fx.push({k:'ring',x:t.x,y:t.y,r0:6,r1:t.r*1.2,t:0.3,max:0.3,c:t.evo?'#ffd34d':'#d4dcf0',w:4});
+    if(g.parts.length<PC())for(let i=0;i<8;i++){const a=Math.random()*TAU;g.parts.push({x:t.x,y:t.y,vx:Math.cos(a)*90,vy:Math.sin(a)*90-20,t:0.3,max:0.3,c:'#d4dcf0',r:2});}
+    sfx('hit',180,0.2,'square',0.06,-80);g.shake=Math.max(g.shake,2);
+    if(t.again)t.cool=2.6;else t.life=0;
+  }
+  compact(sn,t=>t.life>0);
+}
 function updStorm(w,dt){
   const g=G,p=g.p;
   w.t-=dt;if(w.t>0)return;
@@ -1324,7 +1366,7 @@ function wispPos(w,i){
 function updWeapons(dt){
   for(const k in G.weapons){
     const w=G.weapons[k];curW=k;
-    if(k==='bow')updBow(w,dt);else if(k==='axe')updAxe(w,dt);else if(k==='thorn')updThorn(w,dt);else if(k==='flask')updFlask(w,dt);else if(k==='wisp')updWisp(w,dt);else if(k==='lantern')updLantern(w,dt);else if(k==='crescent')updCrescent(w,dt);else if(k==='storm')updStorm(w,dt);else if(k==='firefly')updFirefly(w,dt);else if(k==='spore')updSpore(w,dt);
+    if(k==='bow')updBow(w,dt);else if(k==='axe')updAxe(w,dt);else if(k==='thorn')updThorn(w,dt);else if(k==='flask')updFlask(w,dt);else if(k==='wisp')updWisp(w,dt);else if(k==='lantern')updLantern(w,dt);else if(k==='crescent')updCrescent(w,dt);else if(k==='storm')updStorm(w,dt);else if(k==='snare')updSnare(w,dt);else if(k==='firefly')updFirefly(w,dt);else if(k==='spore')updSpore(w,dt);
   }
   curW='';
 }
@@ -1339,7 +1381,7 @@ function update(dt){
   const g=G,p=g.p;
   g.t+=dt;
   const mv=moveVec();
-  const msp=p.rootT>0?0:(p.slowT>0?0.5:1);if(p.slowT>0)p.slowT-=dt;if(p.rootT>0)p.rootT-=dt;
+  const msp=(p.rootT>0?0:(p.slowT>0?0.5:1))*(p.rush>0?1+0.1*(p.fang||0):1);if(p.rush>0)p.rush-=dt;if(p.slowT>0)p.slowT-=dt;if(p.rootT>0)p.rootT-=dt;
   p.x+=mv.x*p.speed*msp*dt;p.y+=mv.y*p.speed*msp*dt;
   p.moving=(Math.abs(mv.x)+Math.abs(mv.y)>0.05)?1:0;
   if(mv.x>0.1)p.face=1;else if(mv.x<-0.1)p.face=-1;
@@ -2151,6 +2193,16 @@ function renderWorld(){
     ctx.globalAlpha=0.5+0.4*k;ctx.lineWidth=2;ctx.beginPath();ctx.arc(s.x,s.y,s.r*k,0,TAU);ctx.stroke();
     const n=dr?5:7;for(let i=0;i<n;i++){const a=i/n*TAU+g.t*0.8,px=s.x+Math.cos(a)*s.r*0.62,py=s.y+Math.sin(a)*s.r*0.62;ctx.globalAlpha=0.5+0.4*k;ctx.fillStyle=dr?'#cfeeff':'#e6d4ff';ctx.fillRect(px-1.5,py-5,3,10);ctx.fillRect(px-5,py-1.5,10,3);}
     ctx.restore();
+  }
+  if(g.snares)for(const t of g.snares){
+    if(t.x<L-20||t.x>R+20||t.y<T-20||t.y>B+20)continue;
+    const armed=t.arm<=0&&t.cool<=0,fa=t.life<1.2?0.4+0.6*Math.sin(g.t*20)*0.5+0.3:1;
+    ctx.globalAlpha=(armed?1:0.55)*Math.min(1,fa);
+    ctx.fillStyle='#14161c';ctx.beginPath();ctx.ellipse(t.x,t.y,12,6.4,0,0,TAU);ctx.fill();
+    ctx.fillStyle=t.evo?'#c8a23a':'#8a94a6';ctx.beginPath();ctx.ellipse(t.x,t.y-1,10,5,0,0,TAU);ctx.fill();
+    ctx.fillStyle='#e8eef8';for(let i=0;i<7;i++){ctx.fillRect(t.x-8+i*2.6,t.y-4.2+(i%2)*1.6,1.4,2.2);}
+    if(armed){ctx.globalAlpha=0.18+0.1*Math.sin(g.t*6);ctx.strokeStyle=t.evo?'#ffd34d':'#d4dcf0';ctx.lineWidth=1;ctx.beginPath();ctx.arc(t.x,t.y,t.r,0,TAU);ctx.stroke();}
+    ctx.globalAlpha=1;
   }
   if(g.revs)for(const r of g.revs){const f=1-r.t/2.2;ctx.globalAlpha=0.5+0.4*f;ctx.fillStyle='#d8d0b0';for(let i=0;i<5;i++){ctx.fillRect(Math.round(r.x-7+i*3.4),Math.round(r.y-2+((i*7)%3)-f*(i%2?4:2)),3,2);}ctx.fillStyle='#e4dcc0';ctx.fillRect(Math.round(r.x-2),Math.round(r.y-4-f*3),4,4);ctx.globalAlpha=1;}
   if(g.traps)for(const tr of g.traps){

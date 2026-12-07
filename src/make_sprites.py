@@ -868,6 +868,45 @@ GROUND = env3.ground_cel_b64(128)
 GROUND2 = env4.ground_grave_b64(128)
 
 # ---------------------------------------------------------------- OUTPUT
+# ---- batch 26 icons
+icon('snare', dict(d='#14161c', s='#8a94a6', S='#e8eef8'), [
+"d.d..d.d",
+"dsd..dsd",
+"dsddddsd",
+"dsSsSsSd",
+"dSsSsSsd",
+".dsssssd",
+"..dddd..",
+"........"])
+icon('ironmaw', dict(d='#14161c', s='#8a94a6', S='#e8eef8', r='#e0452a', y='#ffd34d'), [
+"y.y..y.y",
+"ydy..ydy",
+"ydrddrdy",
+"dsSrrSsd",
+"dSsrrsSd",
+".dsssssd",
+"..dyydd.",
+"........"])
+icon('fang', dict(w='#8a8470', W='#f0ead0', r='#c8483a'), [
+"..wwww..",
+".wWWWWw.",
+".wWWWWw.",
+"..wWWw..",
+"..wWWw..",
+"...wWw..",
+"...wr...",
+"....r..."])
+icon('mark', dict(r='#e0452a', y='#ffd34d'), [
+"...rr...",
+"..r..r..",
+".r.yy.r.",
+"rrryyrrr",
+"rrryyrrr",
+".r.yy.r.",
+"..r..r..",
+"...rr..."])
+
+
 with open(os.path.join(SRC,'sprites.js'), 'w') as f:
     f.write('window.SPRITES=' + json.dumps(S, separators=(',', ':'), default=int) + ';\n')
     f.write('window.GROUND=' + json.dumps(GROUND) + ';\n')
@@ -895,6 +934,7 @@ def render(sprite, scale=8, bg=(34, 58, 38)):
                     px[x+1, y+1] = tuple(int(hx[i:i+2], 16) for i in (0, 2, 4))
         imgs.append(im.resize(((w+2)*scale, (h+2)*scale), Image.NEAREST))
     return imgs
+
 
 names = list(S.keys())
 cols = 8

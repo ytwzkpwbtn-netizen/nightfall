@@ -167,3 +167,8 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 
 ## Batch 25 (v0.50)
 - Enemy traits: Poacher lobs a telegraphed bola at your position; Treant raises roots under you; Boar is dazed ~1s after each charge; Zombies (28%) glow green and burst when killed; Skeletons (20%) reassemble once from a bone pile; Ghosts fade and take 70% less damage briefly; Skeleton Knights raise a guard (55% less damage); Skeleton Archers shoot a fan of three.
+
+## Batch 26 (v0.51)
+- New weapon Hunter's Snare (evolves to Iron Maw): lays steel traps that damage and root foes; bosses are only slowed. Unlocked by defeating 40 Poachers.
+- New passives: Wolf Fang (kills give a short speed boost; unlock: 120 wolves) and Hunter's Mark (+12% damage to elites and bosses; unlock: 25 elites).
+- Prismatic achievement now needs all 7 elite kinds.
