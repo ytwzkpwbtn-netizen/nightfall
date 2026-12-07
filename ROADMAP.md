@@ -196,3 +196,7 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 ## Batch 32 (v0.58)
 - Wolves circle at 170-220px, then on a shared pack signal (every 6-8.5s) they crouch/flash for 0.4s and rush together along a locked line for 0.75s.
 - Bats bite and flutter away for ~0.9s before diving back in.
+
+## Batch 33 (v0.59) - Meta progression
+- Shop expanded from 6 to 14 permanent traits: Haste (fire rate), Recovery (regen), Bulwark (damage resisted), Reach (weapon area), Keen Eye (crit chance), Treasure Sense (better chests), Fate (extra rerolls), Head Start (free levels at run start).
+- Same rank x mastery machinery; Fate/Head Start use stepped tables (+mastery).

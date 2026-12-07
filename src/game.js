@@ -1,4 +1,4 @@
-const VERSION='0.58';
+const VERSION='0.59';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -18,7 +18,7 @@ const fpx=s=>Math.max(12,Math.round(s*1.6));
 const SAVE_KEY='nightfall_survivors_v2';
 const defSave=()=>({v:2,gold:0,best:0,bestEndless:0,lv2:{best:0,wins:0,bestEndless:0},runs:0,wins:0,mute:false,nomus:false,vmus:1,vsfx:1,noshake:false,nonums:false,lowfx:false,startW:'bow',wused:{},
   stats:{kills:0,beasts:0,hunters:0,spirits:0,heal:0,elites:0,frenzies:0},
-  ach:{},claimed:{},unl:{},seen:{w:{},p:{},k:{}},bes:{},elites:{},mods:{},shop:{hp:[0,0],dmg:[0,0],spd:[0,0],mag:[0,0],xp:[0,0],gold:[0,0]}});
+  ach:{},claimed:{},unl:{},seen:{w:{},p:{},k:{}},bes:{},elites:{},mods:{},shop:{hp:[0,0],dmg:[0,0],spd:[0,0],mag:[0,0],xp:[0,0],gold:[0,0],haste:[0,0],regen:[0,0],armor:[0,0],area:[0,0],crit:[0,0],fate:[0,0],head:[0,0],loot:[0,0]}});
 let save=defSave();
 function loadSave(){
   try{
@@ -52,10 +52,19 @@ const SHOP=[
   {id:'spd',name:'Swiftness',icon:'boots',inc:1.5,txt:'move speed',base:50},
   {id:'mag',name:'Magnetism',icon:'magnet',inc:8,txt:'pickup range',base:40},
   {id:'xp',name:'Wisdom',icon:'star',inc:3,txt:'XP gained',base:60},
-  {id:'gold',name:'Greed',icon:'coin',inc:4,txt:'gold earned',base:60}
+  {id:'gold',name:'Greed',icon:'coin',inc:4,txt:'gold earned',base:60},
+  {id:'haste',name:'Haste',icon:'haste',inc:2,txt:'fire rate',base:90},
+  {id:'regen',name:'Recovery',icon:'regen',inc:0.1,unit:' HP/s',txt:'regeneration',base:60},
+  {id:'armor',name:'Bulwark',icon:'shield',inc:1.2,txt:'damage resisted',base:80},
+  {id:'area',name:'Reach',icon:'ring',inc:2.5,txt:'weapon area',base:70},
+  {id:'crit',name:'Keen Eye',icon:'eye',inc:1.2,txt:'critical chance',base:80},
+  {id:'loot',name:'Treasure Sense',icon:'clover',inc:3,txt:'better chests',base:70},
+  {id:'fate',name:'Fate',icon:'twin',tbl:[0,1,1,2,2,3],unit:'',txt:'extra rerolls',base:140},
+  {id:'head',name:'Head Start',icon:'hourglass',tbl:[0,1,1,2,2,3],unit:'',txt:'free levels at start',base:160}
 ];
 const MAXR=5,MAXM=3,MG=1.7;
-const sval=id=>{const d=SHOP.find(x=>x.id===id),[m,r]=save.shop[id];return d.inc*r*Math.pow(MG,m);};
+const sval=id=>{const d=SHOP.find(x=>x.id===id),[m,r]=save.shop[id];return d.tbl?d.tbl[r]+m:d.inc*r*Math.pow(MG,m);};
+const shopTxt=(d,v)=>'+'+fmtV(v)+(d.unit===undefined?'%':d.unit)+' '+d.txt;
 const scost=(d,m,r)=>Math.round(d.base*(1+0.28*(m*MAXR+r)));
 const fmtV=v=>(Math.round(v*10)/10).toString();
 
@@ -656,11 +665,11 @@ function newGame(endlessMode,lv){
   const maxHp=100*(1+sval('hp')/100)*(act.glass?0.5:1);
   const p={x:0,y:0,r:11,hp:maxHp,maxHp,speed:112*(1+sval('spd')/100),face:1,inv:0,moving:0,
     magnet:60*(1+sval('mag')/100),dmgMul:(1+sval('dmg')/100)*(act.glass?2:1),xpMul:(1+sval('xp')/100)*(act.swarm?1.5:1),
-    cdMul:1,regen:0,level:1,xp:0,xpNext:5};
+    cdMul:1-sval('haste')/100,regen:sval('regen'),armor:sval('armor')/100,area:1+sval('area')/100,crit:sval('crit')/100,level:1,xp:0,xpNext:5};
   G={lv:lv===2?2:1,summons:[],mods:act,p,t:0,enemies:[],proj:[],eproj:[],gems:[],floats:[],parts:[],fx:[],patches:[],lobs:[],
     weapons:{[sw0]:{id:sw0,stage:0,lvl:1,t:0.3,a:0}},passives:{},
     kills:0,coins:0,spawnAcc:0,shake:0,flash:0,cam:{x:-VW/2,y:-VH/2},
-    bossIdx:0,rerolls:2,nextSwarm:38,amb:[],nextCycle:WIN_TIME+180,cycleI:0,pending:0,chests:0,chest:false,opts:[],lvlDelay:0,
+    bossIdx:0,rerolls:2+sval('fate'),nextSwarm:38,amb:[],nextCycle:WIN_TIME+180,cycleI:0,pending:sval('head'),chests:0,chest:false,opts:[],lvlDelay:0,
     banner:null,boss:null,frenzy:0,nextEvent:100+Math.random()*30,achT:0.5,saveT:10,won:false,endless:!!endlessMode,newAch:[],
     still:0,hint:save.runs===0?5:0,
     run:{dmgW:{},hits:0,maxStill:0,maxed:false,evolved:0,stage2:false,coins:0,boss:{boar:0,captain:0,stag:0,queen:0,hound:0,gknight:0,necro:0,lich:0}}};
@@ -722,7 +731,7 @@ function openChest(){
   const ups=[];
   for(const k of Object.keys(g.weapons)){const w=g.weapons[k];if(w.lvl<wmax(w))ups.push({kind:'w',key:k,lvl:w.lvl+1});}
   for(const k of Object.keys(g.passives)){if(g.passives[k]<pmax(k))ups.push({kind:'p',key:k,lvl:g.passives[k]+1});}
-  const r=Math.random(),n=evo?(r<0.3?1:r<0.65?2:3):(r<0.6?1:2);
+  const r=Math.max(0,Math.random()-sval('loot')/100),n=evo?(r<0.3?1:r<0.65?2:3):(r<0.6?1:2);
   const opts=[{kind:'cgold'}];
   if(n>=2&&ups.length)opts.push(sh(ups)[0]);
   else if(n>=2)opts.push({kind:'cgold',more:1});
@@ -3070,7 +3079,7 @@ function renderAch(){
   renderToasts();
 }
 /* ---- shop: rune stones with hanging price tags ---- */
-const SHOPC={hp:'#8c2d40',dmg:'#c4682a',spd:'#3f8a56',mag:'#3a6ea8',xp:'#7a4ab8',gold:'#b8892f'};
+const SHOPC={hp:'#8c2d40',dmg:'#c4682a',spd:'#3f8a56',mag:'#3a6ea8',xp:'#7a4ab8',gold:'#b8892f',haste:'#2a8aa8',regen:'#3a8a5a',armor:'#4a5e9a',area:'#8a5ab0',crit:'#b83a3a',loot:'#5a9a3a',fate:'#a8683a',head:'#7a6a3a'};
 function tagShape(x,y,w,h,col,g){const p=PU(),ch=Math.round(h*0.3/p)*p;ctx.fillStyle=col;ctx.fillRect(x+g+ch,y+g,w-2*g-2*ch,h-2*g);ctx.fillRect(x+g,y+g+ch,w-2*g,h-2*g-ch);ctx.fillRect(x+g+p,y+g+p,w-2*g-2*p,h-2*g-p);}
 function priceTag(cx,y,w,h,label,fn,c,ico,sway){
   const p=PU(),hb={x:cx-w/2,y:y-10*U,w,h:h+10*U,fn};buttons.push(hb);
@@ -3109,7 +3118,7 @@ function renderShop(){
     pdisc(tw/2,dcy,dr+p,'#0a0812');pdisc(tw/2,dcy,dr,ac);pdisc(tw/2,dcy+dr*0.1,dr*0.78,'rgba(0,0,0,0.3)');
     icon(d.icon,tw/2,dcy,dr*1.3);
     ctx.font=Math.round(16*U)+'px '+FT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='rgba(0,0,0,0.7)';ctx.fillText(d.name,tw/2+1,88*U+1);ctx.fillStyle='#f8efd2';ctx.fillText(d.name,tw/2,88*U);
-    txt('+'+fmtV(sval(d.id))+'% '+d.txt,tw/2,106*U,7*U,'#b8e0c0');
+    txt(shopTxt(d,sval(d.id)),tw/2,106*U,7*U,'#b8e0c0');
     for(let k=0;k<MAXR;k++){const px=tw/2+(k-(MAXR-1)/2)*17*U,py=124*U,s2=6*U;ctx.fillStyle='#0a0812';ctx.beginPath();ctx.moveTo(px,py-s2-2);ctx.lineTo(px+s2+2,py);ctx.lineTo(px,py+s2+2);ctx.lineTo(px-s2-2,py);ctx.fill();ctx.fillStyle=k<r?'#f0be50':'#2a2748';ctx.beginPath();ctx.moveTo(px,py-s2);ctx.lineTo(px+s2,py);ctx.lineTo(px,py+s2);ctx.lineTo(px-s2,py);ctx.fill();if(k<r){ctx.fillStyle='#fff1b8';ctx.fillRect(px-1,py-s2+2,2,3);}}
     for(let k=0;k<MAXM;k++){ctx.globalAlpha=k<m?1:0.25;icon('star',tw/2+(k-(MAXM-1)/2)*14*U,144*U,11*U);ctx.globalAlpha=1;}
     nail(tw/2,th-5*U);
@@ -3119,7 +3128,7 @@ function renderShop(){
     if(r<MAXR){
       const cost=scost(d,m,r),can=save.gold>=cost,bcx=tcx,bcy=ty+tgh/2+8*U;
       priceTag(tcx,ty,tgw,tgh,String(cost),()=>{
-        if(save.gold>=cost){save.gold-=cost;save.shop[d.id][1]++;persist();sfx('buy',700,0.15,'triangle',0.07,400);uiBurst(bcx,bcy,'#ffd34d',16,140);uiFloat(tcx,y+th*0.55,'+'+fmtV(d.inc*Math.pow(MG,m))+'% '+d.txt,'#ffe27a');if(r+1>=MAXR)uiFloat(tcx,y+th*0.3,'MAXED!','#8af5d0',1);}
+        if(save.gold>=cost){save.gold-=cost;save.shop[d.id][1]++;persist();sfx('buy',700,0.15,'triangle',0.07,400);uiBurst(bcx,bcy,'#ffd34d',16,140);uiFloat(tcx,y+th*0.55,shopTxt(d,(d.tbl?d.tbl[r+1]+m:d.inc*Math.pow(MG,m))),'#ffe27a');if(r+1>=MAXR)uiFloat(tcx,y+th*0.3,'MAXED!','#8af5d0',1);}
       },can?['#c4682a','#f0974a','#86401a']:['#3a3750','#4c4966','#25233a','#8a86a0'],'coin',sway);
     }else if(m<MAXM){
       const isArmed=armed===d.id,mcx=tcx,mcy=ty+tgh/2+8*U;
