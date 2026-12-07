@@ -180,3 +180,7 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 ## Batch 28 (v0.53)
 - Menu toasts: at most 2 visible; a new one pushes the oldest up and off screen (spam-claiming no longer queues).
 - Poacher net telegraph now shows a crosshair target at the landing spot with a dashed path from the poacher. Hunter's Mark icon redrawn as an arrow along a path.
+
+## Batch 29 (v0.54) fire-rate rebalance
+- All weapon cooldowns start 20% slower (evolutions 15%) and weapon levels only deliver 60% of their old cooldown gains. Damage per hit is raised 20% to keep level 1 on par, and only 40% of the lost growth is paid back, so a lone maxed weapon is roughly 20% weaker and builds need several weapons. Spore, Wisp and their evolutions -10% damage as they ignore cooldowns.
+- Quickening (fire rate, -12% cooldowns per level, 5 levels) is now available from the start; the Trigger Happy achievement pays 150 gold instead.

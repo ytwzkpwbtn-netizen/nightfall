@@ -1,4 +1,4 @@
-const VERSION='0.53';
+const VERSION='0.54';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -124,12 +124,24 @@ const ST={
   snare:{n:[1,1,1,2,2,2,2],cd:[3.2,3,2.8,2.8,2.6,2.4,2.2],dmg:[34,42,50,56,66,76,88],r:[40,40,44,44,48,52,56],dur:[10,10,11,11,12,12,14],hold:[1,1.2,1.2,1.4,1.4,1.6,1.8],again:[0,0,0,0,0,0,1]},
   ironmaw:{n:[3,3,4,4],cd:[2.2,2,1.8,1.6],dmg:[110,130,150,180],r:[64,68,72,78],dur:[16,16,18,18],hold:[2.2,2.4,2.6,2.8],again:1}
 };
+/* Fire-rate rebalance: slower base cooldowns, and weapon levels only shave a small part of the old cooldown gains.
+   The lost growth is paid back as damage per hit, so a single weapon is weaker and builds need to combine several.
+   The Quickening passive is the main way to fire faster. */
+(function(){
+  for(const k in ST){
+    const s=ST[k];if(!s.cd)continue;
+    const old=s.cd.slice(),c0=old[0],base=c0*(EVO[k]?1.15:1.2);
+    s.cd=old.map(c=>+(base*(1-0.4*(1-c/c0))).toFixed(2));
+    if(s.dmg)s.dmg=s.dmg.map((d,i)=>Math.round(d*(base/c0)*Math.pow((s.cd[i]/s.cd[0])/(old[i]/c0),0.4)));
+  }
+  for(const k of ['spore','wisp','plaguebloom','choir'])ST[k].dmg=ST[k].dmg.map(d=>Math.max(1,Math.round(d*0.9)));
+})();
 const PASS={
   might:{name:'Power Tonic',icon:'might',desc:'+15% damage',apply:p=>{p.dmgMul+=0.15;}},
   boots:{name:'Swift Boots',icon:'boots',desc:'+10% move speed',apply:p=>{p.speed*=1.1;}},
   heart:{name:'Iron Heart',icon:'heart',desc:'+20 max HP, heal 20',apply:p=>{p.maxHp+=20;p.hp+=20;}},
   magnet:{name:'Magnetite',icon:'magnet',desc:'+30% pickup range',apply:p=>{p.magnet*=1.3;}},
-  haste:{name:'Quickening',icon:'haste',desc:'-10% weapon cooldowns',unl:'passive:haste',apply:p=>{p.cdMul*=0.9;}},
+  haste:{name:'Quickening',icon:'haste',desc:'Weapons fire 12% faster',apply:p=>{p.cdMul*=0.88;}},
   regen:{name:'Troll Blood',icon:'regen',desc:'+0.6 HP regen per second',unl:'passive:regen',apply:p=>{p.regen+=0.6;}},
   hide:{name:'Thick Hide',icon:'hide',desc:'Take 8% less damage',unl:'passive:hide',apply:p=>{p.armor=Math.min(0.6,(p.armor||0)+0.08);}},
   tome:{name:'Old Tome',icon:'tome',desc:'+15% XP gained',unl:'passive:tome',apply:p=>{p.xpMul+=0.15;}},
@@ -232,7 +244,7 @@ const ACH=[
   {id:'brambles',name:'Thorn in the Side',desc:'Survive for 5 minutes',rw:'weapon:thorn',rwt:'Unlocks Thornfield',c:c=>c.t>=300},
   {id:'spirit_guide',name:'Spirit Guide',desc:'Reach level 12 in one run',rw:'weapon:wisp',rwt:'Unlocks Wisp Guard',c:c=>c.p.level>=12},
   {id:'second_wind',name:'Second Wind',desc:'Heal 250 HP in total',rw:'passive:regen',rwt:'Unlocks Troll Blood',c:c=>c.life.heal>=250},
-  {id:'trigger_happy',name:'Trigger Happy',desc:'Defeat 1000 enemies in total',rw:'passive:haste',rwt:'Unlocks Quickening',c:c=>c.life.kills>=1000},
+  {id:'trigger_happy',name:'Trigger Happy',desc:'Defeat 1000 enemies in total',rw:'gold:150',rwt:'+150 gold',c:c=>c.life.kills>=1000},
   {id:'boar_slayer',name:'Boar Slayer',desc:'Defeat the Boar King',rw:'passive:wrath',rwt:'Unlocks Wrath Mask',c:c=>c.run.boss.boar>0},
   {id:'captains_end',name:"Captain's End",desc:'Defeat the Hunter Captain',rw:'passive:feather',rwt:'Unlocks Phoenix Feather',c:c=>c.run.boss.captain>0},
   {id:'untouchable',name:'Untouchable',desc:'Survive 3 minutes without taking damage',rw:'passive:hourglass',rwt:'Unlocks Hourglass',c:c=>c.t>=180&&c.run.hits===0},
