@@ -235,3 +235,7 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 - Projectile looks follow the form for bow, axe, spear, knives, sling.
 - New free starter weapons (weak, meant to be paired): Spear (straight line, pierces 2/3/5), Knives (fast, thrown the way you face), Sling (heavy knockback, ricochet at Lv7). Evolutions: Impaler, Bladestorm, Meteor Sling.
 - Solo sims (fresh, 4 seeds): bow 274-418s, spear 284-429s, knives 233-387s, sling 252-311s.
+
+## Batch 40 (v0.66) - Starting weapon per character
+- Removed the starting-weapon picker. CHARS table: the Huntress always starts with the bow; spear, knives, sling and the other free weapons are found by levelling up.
+- Huntress redesign started in SpriteCook (2 concept options generated, awaiting the owner's pick).

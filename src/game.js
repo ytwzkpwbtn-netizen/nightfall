@@ -1,4 +1,4 @@
-const VERSION='0.65';
+const VERSION='0.66';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -701,10 +701,11 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==='play'){state='pause';joy=null;}persist();if(AC&&AC.suspend){try{AC.suspend();}catch(e){}}}else if(AC&&AC.resume){try{AC.resume();}catch(e){}}});
 
 /* ================= GAME SETUP ================= */
-const startWeapons=()=>Object.keys(WDEF).filter(k=>!WDEF[k].unl||hasU(WDEF[k].unl));
+/* each character has one starting weapon; every other free weapon is found by levelling up */
+const CHARS={huntress:{name:'The Huntress',start:'bow'}};
 function newGame(endlessMode,lv){
   lastHitBy='';
-  const sw0=startWeapons().includes(save.startW)?save.startW:'bow';
+  const sw0=CHARS.huntress.start;
   const act={};for(const k in MODS)if(hasU('mod:'+k)&&save.mods[k])act[k]=1;
   const maxHp=100*(1+sval('hp')/100)*(act.glass?0.5:1);
   const p={x:0,y:0,r:11,hp:maxHp,maxHp,speed:112*(1+sval('spd')/100),face:1,inv:0,moving:0,
@@ -3270,19 +3271,6 @@ function renderLevels(){
       if(on){ctx.strokeStyle='#ffd34d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx2,my,r+5*U,0,TAU);ctx.stroke();}
       ink(un?m.name:'locked',cx2,my+r+13*U,9*U,on?'#5a2f8a':'#6a4e30','center');
     });
-    // starting weapon picker (only once there is a choice)
-    const sws=startWeapons();
-    if(sws.length>1){
-      const wy=my+r+62*U,wr=Math.min(16*U,(sw-40*U)/sws.length/2-3*U);
-      ink('Starting weapon  -  '+tName(sws.includes(save.startW)?save.startW:'bow',1),ix,wy-wr-12*U,12*U,'#8a6a46','left',sw-40*U);
-      sws.forEach((k,i)=>{
-        const cx3=ix+wr+i*(wr*2+6*U),on=(sws.includes(save.startW)?save.startW:'bow')===k,bob=on?Math.sin(menuT*3+i)*1.2*U:0;
-        buttons.push({x:cx3-wr-3*U,y:wy-wr-4*U,w:wr*2+6*U,h:wr*2+8*U,fn:()=>{save.startW=k;persist();},quiet:1,snd:'plank'});
-        pdisc(cx3+2*U,wy+bob+3*U,wr,'rgba(0,0,0,0.3)');pdisc(cx3,wy+bob,wr+PU(),'#1b120d');pdisc(cx3,wy+bob,wr,on?'#a8322a':'#8a6a46');pdisc(cx3,wy+bob-wr*0.15,wr*0.76,on?'#c8483a':'#b08a58');
-        icon(WDEF[k].icon,cx3,wy+bob,wr*1.25);
-        if(on){ctx.strokeStyle='#ffd34d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx3,wy+bob,wr+5*U,0,TAU);ctx.stroke();}
-      });
-    }
     const by2=sy+sh-52*U,bh=40*U;
     plankBtn(sx+16*U,by2,cleared?sw*0.5:sw-32*U,bh,1,'START',()=>newGame(false,lv),{wood:'play',size:15*U,glow:1,px:sx+16*U,rot:-0.004});
     if(cleared)plankBtn(sx+sw*0.5+22*U,by2+3*U,sw*0.5-38*U,bh-6*U,1,'ENDLESS',()=>newGame(true,lv),{wood:'dead',size:11*U,px:sx+sw*0.5+22*U,rot:0.006});
