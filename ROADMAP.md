@@ -200,3 +200,9 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 ## Batch 33 (v0.59) - Meta progression
 - Shop expanded from 6 to 14 permanent traits: Haste (fire rate), Recovery (regen), Bulwark (damage resisted), Reach (weapon area), Keen Eye (crit chance), Treasure Sense (better chests), Fate (extra rerolls), Head Start (free levels at run start).
 - Same rank x mastery machinery; Fate/Head Start use stepped tables (+mastery).
+
+## Batch 34 (v0.60) - Shop traits refined
+- Removed Head Start (refunded); default rerolls 0, Fate is ranks 0-3, no mastery.
+- Treasure Sense is now Luck (no mastery): better chests, higher evolution offer chance, chance for coins to double.
+- Bulwark renamed Armour; traits ordered by theme (survival, offence, utility).
+- Only the six basic stats are open; the other traits unlock via achievements (rw 'trait:<id>').
