@@ -888,14 +888,14 @@ icon('ironmaw', dict(d='#14161c', s='#8a94a6', S='#e8eef8', r='#e0452a', y='#ffd
 "..dyydd.",
 "........"])
 icon('fang', dict(w='#8a8470', W='#f0ead0', r='#c8483a'), [
-"..wwww..",
-".wWWWWw.",
-".wWWWWw.",
-"..wWWw..",
-"..wWWw..",
-"...wWw..",
-"...wr...",
-"....r..."])
+"wWWwwWWw",
+"wWWwwWWw",
+"wWWwwWWw",
+".wWw.wWw",
+".wWw.wWw",
+"..wr.wr.",
+"..r...r.",
+"........"])
 icon('mark', dict(r='#e0452a', y='#ffd34d'), [
 "...rr...",
 "..r..r..",

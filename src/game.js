@@ -1,4 +1,4 @@
-const VERSION='0.51';
+const VERSION='0.52';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -646,7 +646,7 @@ function newGame(endlessMode,lv){
   G={lv:lv===2?2:1,summons:[],mods:act,p,t:0,enemies:[],proj:[],eproj:[],gems:[],floats:[],parts:[],fx:[],patches:[],lobs:[],
     weapons:{[sw0]:{id:sw0,stage:0,lvl:1,t:0.3,a:0}},passives:{},
     kills:0,coins:0,spawnAcc:0,shake:0,flash:0,cam:{x:-VW/2,y:-VH/2},
-    bossIdx:0,rerolls:2,nextSwarm:32,amb:[],nextCycle:WIN_TIME+180,cycleI:0,pending:0,chests:0,chest:false,opts:[],lvlDelay:0,
+    bossIdx:0,rerolls:2,nextSwarm:38,amb:[],nextCycle:WIN_TIME+180,cycleI:0,pending:0,chests:0,chest:false,opts:[],lvlDelay:0,
     banner:null,boss:null,frenzy:0,nextEvent:100+Math.random()*30,achT:0.5,saveT:10,won:false,endless:!!endlessMode,newAch:[],
     still:0,hint:save.runs===0?5:0,
     run:{dmgW:{},hits:0,maxStill:0,maxed:false,evolved:0,stage2:false,coins:0,boss:{boar:0,captain:0,stag:0,queen:0,hound:0,gknight:0,necro:0,lich:0}}};
@@ -811,14 +811,14 @@ const ELITE={
   juggernaut:{name:'Juggernaut',col:'#ff7a3a',lore:'A burning glow marks it. Slow and armoured, it stops to slam the ground around it.'},
   hexer:{name:'Hexer',col:'#c06aff',lore:'A violet glow marks it. Keeps its distance and wards nearby enemies against harm.'}};
 const ELITE_BASIC=['swift','brute','savage','gilded'],ELITE_ALL=['swift','brute','savage','gilded','packleader','juggernaut','hexer'];
-const pickElite=t=>{const a=t>=240?ELITE_ALL:ELITE_BASIC;return a[Math.floor(Math.random()*a.length)];};
+const pickElite=t=>{const a=t>=330?ELITE_ALL:ELITE_BASIC;return a[Math.floor(Math.random()*a.length)];};
 function makeElite(e,kind){
   const el=ELITE[kind];e.el=kind;e.elc=el.col;
   if(kind==='swift'){e.sp*=1.75;e.hp=e.maxHp=e.maxHp*1.2;e.xp*=3;}
   else if(kind==='brute'){e.hp=e.maxHp=e.maxHp*4;e.S*=1.3;e.r*=1.3;e.sp*=0.85;e.xp*=3;}
   else if(kind==='savage'){e.dmg*=2.6;e.hp=e.maxHp=e.maxHp*1.3;e.xp*=3;}
   else if(kind==='packleader'){e.hp=e.maxHp=e.maxHp*2.4;e.xp*=4;e.S*=1.1;e.r*=1.1;e.et=rnd(1.5,3);}
-  else if(kind==='juggernaut'){e.hp=e.maxHp=e.maxHp*5;e.S*=1.45;e.r*=1.45;e.sp*=0.8;e.xp*=5;e.armor=Math.max(e.armor||0,0.25);e.dmg*=1.3;e.et=rnd(3,5);}
+  else if(kind==='juggernaut'){e.hp=e.maxHp=e.maxHp*5;e.S*=1.45;e.r*=1.45;e.sp*=0.8;e.xp*=5;e.armor=Math.max(e.armor||0,0.25);e.dmg*=1.15;e.et=rnd(3,5);}
   else if(kind==='hexer'){e.hp=e.maxHp=e.maxHp*2;e.xp*=4;e.et=rnd(2,4);}
   else{e.hp=e.maxHp=e.maxHp*2;e.xp*=6;e.sp*=1.1;}
   return e;
@@ -922,14 +922,14 @@ function spawnFormation(t,force){
   for(const q of pool){r-=q[1];if(r<=0){kind=q[0];break;}}
   if(force)kind=force;
   if(kind==='ring'){
-    const n=Math.min(44,14+Math.floor(t/22)),base=Math.random()*TAU;
+    const n=Math.min(40,12+Math.floor(t/30)),base=Math.random()*TAU;
     for(let i=0;i<n;i++)spawnEnemy(LVL().swarm,base+i/n*TAU,D*0.56);
   }else if(kind==='pack'){
     const k=pickType(t),n=Math.min(22,6+Math.floor(t/45)),a0=Math.random()*TAU,d0=D*0.58+Math.random()*60;
     if(ETYPES[k].mass||ETYPES[k].kind==='boss'){spawnFormation(t);return;}
-    for(let i=0;i<n;i++){const e=spawnEnemy(k,a0+rnd(-0.14,0.14),d0+rnd(0,70));e.sp*=1.25;}
+    for(let i=0;i<n;i++){const e=spawnEnemy(k,a0+rnd(-0.14,0.14),d0+rnd(0,70));e.sp*=1.15;}
   }else if(kind==='charge'){
-    const a=Math.floor(Math.random()*4)*Math.PI/2+rnd(-0.3,0.3),dx=Math.cos(a),dy=Math.sin(a),n=Math.min(30,8+Math.floor(t/70));
+    const a=Math.floor(Math.random()*4)*Math.PI/2+rnd(-0.3,0.3),dx=Math.cos(a),dy=Math.sin(a),n=Math.min(26,7+Math.floor(t/80));
     const dist=D*0.62,ck=g.lv===2?'ghost':'boar';
     for(let i=0;i<n;i++){
       const off=(i-(n-1)/2)*26,e=spawnEnemy(ck,0,1,0.35+t/700);
@@ -943,7 +943,7 @@ function spawnFormation(t,force){
   if(!force)g.amb.push(t+14);
 }
 const P2={
-  boarking:{t:'THE BOAR KING IS ENRAGED',f(e){spawnFormation(G.t,'charge');e.sp*=1.15;}},
+  boarking:{t:'THE BOAR KING IS ENRAGED',f(e){e.sp*=1.08;addSummon(e.x,e.y,{n:3,keys:['boar'],r:80,t:1.2,col:'#c9a070',hm:1+G.t/260});}},
   captain:{t:'THE CAPTAIN CALLS HIS ARCHERS',f(e){addSummon(e.x,e.y,{n:4,keys:['archer'],r:90,t:1.0,col:'#ff9a5a',hm:1+G.t/260});}},
   queen:{t:'THE SPIDER QUEEN SWARMS',f(e){addSummon(e.x,e.y,{n:6,keys:['spider'],r:80,t:1.0,col:'#c27aff',hm:1+G.t/260});}},
   hound:{t:'THE HOUNDS ARE LOOSED',f(e){addSummon(e.x,e.y,{n:5,keys:['wolf'],r:90,t:1.0,col:'#c9a070',hm:1+G.t/260});}},
@@ -1004,7 +1004,7 @@ function spawnLogic(dt){
   const cap=Math.min(300,20+t*0.4)*(g.mods.swarm?1.5:1);
   while(g.spawnAcc>=1){g.spawnAcc-=1;if(g.enemies.length<cap)spawnNormal(t);}
   if(t>=g.nextEvent&&!(g.boss&&!g.boss.dead)){g.nextEvent=t+110+Math.random()*50;const ek=pickEvent(t);if(ek)startEvent(ek);}
-  if(t>=g.nextSwarm){g.nextSwarm=t+(t<480?24+Math.random()*16:16+Math.random()*12);spawnFormation(t);}
+  if(t>=g.nextSwarm){g.nextSwarm=t+(t<480?30+Math.random()*16:18+Math.random()*12);spawnFormation(t);}
   while(g.amb.length&&t>=g.amb[0]){g.amb.shift();save.stats.frenzies++;}
   const sched=LVL().sched;
   if(g.bossIdx<sched.length){
@@ -1416,7 +1416,6 @@ function update(dt){
       }
     }
   }
-  if(g.frenzy>0){g.frenzy-=dt;if(g.frenzy<=0){g.frenzy=0;save.stats.frenzies++;g.banner={text:'FRENZY OVER',t:1.6,col:'#cfe9ff'};persist();}}
   if(p.shield>0)p.shield-=dt;
   if(p.fury>0){if(!p.furyOn){p.furyOn=1;p.dmgMul*=1.5;}p.fury-=dt;if(p.fury<=0){p.fury=0;p.furyOn=0;p.dmgMul/=1.5;}}
   if(p.haste>0){if(!p.hasteOn){p.hasteOn=1;p.cdMul*=0.65;}p.haste-=dt;if(p.haste<=0){p.haste=0;p.hasteOn=0;p.cdMul/=0.65;}}
@@ -1425,7 +1424,7 @@ function update(dt){
   updWeapons(dt);
 
   const en=g.enemies,far=Math.max(VW,VH)*0.85;
-  const sm=(0.5+0.55*Math.min(1,g.t/840)+Math.max(0,Math.min(0.25,(g.t-900)/2400)))*(g.frenzy>0?1.12:1)*(g.moon>0?1.22:1)*(g.shrine&&g.shrine.st===1?1.12:1);
+  const sm=(0.5+0.55*Math.min(1,g.t/840)+Math.max(0,Math.min(0.25,(g.t-900)/2400)))*(g.moon>0?1.22:1)*(g.shrine&&g.shrine.st===1?1.12:1);
   for(const e of en){
     if(e.dead)continue;
     curSrc=e.k;
@@ -1555,7 +1554,7 @@ function update(dt){
       e.pt-=dt;
       if(e.pst===0){if(e.pt<=0){e.pst=1;e.pt=e.p2?0.5:0.7;e.dx=dx/d;e.dy=dy/d;}}
       else if(e.pst===1){vx=0;vy=0;e.flash=0.05;if(e.pt<=0){e.pst=2;e.pt=0.8;sfx('dash',180,0.3,'sawtooth',0.07,-100);}}
-      else{vx=e.dx*e.sp*smE*4.4;vy=e.dy*e.sp*smE*4.4;if(e.pt<=0){e.pst=0;e.pt=e.p2?2.2:3.2;g.shake=Math.max(g.shake,5);if(ai==='gknight'){const o=Math.random()*TAU,gn=e.p2?12:8;for(let i=0;i<gn;i++)eShot(e.x,e.y,o+i/gn*TAU,140,e.dmg*0.45,'#e4dcc0',6);}else if(ai==='boarking'&&e.p2){const o=Math.random()*TAU;for(let i=0;i<10;i++)eShot(e.x,e.y,o+i/10*TAU,135,e.dmg*0.4,'#c9a070',6);}}}
+      else{vx=e.dx*e.sp*smE*4.4;vy=e.dy*e.sp*smE*4.4;if(e.pt<=0){e.pst=0;e.pt=e.p2?2.7:3.2;g.shake=Math.max(g.shake,5);if(ai==='gknight'){const o=Math.random()*TAU,gn=e.p2?12:8;for(let i=0;i<gn;i++)eShot(e.x,e.y,o+i/gn*TAU,140,e.dmg*0.45,'#e4dcc0',6);}else if(ai==='boarking'&&e.p2){const o=Math.random()*TAU;for(let i=0;i<7;i++)eShot(e.x,e.y,o+i/7*TAU,125,e.dmg*0.32,'#c9a070',6);}}}
     }else if(ai==='stag'){
       e.sh-=dt;
       if(e.sh<=0){e.sh=e.p2?2.2:3;const o=Math.random()*TAU,sn=e.p2?14:10;for(let i=0;i<sn;i++)eShot(e.x,e.y,o+i/sn*TAU,120,e.dmg*0.5,'#8ee8ff',6);sfx('shoot',500,0.2,'sine',0.05,-200);}

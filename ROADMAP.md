@@ -172,3 +172,7 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 - New weapon Hunter's Snare (evolves to Iron Maw): lays steel traps that damage and root foes; bosses are only slowed. Unlocked by defeating 40 Poachers.
 - New passives: Wolf Fang (kills give a short speed boost; unlock: 120 wolves) and Hunter's Mark (+12% damage to elites and bosses; unlock: 25 elites).
 - Prismatic achievement now needs all 7 elite kinds.
+
+## Batch 27 (v0.52) refinement
+- Sim check vs v0.47: new content made 5-6 minute deaths more common (Boar King phase 2 plus formations). Eased: ring 12+t/30 (cap 40), pack rush speed x1.15, charge line 7+t/80 (cap 26), first formation at 38s then every 30-46s before 8 min, behavioural elites from 5:30, Juggernaut damage x1.15, Boar King phase 2 now summons 3 boars instead of a charge line, slower charge cycle, 7 weaker stone shots.
+- Removed dead frenzy code; redrew the Wolf Fang icon.
