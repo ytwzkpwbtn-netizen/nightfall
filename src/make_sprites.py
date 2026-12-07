@@ -860,6 +860,8 @@ icon('paw', dict(p='#ff8a78', d='#a84036'), [
 "..pdpd.."])
 import evo_icons
 evo_icons.add_all(add)
+import tier_icons
+tier_icons.add_all(add)
 sys.path.insert(0, SRC)
 import chunky, env3, env4
 for _k, _v in chunky.build_all().items():

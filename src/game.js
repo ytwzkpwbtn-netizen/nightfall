@@ -1,4 +1,4 @@
-const VERSION='0.64';
+const VERSION='0.65';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -73,30 +73,40 @@ const fmtV=v=>(Math.round(v*10)/10).toString();
 
 /* ================= CONTENT ================= */
 const WDEF={
-  bow:{name:'Hunting Bow',icon:'bow',max:7,evos:['stormbow','skyfall'],unl:null,
+  bow:{name:'Hunting Bow',tn:['Short Bow','Longbow','War Bow'],icon:'bow',max:7,evos:['stormbow','skyfall'],unl:null,
     lv:['Fires at the nearest foe','More damage','More damage, fires slightly faster','+1 arrow','More damage','More damage, fires slightly faster','Arrows pierce 1 foe']},
-  axe:{name:'Throwing Axes',icon:'axe',max:7,evos:['hatchets'],unl:'weapon:axe',
+  axe:{name:'Throwing Axes',tn:["Woodsman's Axe",'Throwing Axes','Battle Axes'],icon:'axe',max:7,evos:['hatchets'],unl:'weapon:axe',
     lv:['Hurls an axe at a random foe','More damage','Throws slightly faster','+1 axe','Throws slightly faster','More damage','Axes set foes ablaze']},
-  thorn:{name:'Thornfield',icon:'thorn',max:7,evos:['briar'],unl:'weapon:thorn',
+  thorn:{name:'Thornfield',tn:['Thorn Seeds','Thornfield','Bramble Thicket'],icon:'thorn',max:7,evos:['briar'],unl:'weapon:thorn',
     lv:['Thorns slow and hurt foes','Bigger patch','More damage','+1 patch','Lasts longer','Bigger and meaner','Patches burst into thorns when they fade']},
-  wisp:{name:'Wisp Guard',icon:'wisp',max:7,evos:['choir'],unl:'weapon:wisp',
+  wisp:{name:'Wisp Guard',tn:['Lone Wisps','Wisp Guard','Wisp Host'],icon:'wisp',max:7,evos:['choir'],unl:'weapon:wisp',
     lv:['Wisps orbit around you','Burn harder','Wider orbit','+1 wisp','Burn harder','Faster orbit','Wisps shoot down enemy projectiles']},
-  lantern:{name:'Ember Lantern',icon:'lantern',max:7,evos:['sunbeacon'],unl:'weapon:lantern',
+  lantern:{name:'Ember Lantern',tn:['Tin Lantern','Ember Lantern','Blaze Lantern'],icon:'lantern',max:7,evos:['sunbeacon'],unl:'weapon:lantern',
     lv:['Pulses of fire burst around you','Pulses slightly faster','Wider pulse','Pulses ignite foes','More damage','Wider and hotter','A second, echoing pulse']},
-  crescent:{name:'Crescent Blades',icon:'moon',max:7,evos:['moonstorm'],unl:'weapon:crescent',
+  crescent:{name:'Crescent Blades',tn:['Sickle Blade','Crescent Blades','Lunar Blades'],icon:'moon',max:7,evos:['moonstorm'],unl:'weapon:crescent',
     lv:['A moon blade seeks foes and bounces','Bounces more','More damage','+1 blade','Bounces more','More damage','Blades return to you after bouncing']},
-  firefly:{name:'Firefly Swarm',icon:'firefly',max:7,evos:['lightswarm'],unl:'weapon:firefly',
+  firefly:{name:'Firefly Swarm',tn:['Glow Jar','Firefly Swarm','Ember Swarm'],icon:'firefly',max:7,evos:['lightswarm'],unl:'weapon:firefly',
     lv:['Fireflies seek out foes and burn them','More damage','Releases slightly faster','+2 fireflies','More damage','Releases slightly faster','Fireflies burst on impact']},
-  spore:{name:'Spore Cloud',icon:'spore',max:7,evos:['plaguebloom'],unl:'weapon:spore',
+  spore:{name:'Spore Cloud',tn:['Puffball','Spore Cloud','Toxic Cloud'],icon:'spore',max:7,evos:['plaguebloom'],unl:'weapon:spore',
     lv:['A toxic cloud surrounds you','Bigger cloud','More damage','Foes stay poisoned after leaving','Bigger cloud','More damage','Dying foes spread poison to their neighbours']},
-  flask:{name:'Bog Flask',icon:'flask',max:7,evos:['tarpit'],unl:'weapon:flask',
+  flask:{name:'Bog Flask',tn:['Clay Flask','Bog Flask','Brimstone Flask'],icon:'flask',max:7,evos:['tarpit'],unl:'weapon:flask',
     lv:['Lobs a flask that splashes foes and slows them','More damage','Lobs slightly faster','+1 flask','Bigger splash','More damage','Puddles slow foes to a crawl']},
-  storm:{name:'Storm Charm',icon:'storm',max:7,evos:['tempest'],unl:'weapon:storm',
+  storm:{name:'Storm Charm',tn:['Static Charm','Storm Charm','Thunder Charm'],icon:'storm',max:7,evos:['tempest'],unl:'weapon:storm',
     lv:['Lightning strikes a random foe','Strikes slightly faster','More damage','+1 strike','Wider blasts','More damage','Lightning chains to a nearby foe']},
-  snare:{name:"Hunter's Snare",icon:'snare',max:7,evos:['ironmaw'],unl:'weapon:snare',
-    lv:['Lays steel traps that bite and hold foes fast','More damage','Lays traps slightly faster','+1 trap','Bigger jaws','More damage','Traps snap again after a short while']}
+  snare:{name:"Hunter's Snare",tn:['Rope Snare',"Hunter's Snare",'Bear Trap'],icon:'snare',max:7,evos:['ironmaw'],unl:'weapon:snare',
+    lv:['Lays steel traps that bite and hold foes fast','More damage','Lays traps slightly faster','+1 trap','Bigger jaws','More damage','Traps snap again after a short while']},
+  // simple starter weapons: weak on their own, there to be paired up
+  spear:{name:'Spear',tn:['Wooden Spear','Iron Spear','Steel Spear'],icon:'spear',max:7,evos:['impaler'],unl:null,
+    lv:['Throws a spear in a straight line that pierces 2 foes','More damage','Throws slightly faster','+1 spear','Pierces 3 foes','More damage','Spears pierce 5 foes']},
+  knife:{name:'Knives',tn:['Rusty Knife','Throwing Knives',"Assassin's Knives"],icon:'knife',max:7,evos:['bladestorm'],unl:null,
+    lv:['Quickly throws a knife the way you are facing','More damage','Throws slightly faster','+1 knife','Throws slightly faster','More damage','+1 knife, knives pierce a foe']},
+  sling:{name:'Sling',tn:['Leather Sling',"Shepherd's Sling",'War Sling'],icon:'sling',max:7,evos:['meteor'],unl:null,
+    lv:['Slings a stone that knocks foes back hard','More damage','Slings slightly faster','+1 stone','More damage','Heavier knockback','Stones ricochet to a second foe']}
 };
 const EVO={
+  impaler:{base:'spear',icon:'impaler',name:'Impaler',max:4,desc:'Volleys of huge lances that skewer everything in their path'},
+  bladestorm:{base:'knife',icon:'bladestorm',name:'Bladestorm',max:4,desc:'Streams of knives, with a full ring every few throws'},
+  meteor:{base:'sling',icon:'meteor',name:'Meteor Sling',max:4,desc:'Blazing stones that explode on impact'},
   stormbow:{base:'bow',icon:'stormbow',name:'Stormbow',max:4,desc:'A fan of fast piercing arrows'},
   skyfall:{base:'bow',icon:'skyfall',name:'Skyfall',max:4,desc:'Arrow storms and rings of arrows'},
   hatchets:{base:'axe',icon:'hatchets',name:'Whirling Hatchets',max:4,desc:'Huge flaming axes that return to you'},
@@ -112,6 +122,12 @@ const EVO={
 };
 const evoLv=(e,i)=>i===0?EVO[e].desc:['','More damage','Faster and stronger','Peak power'][i];
 const ST={
+  spear:{n:[1,1,1,2,2,2,2],cd:[1.5,1.45,1.35,1.3,1.25,1.15,1.1],dmg:[8,10,11,12,13,15,17],pierce:[2,2,2,2,3,3,5],spd:330},
+  impaler:{n:[3,3,4,4],cd:[1.05,1.0,.95,.9],dmg:[30,34,40,46],pierce:[99,99,99,99],spd:380},
+  knife:{n:[1,1,1,2,2,2,3],cd:[.8,.76,.7,.68,.62,.6,.56],dmg:[5,6,6,7,7,8,9],pierce:[0,0,0,0,0,0,1],spd:470},
+  bladestorm:{n:[4,4,5,6],cd:[.5,.46,.42,.38],dmg:[16,18,21,24],pierce:[1,1,2,2],spd:500,ring:[8,10,12,14]},
+  sling:{n:[1,1,1,2,2,2,2],cd:[1.7,1.65,1.55,1.5,1.45,1.4,1.35],dmg:[11,13,14,15,17,18,20],kb:[220,220,220,220,220,300,300],rico:[0,0,0,0,0,0,1],spd:360},
+  meteor:{n:[2,2,3,3],cd:[1.15,1.05,1.0,.9],dmg:[34,40,46,54],kb:[260,260,280,300],rico:[1,1,1,2],spd:380,blast:[52,56,60,66]},
   bow:{n:[1,1,1,2,2,2,2],cd:[1.0,.9,.82,.8,.72,.65,.6],dmg:[10,13,16,17,20,23,26],pierce:[0,0,0,0,0,0,1],spd:420,spread:.2},
   stormbow:{n:[4,5,6,7],cd:[.6,.55,.5,.45],dmg:[26,30,34,40],pierce:[3,3,4,4],spd:480,spread:.16},
   skyfall:{n:[5,6,7,8],cd:[.55,.5,.45,.4],dmg:[36,42,48,56],pierce:[4,4,5,5],spd:480,spread:.22,ring:[8,10,12,14],ringcd:[2.2,2,1.8,1.6]},
@@ -147,7 +163,7 @@ const ST={
     if(s.dmg)s.dmg=s.dmg.map((d,i)=>Math.round(d*(base/c0)*Math.pow((s.cd[i]/s.cd[0])/(old[i]/c0),0.4)));
   }
   // solo-weapon sim pass: crescent, firefly and snare carried runs alone; storm was too weak alone
-  const adj={crescent:0.8,firefly:0.95,snare:0.9,storm:1.1};
+  const adj={crescent:0.8,firefly:0.95,snare:0.9,storm:1.1,knife:1.15,sling:1.12};
   for(const k in adj)for(const j in ST)if(j===k||(EVO[j]&&EVO[j].base===k))ST[j].dmg=ST[j].dmg.map(d=>Math.max(1,Math.round(d*adj[k])));
 })();
 /* Relics: rare treasure-chest finds. Odd, run-long effects that passives don't cover. w = draw weight */
@@ -722,7 +738,11 @@ function wst(w){
   }
   return o;
 }
-const wName=w=>w.stage===0?WDEF[w.id].name:EVO[wkey(w)].name;
+const wTier=lvl=>lvl>=7?2:lvl>=4?1:0;
+const tIcon=(id,lvl)=>{const b=WDEF[id].icon,t=wTier(lvl);return t?b+(t+1):b;};
+const tName=(id,lvl)=>{const d=WDEF[id];return d.tn?d.tn[wTier(lvl)]:d.name;};
+const wName=w=>w.stage===0?tName(w.id,w.lvl):EVO[wkey(w)].name;
+const wIcon=w=>w.stage===0?tIcon(w.id,w.lvl):EVO[wkey(w)].icon;
 function openLevelUp(){
   const g=G;g.pending--;
   const pool=[],wc=Object.keys(g.weapons).length,pc=Object.keys(g.passives).length;
@@ -793,6 +813,7 @@ function applyReward(o){
   if(o.kind==='w'){
     const w=g.weapons[o.key];
     if(w)w.lvl++;else{g.weapons[o.key]={id:o.key,stage:0,lvl:1,t:0.3,a:0};markSeen('w',o.key);}
+    {const w3=g.weapons[o.key];if(w3.stage===0&&(w3.lvl===4||w3.lvl===7)){for(let i=0;i<3;i++)g.fx.push({k:'ring',x:p.x,y:p.y,r0:6,r1:60+i*40,t:0.4+i*0.12,max:0.4+i*0.12,c:i%2?'#ffd34d':'#ffffff',w:3-i*0.6});for(let i=0;i<16;i++){const a=Math.random()*TAU,sp=rnd(50,150);g.parts.push({x:p.x,y:p.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-40,gy:120,t:0.7,max:0.7,c:i%2?'#ffd34d':'#fff6c8',r:rnd(1.5,2.8)});}sfx('evo2',523,0.25,'triangle',0.07,260);setTimeout(()=>sfx('evo2',784,0.3,'triangle',0.07,200),120);}}
     const w2=g.weapons[o.key];if(w2.stage===0&&w2.lvl>=WDEF[o.key].max)g.run.maxed=true;
   }else if(o.kind==='p'){g.passives[o.key]=o.lvl;PASS[o.key].apply(p);markSeen('p',o.key);}
   else if(o.kind==='evo'){
@@ -1309,7 +1330,7 @@ function updBow(w,dt){
       const base=Math.atan2(t.y-p.y,t.x-p.x);
       for(let i=0;i<s.n;i++){
         const a=base+(i-(s.n-1)/2)*s.spread;
-        g.proj.push({k:'arrow',ev:w.stage>0?wkey(w):null,x:p.x,y:p.y,vx:Math.cos(a)*s.spd,vy:Math.sin(a)*s.spd,dmg:s.dmg*p.dmgMul,pierce:s.pierce,life:1.2,hit:[],r:6,ang:a});
+        g.proj.push({k:'arrow',tr:w.stage>0?0:wTier(w.lvl),ev:w.stage>0?wkey(w):null,x:p.x,y:p.y,vx:Math.cos(a)*s.spd,vy:Math.sin(a)*s.spd,dmg:s.dmg*p.dmgMul,pierce:s.pierce,life:1.2,hit:[],r:6,ang:a});
       }
       w.t=s.cd*p.cdMul;sfx('bolt',620,0.08,'sine',0.04,-300);
     }
@@ -1326,6 +1347,33 @@ function updBow(w,dt){
     }
   }
 }
+function updSpear(w,dt){
+  const g=G,p=g.p,s=wst(w);
+  w.t-=dt;if(w.t>0)return;
+  const t=nearest(p.x,p.y,420);if(!t){w.t=0.15;return;}
+  const a=Math.atan2(t.y-p.y,t.x-p.x),nx=-Math.sin(a),ny=Math.cos(a),ev=w.stage>0;
+  for(let i=0;i<s.n;i++){const off=(i-(s.n-1)/2)*(ev?22:16);
+    g.proj.push({k:'arrow',sk:'spear',tr:ev?3:wTier(w.lvl),x:p.x+nx*off,y:p.y+ny*off,vx:Math.cos(a)*s.spd,vy:Math.sin(a)*s.spd,dmg:s.dmg*p.dmgMul,pierce:s.pierce,life:ev?1.6:1.35,hit:[],r:ev?11:7,ang:a,kb:ev?140:100});}
+  w.t=s.cd*p.cdMul;sfx('dash',300,0.1,'triangle',0.04,-120);
+}
+function updKnife(w,dt){
+  const g=G,p=g.p,s=wst(w),ev=w.stage>0;
+  w.t-=dt;if(w.t>0)return;
+  const dx=p.ldx!==undefined?p.ldx:p.face,dy=p.ldy||0,a=Math.atan2(dy,dx);
+  for(let i=0;i<s.n;i++){const aa=a+(i-(s.n-1)/2)*0.13+rnd(-0.04,0.04);
+    g.proj.push({k:'arrow',sk:'knife',tr:ev?3:wTier(w.lvl),x:p.x,y:p.y-2,vx:Math.cos(aa)*s.spd,vy:Math.sin(aa)*s.spd,dmg:s.dmg*p.dmgMul,pierce:s.pierce,life:0.75,hit:[],r:5,ang:aa,kb:40});}
+  if(s.ring){w.rc=(w.rc||0)+1;if(w.rc>=4){w.rc=0;const o=Math.random()*TAU;for(let i=0;i<s.ring;i++){const aa=o+i/s.ring*TAU;g.proj.push({k:'arrow',sk:'knife',tr:3,x:p.x,y:p.y-2,vx:Math.cos(aa)*s.spd*0.85,vy:Math.sin(aa)*s.spd*0.85,dmg:s.dmg*p.dmgMul,pierce:s.pierce,life:0.7,hit:[],r:5,ang:aa,kb:40});}}}
+  w.t=s.cd*p.cdMul;sfx('dash',700,0.05,'square',0.025,-200);
+}
+function updSling(w,dt){
+  const g=G,p=g.p,s=wst(w),ev=w.stage>0;
+  w.t-=dt;if(w.t>0)return;
+  const t=nearest(p.x,p.y,400);if(!t){w.t=0.15;return;}
+  const base=Math.atan2(t.y-p.y,t.x-p.x);
+  for(let i=0;i<s.n;i++){const a=base+(i-(s.n-1)/2)*0.22;
+    g.proj.push({k:'arrow',sk:'stone',tr:ev?3:wTier(w.lvl),x:p.x,y:p.y,vx:Math.cos(a)*s.spd,vy:Math.sin(a)*s.spd,dmg:s.dmg*p.dmgMul,pierce:0,rico:s.rico||0,blast:s.blast||0,life:1.1,hit:[],r:ev?8:6,ang:a,kb:s.kb,spin:0});}
+  w.t=s.cd*p.cdMul;sfx('lob',200,0.1,'sine',0.05,-60);
+}
 function updAxe(w,dt){
   const g=G,p=g.p;
   w.t-=dt;if(w.t>0)return;
@@ -1334,7 +1382,7 @@ function updAxe(w,dt){
   for(let i=0;i<s.n;i++){
     const t=near[Math.floor(Math.random()*near.length)];
     const a=Math.atan2(t.y-p.y,t.x-p.x)+rnd(-0.12,0.12),sp=s.boom?320:280;
-    g.proj.push({k:s.boom?'hatchet':'axe',x:p.x,y:p.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,dmg:s.dmg*p.dmgMul,
+    g.proj.push({k:s.boom?'hatchet':'axe',tr:w.stage>0?0:wTier(w.lvl),x:p.x,y:p.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,dmg:s.dmg*p.dmgMul,
       life:s.boom?2.2:1.0,age:0,r:s.boom?16:11,hitMap:new Map(),boom:!!s.boom,burn:!!s.burn,out:0.55,spin:Math.random()*TAU});
   }
   w.t=s.cd*p.cdMul;sfx('axe',260,0.12,'square',0.04,-120);
@@ -1530,7 +1578,7 @@ function wispPos(w,i){
 function updWeapons(dt){
   for(const k in G.weapons){
     const w=G.weapons[k];curW=k;
-    if(k==='bow')updBow(w,dt);else if(k==='axe')updAxe(w,dt);else if(k==='thorn')updThorn(w,dt);else if(k==='flask')updFlask(w,dt);else if(k==='wisp')updWisp(w,dt);else if(k==='lantern')updLantern(w,dt);else if(k==='crescent')updCrescent(w,dt);else if(k==='storm')updStorm(w,dt);else if(k==='snare')updSnare(w,dt);else if(k==='firefly')updFirefly(w,dt);else if(k==='spore')updSpore(w,dt);
+    if(k==='bow')updBow(w,dt);else if(k==='spear')updSpear(w,dt);else if(k==='knife')updKnife(w,dt);else if(k==='sling')updSling(w,dt);else if(k==='axe')updAxe(w,dt);else if(k==='thorn')updThorn(w,dt);else if(k==='flask')updFlask(w,dt);else if(k==='wisp')updWisp(w,dt);else if(k==='lantern')updLantern(w,dt);else if(k==='crescent')updCrescent(w,dt);else if(k==='storm')updStorm(w,dt);else if(k==='snare')updSnare(w,dt);else if(k==='firefly')updFirefly(w,dt);else if(k==='spore')updSpore(w,dt);
   }
   curW='';
 }
@@ -1547,6 +1595,7 @@ function update(dt){
   const mv=moveVec();
   const msp=(g.zSlow||1)*(p.rootT>0?0:(p.slowT>0?0.5:1))*(p.rush>0?1+0.1*(p.fang||0):1);if(p.rush>0)p.rush-=dt;if(p.slowT>0)p.slowT-=dt;if(p.rootT>0)p.rootT-=dt;
   p.x+=mv.x*p.speed*msp*dt;p.y+=mv.y*p.speed*msp*dt;
+  {const ml=Math.hypot(mv.x,mv.y);if(ml>0.2){p.ldx=mv.x/ml;p.ldy=mv.y/ml;}}
   p.moving=(Math.abs(mv.x)+Math.abs(mv.y)>0.05)?1:0;
   if(mv.x>0.1)p.face=1;else if(mv.x<-0.1)p.face=-1;
   if(p.moving||g.t<60)g.still=0;else g.still+=dt;
@@ -1802,7 +1851,10 @@ function update(dt){
       if(dx*dx+dy*dy>=rr*rr)continue;
       if(pr.k==='arrow'){
         if(pr.hit.indexOf(e)>=0)continue;
-        hurt(e,pr.dmg,pr.vx/420,pr.vy/420,90);pr.hit.push(e);
+        const sp0=Math.hypot(pr.vx,pr.vy)||1;hurt(e,pr.dmg,pr.vx/sp0,pr.vy/sp0,pr.kb||90);pr.hit.push(e);
+        if(pr.blast){const bx=pr.x,by=pr.y;for(const o of en){if(o.dead||o===e)continue;const ox=o.x-bx,oy=o.y-by,od=Math.hypot(ox,oy)||1;if(od<pr.blast+o.r)hurt(o,pr.dmg*0.6,ox/od,oy/od,140);}
+          g.fx.push({k:'disc',x:bx,y:by,r:pr.blast,t:0.3,max:0.3,c:'#ff8a3a'});g.fx.push({k:'ring',x:bx,y:by,r0:pr.blast*0.3,r1:pr.blast,t:0.3,max:0.3,c:'#ffd34d',w:3});}
+        if(pr.rico>0){pr.rico--;const nx=nearestE(pr.x,pr.y,220,pr.hit);if(nx){const a=Math.atan2(nx.y-pr.y,nx.x-pr.x);pr.vx=Math.cos(a)*sp0;pr.vy=Math.sin(a)*sp0;pr.ang=a;pr.life=Math.max(pr.life,0.6);continue;}}
         if(pr.pierce<=0)pr.life=0;else pr.pierce--;
       }else if(pr.k==='fly'){
         hurt(e,pr.dmg,pr.vx/260,pr.vy/260,60);pr.life=0;
@@ -2596,16 +2648,46 @@ function renderWorld(){
   for(const pr of g.proj){
     if(pr.k==='arrow'){
       ctx.save();ctx.translate(pr.x,pr.y);ctx.rotate(pr.ang);
-      const evc=pr.ev==='stormbow'?'127,224,255':pr.ev==='skyfall'?'255,211,77':'255,240,190';
-      const tg=ctx.createLinearGradient(-34,0,-10,0);tg.addColorStop(0,'rgba('+evc+',0)');tg.addColorStop(1,'rgba('+evc+','+(pr.ev?0.7:0.35)+')');
-      ctx.fillStyle=tg;ctx.fillRect(-34,pr.ev?-2:-1,24,pr.ev?4:2);
-      ctx.fillStyle='#8a5a2b';ctx.fillRect(-10,-1,17,2);                 // shaft
-      ctx.fillStyle='#c99a5a';ctx.fillRect(-10,-1,17,1);                 // shaft highlight
-      ctx.fillStyle=pr.ev==='stormbow'?'#bff2ff':pr.ev==='skyfall'?'#ffe58a':'#e8eef2';ctx.beginPath();ctx.moveTo(6,-3);ctx.lineTo(12,0);ctx.lineTo(6,3);ctx.closePath();ctx.fill();  // head
-      ctx.fillStyle='#9aa6b0';ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(12,0);ctx.lineTo(6,3);ctx.closePath();ctx.fill();
-      ctx.fillStyle='#f4efe0';ctx.beginPath();ctx.moveTo(-10,-1);ctx.lineTo(-14,-4);ctx.lineTo(-8,-4);ctx.lineTo(-5,-1);ctx.closePath();ctx.fill();  // fletching
+      const tr=pr.tr||0;
+      if(pr.sk==='spear'){
+        const L=tr===3?44:30,sh=['#9a6a3a','#7a4a22','#3a2a1e','#d8b060'][tr],hd=['#e8c890','#9aa4b4','#e8eef6','#ffffff'][tr];
+        if(tr===3){ctx.fillStyle='rgba(127,224,255,0.25)';ctx.fillRect(-L-14,-3,L+14,6);}
+        ctx.fillStyle=sh;ctx.fillRect(-L+8,-1.5,L,3);ctx.fillStyle='rgba(255,255,255,0.25)';ctx.fillRect(-L+8,-1.5,L,1);
+        if(tr===2||tr===3){ctx.fillStyle='#ffd34d';ctx.fillRect(4,-2,3,4);}
+        if(tr===2){ctx.fillStyle='#c03a30';ctx.fillRect(2,1,3,5);}
+        const hl=tr===0?6:tr===3?13:9,hw=tr===0?2.5:tr===3?5:4;
+        ctx.fillStyle=hd;ctx.beginPath();ctx.moveTo(8,-hw);ctx.lineTo(8+hl,0);ctx.lineTo(8,hw);ctx.closePath();ctx.fill();
+        ctx.fillStyle='rgba(0,0,0,0.25)';ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(8+hl,0);ctx.lineTo(8,hw);ctx.closePath();ctx.fill();
+        ctx.restore();continue;
+      }
+      if(pr.sk==='knife'){
+        const bl=['#a89078','#dfe6ee','#4a5060','#e8f6ff'][tr],hn=['#5a3a1e','#5a3a1e','#20222a','#ffd34d'][tr];
+        if(tr>=2){ctx.fillStyle=tr===3?'rgba(127,224,255,0.3)':'rgba(140,60,180,0.3)';ctx.fillRect(-16,-1.5,12,3);}
+        ctx.fillStyle=hn;ctx.fillRect(-6,-1.5,5,3);ctx.fillStyle=tr>=2?'#ffd34d':'#8a6a4a';ctx.fillRect(-1,-3,2,6);
+        ctx.fillStyle=bl;ctx.beginPath();ctx.moveTo(1,-2.2);ctx.lineTo(9,0);ctx.lineTo(1,2.2);ctx.closePath();ctx.fill();
+        ctx.restore();continue;
+      }
+      if(pr.sk==='stone'){
+        ctx.rotate(-pr.ang);pr.spin=(pr.spin||0)+0.3;
+        const r=pr.r*0.9,c1=['#8a8a94','#9a9aa8','#4a4e5a','#5a4a4a'][tr],c2=['#c8c8d0','#e0e0e8','#9aa4b4','#ffb040'][tr];
+        if(tr===3){ctx.fillStyle='rgba(255,140,50,0.3)';ctx.beginPath();ctx.arc(-pr.vx*0.03,-pr.vy*0.03,r*1.9,0,TAU);ctx.fill();ctx.fillStyle='#ff6a2a';ctx.beginPath();ctx.arc(-pr.vx*0.02,-pr.vy*0.02,r*1.3,0,TAU);ctx.fill();}
+        ctx.fillStyle=c1;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();
+        ctx.fillStyle=c2;ctx.fillRect(Math.round(Math.cos(pr.spin)*r*0.4)-1,Math.round(Math.sin(pr.spin)*r*0.4)-1,2.5,2.5);
+        if(tr===2){ctx.strokeStyle='#2a2a32';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.stroke();}
+        ctx.restore();continue;
+      }
+      const evc=pr.ev==='stormbow'?'127,224,255':pr.ev==='skyfall'?'255,211,77':tr===2?'255,190,120':'255,240,190';
+      const tg=ctx.createLinearGradient(-34,0,-10,0);tg.addColorStop(0,'rgba('+evc+',0)');tg.addColorStop(1,'rgba('+evc+','+(pr.ev?0.7:0.35+tr*0.1)+')');
+      ctx.fillStyle=tg;ctx.fillRect(-34,pr.ev?-2:-1,24,pr.ev||tr===2?4:2);
+      const sl=tr>=1&&!pr.ev?20:17;
+      ctx.fillStyle=tr===2&&!pr.ev?'#5a1e22':tr===1&&!pr.ev?'#6a4220':'#8a5a2b';ctx.fillRect(-10,-1,sl,2);
+      ctx.fillStyle='#c99a5a';ctx.fillRect(-10,-1,sl,1);
+      const hx=sl-10;
+      ctx.fillStyle=pr.ev==='stormbow'?'#bff2ff':pr.ev==='skyfall'?'#ffe58a':tr===2?'#ffd34d':tr===1?'#f4f8fc':'#e8eef2';ctx.beginPath();ctx.moveTo(hx,-3);ctx.lineTo(hx+6+(tr&&!pr.ev?2:0),0);ctx.lineTo(hx,3);ctx.closePath();ctx.fill();
+      ctx.fillStyle=tr===2&&!pr.ev?'#c89a2a':'#9aa6b0';ctx.beginPath();ctx.moveTo(hx,0);ctx.lineTo(hx+6+(tr&&!pr.ev?2:0),0);ctx.lineTo(hx,3);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#f4efe0';ctx.beginPath();ctx.moveTo(-10,-1);ctx.lineTo(-14,-4);ctx.lineTo(-8,-4);ctx.lineTo(-5,-1);ctx.closePath();ctx.fill();
       ctx.beginPath();ctx.moveTo(-10,1);ctx.lineTo(-14,4);ctx.lineTo(-8,4);ctx.lineTo(-5,1);ctx.closePath();ctx.fill();
-      ctx.fillStyle='#d8483c';ctx.fillRect(-12,-3,2,1);ctx.fillRect(-12,2,2,1);
+      ctx.fillStyle=tr===2&&!pr.ev?'#ffd34d':tr===1&&!pr.ev?'#3a6ab0':'#d8483c';ctx.fillRect(-12,-3,2,1);ctx.fillRect(-12,2,2,1);
       ctx.restore();
     }else if(pr.k==='fly'){
       const fl=Math.sin(g.t*30+pr.ph)>0;
@@ -2623,7 +2705,7 @@ function renderWorld(){
     }else{
       ctx.save();ctx.translate(pr.x,pr.y);ctx.rotate(pr.spin);
       if(pr.k==='hatchet'){ctx.fillStyle='rgba(255,170,60,0.28)';ctx.beginPath();ctx.arc(0,0,17,0,TAU);ctx.fill();drawPix('ic_hatchets',0,0,0,32,false,false);}
-      else drawPix('ic_axe',0,0,0,16,false,false);
+      else drawPix('ic_axe'+(pr.tr?pr.tr+1:''),0,0,0,pr.tr?18:16,false,false);
       ctx.restore();
     }
   }
@@ -2741,7 +2823,7 @@ function renderHUD(){
   for(const k in g.weapons){
     const w=g.weapons[k],r=15*U;
     pdisc(ix,cyw,r+pp,'#0a0812');pdisc(ix,cyw,r,w.stage>0?'#c99a38':'#4a4580');pdisc(ix,cyw,r*0.82,'#1b1830');
-    icon(w.stage>0?wkey(w):WDEF[k].icon,ix,cyw,19*U);
+    icon(wIcon(w),ix,cyw,19*U);
     otxt(String(w.lvl),ix+r*0.8,cyw+r*0.75,7.5*U,'#ffd34d','center');ix+=r*2+6*U;
   }
   ix+=2*U;
@@ -3192,7 +3274,7 @@ function renderLevels(){
     const sws=startWeapons();
     if(sws.length>1){
       const wy=my+r+62*U,wr=Math.min(16*U,(sw-40*U)/sws.length/2-3*U);
-      ink('Starting weapon  -  '+WDEF[sws.includes(save.startW)?save.startW:'bow'].name,ix,wy-wr-12*U,12*U,'#8a6a46','left',sw-40*U);
+      ink('Starting weapon  -  '+tName(sws.includes(save.startW)?save.startW:'bow',1),ix,wy-wr-12*U,12*U,'#8a6a46','left',sw-40*U);
       sws.forEach((k,i)=>{
         const cx3=ix+wr+i*(wr*2+6*U),on=(sws.includes(save.startW)?save.startW:'bow')===k,bob=on?Math.sin(menuT*3+i)*1.2*U:0;
         buttons.push({x:cx3-wr-3*U,y:wy-wr-4*U,w:wr*2+6*U,h:wr*2+8*U,fn:()=>{save.startW=k;persist();},quiet:1,snd:'plank'});
@@ -3433,7 +3515,7 @@ function glossSections(){
   for(const k of wk)for(const e of WDEF[k].evos)ev.push(e);
   return[
     {title:'WEAPONS',items:wk.map(k=>({kind:'w',key:k,name:WDEF[k].name,icon:WDEF[k].icon,seenRun:!!save.seen.w[k],found:!!save.seen.w[k]||(!!WDEF[k].unl&&hasU(WDEF[k].unl)),ach:WDEF[k].unl?achFor(WDEF[k].unl):null,
-      lines:WDEF[k].lv.map((t,i)=>'Lv'+(i+1)+': '+t),free:!WDEF[k].unl}))},
+      lines:(WDEF[k].tn?['Forms: '+WDEF[k].tn.join(' > ')]:[]).concat(WDEF[k].lv.map((t,i)=>'Lv'+(i+1)+': '+t)),free:!WDEF[k].unl}))},
     {title:'WEAPON EVOLUTIONS',items:ev.map(k=>({kind:'w',key:k,name:EVO[k].name,icon:EVO[k].icon,seenRun:!!save.seen.w[k],found:!!save.seen.w[k]||(hasU('evo')&&(!!save.seen.w[EVO[k].base]||hasU(WDEF[EVO[k].base].unl||'evo'))),ach:achFor('evo'),lines:[EVO[k].desc,'Evolves from the '+WDEF[EVO[k].base].name+'.'],evo:true}))},
     {title:'PICKUPS',items:[
       ['coin','Coin','coin','Gold coins. Collect them for gold.'],['meat','Roast Meat','meat','Restores 25% of your health.'],['chest','Treasure Chest','chest','Dropped by bosses and elites. Pick 1 of 3 rewards.'],
@@ -3591,7 +3673,7 @@ function loadout(cx,y,sz,showStats){
       x+=sz+gp;
     }
   };
-  rowDraw(ws.map(k=>{const w=g.weapons[k];return{ico:w.stage>0?wkey(w):WDEF[k].icon,lv:w.lvl,max:w.lvl>=wmax(w),evo:w.stage>0};}),y,'WEAPONS');
+  rowDraw(ws.map(k=>{const w=g.weapons[k];return{ico:wIcon(w),lv:w.lvl,max:w.lvl>=wmax(w),evo:w.stage>0};}),y,'WEAPONS');
   rowDraw(ps.map(k=>({ico:PASS[k].icon,lv:g.passives[k],max:g.passives[k]>=pmax(k),evo:false})),y+sz+22*U,'PASSIVES');
 }
 function wrapF(s,maxW,px){
@@ -3611,7 +3693,7 @@ const CARDS={
 };
 function optInfo(o,g){
   let ico,name,desc,tag,tcol='#9fe8a8',th='norm',lvl=0;
-  if(o.kind==='w'){const d=WDEF[o.key],cw0=g.weapons[o.key],evd=cw0&&cw0.stage>0;ico=evd?wkey(cw0):d.icon;name=cw0?wName(cw0):d.name;desc=evd?evoLv(wkey(cw0),o.lvl-1):(d.lv[o.lvl-1]||'Stronger');const maj=!evd&&(o.lvl===4||o.lvl===7);tag=o.lvl===1?'NEW WEAPON':maj?'MAJOR UPGRADE':'LEVEL '+o.lvl;tcol='#ffd34d';if(o.lvl===1||maj)th='newc';lvl=o.lvl;}
+  if(o.kind==='w'){const d=WDEF[o.key],cw0=g.weapons[o.key],evd=cw0&&cw0.stage>0;ico=evd?EVO[wkey(cw0)].icon:tIcon(o.key,o.lvl);name=evd?wName(cw0):tName(o.key,o.lvl);desc=evd?evoLv(wkey(cw0),o.lvl-1):(d.lv[o.lvl-1]||'Stronger');const maj=!evd&&(o.lvl===4||o.lvl===7);tag=o.lvl===1?'NEW WEAPON':maj?'NEW FORM':'LEVEL '+o.lvl;tcol='#ffd34d';if(o.lvl===1||maj)th='newc';lvl=o.lvl;}
   else if(o.kind==='p'){const d=PASS[o.key];ico=d.icon;name=d.name;desc=d.desc;tag=o.lvl===1?'NEW':'LEVEL '+o.lvl;if(o.lvl===1)th='newc';lvl=o.lvl;}
   else if(o.kind==='evo'){const w=g.weapons[o.key];const ek=WDEF[o.key].evos[w.stage];ico=EVO[ek].icon;name=EVO[ek].name;desc=EVO[ek].desc;tag='EVOLUTION';tcol='#ffe58a';th='evo';}
   else if(o.kind==='relic'){const d=RELICS[o.id];ico=d.icon;name=d.name;desc=d.desc;tag='RELIC';tcol='#ff9ae0';th='evo';}

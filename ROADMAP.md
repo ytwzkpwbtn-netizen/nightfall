@@ -229,3 +229,9 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 - Map features, seeded per level (640px cells, ~60% occupied, none near spawn). Forest: bog (slows you and foes), thorn thicket (hurts you), campfire (heals), standing stones (+25% fire rate), fairy ring (+40% XP). Graveyard: cursed ground (slows), disturbed grave (ambush + loot), spirit brazier (heals), ritual circle (+25% fire rate).
 - Terminology: traits = shop (permanent); upgrades = in-run passives.
 - Magnetism trait 8->3 per rank, Magnetite +12%/level, hard cap 170px. Wisdom 3->2.5, Old Tome +12%, Lucky Clover +15%. XP multiplier soft cap at x2 (extra counts half), run gold multiplier soft cap x2.5. Cursed Idol nerfed to +35%/-25%.
+
+## Batch 39 (v0.65) - Weapon forms + starter weapons
+- Every weapon has 3 forms; at Lv4 and Lv7 it takes a new name and icon (level-up card tagged NEW FORM, gold burst on pick). E.g. Short Bow > Longbow > War Bow, Woodsman's Axe > Throwing Axes > Battle Axes. Forms listed in the Codex. New icons in src/tier_icons.py (10x10).
+- Projectile looks follow the form for bow, axe, spear, knives, sling.
+- New free starter weapons (weak, meant to be paired): Spear (straight line, pierces 2/3/5), Knives (fast, thrown the way you face), Sling (heavy knockback, ricochet at Lv7). Evolutions: Impaler, Bladestorm, Meteor Sling.
+- Solo sims (fresh, 4 seeds): bow 274-418s, spear 284-429s, knives 233-387s, sling 252-311s.
