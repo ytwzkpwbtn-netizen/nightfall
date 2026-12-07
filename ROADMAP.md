@@ -217,3 +217,9 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 ## Batch 36 (v0.62) - Hunter telegraphs swapped
 - Archer: stops, marks a line toward you (follows the archer), then fires an arrow along it.
 - Poacher: stops and winds up, a target circle appears on the ground, then the net lands over it (slows and hurts if you are inside).
+
+## Batch 37 (v0.63) - Telegraph pass
+- Shared teleShot helper: attacker stops ~0.6-0.85s and marks each shot's path with a line, then fires along it. Used by Archer, Spider (web), Spider Queen (web fan), Hunter Captain (fan + ring), Necromancer (fan), Lich (burst), Elder Stag (burst).
+- Boss teleports (Necromancer, Lich) show a target circle at the destination before they blink there.
+- Fire rates of those attacks slightly slower to account for the wind-up.
+- Balance (bot does not dodge telegraphs): mid 4/8 survive to 14 min; fresh deaths 312-447s, mostly Boar King.
