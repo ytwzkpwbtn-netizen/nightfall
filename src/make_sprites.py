@@ -896,7 +896,7 @@ icon('fang', dict(w='#8a8470', W='#f0ead0', r='#c8483a'), [
 "..wr.wr.",
 "..r...r.",
 "........"])
-icon('mark', dict(r='#e0452a', y='#ffd34d'), [
+icon('target', dict(r='#e0452a', y='#ffd34d'), [
 "...rr...",
 "..r..r..",
 ".r.yy.r.",
@@ -905,6 +905,15 @@ icon('mark', dict(r='#e0452a', y='#ffd34d'), [
 ".r.yy.r.",
 "..r..r..",
 "...rr..."])
+icon('mark', dict(r='#e0452a', y='#ffd34d', w='#ffe9b0'), [
+"......rr",
+".....rrr",
+"....rrrr",
+"...yrwrr",
+"..y..rr.",
+".y......",
+"y.......",
+"........"])
 
 
 with open(os.path.join(SRC,'sprites.js'), 'w') as f:

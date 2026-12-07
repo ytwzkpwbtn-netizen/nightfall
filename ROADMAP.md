@@ -176,3 +176,7 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 ## Batch 27 (v0.52) refinement
 - Sim check vs v0.47: new content made 5-6 minute deaths more common (Boar King phase 2 plus formations). Eased: ring 12+t/30 (cap 40), pack rush speed x1.15, charge line 7+t/80 (cap 26), first formation at 38s then every 30-46s before 8 min, behavioural elites from 5:30, Juggernaut damage x1.15, Boar King phase 2 now summons 3 boars instead of a charge line, slower charge cycle, 7 weaker stone shots.
 - Removed dead frenzy code; redrew the Wolf Fang icon.
+
+## Batch 28 (v0.53)
+- Menu toasts: at most 2 visible; a new one pushes the oldest up and off screen (spam-claiming no longer queues).
+- Poacher net telegraph now shows a crosshair target at the landing spot with a dashed path from the poacher. Hunter's Mark icon redrawn as an arrow along a path.
