@@ -1,4 +1,4 @@
-const VERSION='0.54';
+const VERSION='0.55';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -212,7 +212,7 @@ const BEST=[
   {k:'goblin',name:'Treasure Goblin',cat:'BEAST',lore:'A sneaky thief with a sack of gold. Catch it before it vanishes and claim a chest.'},
   {k:'spider',name:'Dire Spider',cat:'BEAST',lore:'Fast and venomous. Spits sticky webs that slow anyone caught in them.'},
   {k:'archer',name:'Hunter Archer',cat:'HUNTER',lore:'Shoots from a distance and never wastes an arrow. Keep moving.'},
-  {k:'poacher',name:'Poacher',cat:'HUNTER',lore:'Carries a hatchet and a grudge. Marks your position and hurls a bola; step out before it lands.'},
+  {k:'poacher',name:'Poacher',cat:'HUNTER',lore:'Carries a hatchet and a grudge. Marks a line toward you, then throws a net along it; step out of the line before it flies.'},
   {k:'trapper',name:'Hunter Trapper',cat:'HUNTER',lore:'Leaves iron bear traps behind. Watch your step, or lose a second to the jaws.'},
   {k:'wisp',name:'Wisp',cat:'SPIRIT',lore:'A restless spirit of the old woods. It drifts toward the living.'},
   {k:'treant',name:'Treant',cat:'SPIRIT',lore:'An ancient guardian woken from sleep. Slow, very hard to stop, and it reaches roots up beneath your feet.'},
@@ -895,7 +895,8 @@ function updSummons(dt){
   for(const s of g.summons){
     s.t-=dt;
     if(s.t>0)continue;
-    if(s.slam){
+    if(s.line){const q=eShot(s.x,s.y,s.ang,240,s.dmg,'#d8b070',8,true);q.nt='NETTED!';sfx('dash',420,0.12,'square',0.04,-120);}
+    else if(s.slam){
       const dx=p.x-s.x,dy=p.y-s.y;
       g.fx.push({k:'ring',x:s.x,y:s.y,r0:s.r*0.3,r1:s.r*1.15,t:0.4,max:0.4,c:'#ff9a5a',w:5});
       if(dx*dx+dy*dy<s.r*s.r&&p.inv<=0)hurtPlayer(s.dmg,'juggernaut');
@@ -974,7 +975,7 @@ function traitAI(e,dt,d,dx,dy){
   if(e.dz>0){e.dz-=dt;return[0,0];}
   if(k==='poacher'){
     e.tt=(e.tt===undefined?rnd(2,5):e.tt)-dt;
-    if(e.tt<=0&&d>90&&d<300){e.tt=rnd(5,7);addSummon(g.p.x,g.p.y,{slam:1,q:1,net:1,ox:e.x,oy:e.y,r:34,t:1.0,col:'#d8b070',dmg:e.dmg*0.9});}
+    if(e.tt<=0&&d>90&&d<300){e.tt=rnd(5,7);addSummon(e.x,e.y-6,{line:1,ang:Math.atan2(dy,dx),r:0,t:0.9,col:'#e0452a',dmg:e.dmg*0.9});}
   }else if(k==='treant'){
     e.tt=(e.tt===undefined?rnd(3,6):e.tt)-dt;
     if(e.tt<=0&&d<280){e.tt=6.5;addSummon(g.p.x,g.p.y,{slam:1,q:1,r:58,t:1.3,col:'#6bbf4a',dmg:e.dmg*0.9});}
@@ -1664,7 +1665,7 @@ function update(dt){
   for(const q of g.eproj){
     q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt;
     const dx=p.x-q.x,dy=p.y-q.y,rr=q.r+p.r;
-    if(dx*dx+dy*dy<rr*rr&&(p.inv<=0||q.web)){if(q.web){p.slowT=2.4;addFloat(p.x,p.y-24,'WEBBED!','#e8e8f0');q.life=0;if(p.inv<=0)hurtPlayer(q.dmg,q.src);}else{hurtPlayer(q.dmg,q.src);q.life=0;}}
+    if(dx*dx+dy*dy<rr*rr&&(p.inv<=0||q.web)){if(q.web){p.slowT=2.4;addFloat(p.x,p.y-24,q.nt||'WEBBED!','#e8e8f0');q.life=0;if(p.inv<=0)hurtPlayer(q.dmg,q.src);}else{hurtPlayer(q.dmg,q.src);q.life=0;}}
   }
   updSummons(dt);
   compact(g.enemies,e=>!e.dead);
@@ -2198,9 +2199,12 @@ function renderWorld(){
   }
   for(const s of g.summons){
     const k=1-s.t/s.max,pul=0.5+0.5*Math.sin(g.t*14),dr=!!s.drain;
-    if(s.net){
-      ctx.save();ctx.globalAlpha=0.5;ctx.strokeStyle='#e0452a';ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.lineDashOffset=-g.t*40;ctx.beginPath();ctx.moveTo(s.ox,s.oy);ctx.lineTo(s.x,s.y);ctx.stroke();ctx.setLineDash([]);
-      ctx.globalAlpha=0.9;icon('target',s.x,s.y,s.r*(1.5-0.4*k));ctx.restore();
+    if(s.line){
+      const ex=s.x+Math.cos(s.ang)*420,ey=s.y+Math.sin(s.ang)*420;
+      ctx.save();ctx.lineCap='round';
+      ctx.globalAlpha=0.14+0.2*k;ctx.strokeStyle='#e0452a';ctx.lineWidth=3+9*k;ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(ex,ey);ctx.stroke();
+      ctx.globalAlpha=0.55+0.4*pul;ctx.strokeStyle='#ffd0a0';ctx.lineWidth=1.5;ctx.setLineDash([8,6]);ctx.lineDashOffset=-g.t*60;ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(ex,ey);ctx.stroke();ctx.setLineDash([]);
+      ctx.restore();continue;
     }
     ctx.save();
     ctx.globalAlpha=0.16+0.14*k;ctx.fillStyle=dr?'#2a7aa8':(s.col||'#7a4aaa');ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,TAU);ctx.fill();

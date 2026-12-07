@@ -184,3 +184,6 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 ## Batch 29 (v0.54) fire-rate rebalance
 - All weapon cooldowns start 20% slower (evolutions 15%) and weapon levels only deliver 60% of their old cooldown gains. Damage per hit is raised 20% to keep level 1 on par, and only 40% of the lost growth is paid back, so a lone maxed weapon is roughly 20% weaker and builds need several weapons. Spore, Wisp and their evolutions -10% damage as they ignore cooldowns.
 - Quickening (fire rate, -12% cooldowns per level, 5 levels) is now available from the start; the Trigger Happy achievement pays 150 gold instead.
+
+## Batch 30 (v0.55)
+- Poacher net is now a projectile: a red aiming line widens for 0.9s, then a net flies along it and webs the player (slow) on hit. The crosshair target telegraph was removed.
