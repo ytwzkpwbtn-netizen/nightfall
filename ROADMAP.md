@@ -281,3 +281,6 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 - Lag: pixel ratio back to 1.5 (exact 2x upscale on a 3x iPhone; 1.25 shimmered), frame gate no longer drops frames on timestamp jitter, only Pause runs at 30 fps (menus and level-up are 60 again).
 - Campfire and brazier healing: green aura, ground ring, green tint and rising motes on the player while healing.
 - Huntress sprite halved to 24x32 (16 colours, chunkier). Bow now has a real draw pose (string pulled back, arrow nocked, pulling arm) and a release pose (string snaps, hand flung back); draw pose shows 0.2s before each shot, release 0.14s after. Fixed: draw pose no longer flickers when no target is in range.
+
+## Batch 47 (v0.73) - Bow animation more visible
+- Draw pose now shows for the last 0.32s before each shot (was 0.2), release 0.2s after (was 0.14), upper body leans back 1px while drawing.

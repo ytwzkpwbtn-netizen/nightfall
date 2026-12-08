@@ -87,9 +87,18 @@ def pose(base,kind):
         line(g,20,1,20,27,pale)
         line(g,8,10,6,13,sleeve);g[13][6]=skin;g[14][6]=skin;g[14][5]=skin
     return g
+def lean(g,dx):
+    n=[[None]*len(g[0]) for _ in g]
+    for y in range(len(g)):
+        for x in range(len(g[0])):
+            if g[y][x]:
+                nx=x+(dx if y<22 and x<17 else 0)
+                if 0<=nx<len(g[0]):n[y][nx]=g[y][x]
+    return n
 def add(S):
     F=build();L=[ds(g) for g in F]
     L[6]=pose(L[0],'draw');L[7]=pose(L[0],'rel')
+    L[6]=lean(L[6],-1)
     L=quant(L,16)
     cols=[]
     for g in L:

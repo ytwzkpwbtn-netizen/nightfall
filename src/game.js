@@ -1,4 +1,4 @@
-const VERSION='0.72';
+const VERSION='0.73';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -1456,7 +1456,7 @@ function nearest(x,y,maxD){
   for(const e of G.enemies){if(e.dead)continue;const dx=e.x-x,dy=e.y-y,d=dx*dx+dy*dy;if(Math.abs(dx)>VW*0.5+14||Math.abs(dy)>VH*0.5+14)continue;if(d<bd){bd=d;best=e;}}
   return best;
 }
-let lastHitBy='',curSrc='',curW='',hitV=-1;
+var __pf=0;let lastHitBy='',curSrc='',curW='',hitV=-1;
 const HITB={axe:1,sling:1,flask:1,snare:1,thorn:1,storm:2,lantern:2,wisp:2,crescent:2,firefly:2,spore:2};
 const ename=k=>{const d=ETYPES[k];if(!d)return k;if(d.name)return d.name;const b=BEST.find(x=>x.k===k);return b?b.name:d.spr;};
 function hurtPlayer(dmg,who){
@@ -1478,7 +1478,7 @@ function hurtPlayer(dmg,who){
 /* ================= WEAPONS ================= */
 function updBow(w,dt){
   const g=G,p=g.p,s=wst(w);
-  w.t-=dt;if(w.t>0&&w.t<0.2)p.drawT=g.t;
+  w.t-=dt;if(w.t>0&&w.t<0.32)p.drawT=g.t;
   if(w.t<=0){
     const t=nearest(p.x,p.y,440);
     if(!t){w.t=0.1;p.drawT=-9;}
@@ -2890,9 +2890,9 @@ function renderWorld(){
     }
     if(p.healT>0){const ha=Math.min(1,p.healT/0.3),o=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';glowAt(p.x,p.y-2,40,'70,255,130',0.6*ha*(0.82+0.18*Math.sin(g.t*7)));ctx.globalCompositeOperation=o;ctx.globalAlpha=0.55*ha;ctx.strokeStyle='#8dffb0';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(p.x,p.y+14,15+2*Math.sin(g.t*6),5.5,0,0,TAU);ctx.stroke();ctx.globalAlpha=1;}
     {
-      const sd=g.t-(p.shAt||-9),pf=g.hurtT>0.2?5:sd<0.14?7:g.t-(p.drawT||-9)<0.06?6:p.moving?8+Math.floor(g.t*11)%6:[0,4,14,4,0,4,15,4][Math.floor(g.t*2.4)%8];
+      const sd=g.t-(p.shAt||-9),pf=g.hurtT>0.2?5:sd<0.2?7:g.t-(p.drawT||-9)<0.1?6:p.moving?8+Math.floor(g.t*11)%6:[0,4,14,4,0,4,15,4][Math.floor(g.t*2.4)%8];
       const bob=p.moving?0:Math.sin(g.t*2.4)*0.4;
-      const ht=g.hurtT||0,sq=ht>0.3?1+(ht-0.3)*1.2:1,fy=p.y+17;
+      __pf=pf;const ht=g.hurtT||0,sq=ht>0.3?1+(ht-0.3)*1.2:1,fy=p.y+17;
       ctx.save();ctx.translate(p.x,fy);ctx.scale(sq,2-sq);ctx.translate(-p.x,-fy);
       if(p.inv>0&&p.inv<3&&ht<=0.2)ctx.globalAlpha=0.62+0.38*(0.5+0.5*Math.sin(g.t*26));
       drawPix('huntress',pf,p.x,p.y-11+bob,44,p.face<0,false);
@@ -4373,5 +4373,5 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 addEventListener('resize',resize);
 resize();
 requestAnimationFrame(frame);
-window.__nf={get lastHitBy(){return lastHitBy;},spawnHunter,finishPick,RELICS,openChest,toasts,spawnFormation,startEvent,spawnBoss,addSummon,get scrollY(){return scrollY;},get scrollV(){return scrollV;},setBot:v=>{botMove=v;},spawnEnemy,makeElite,setScroll:v=>{scrollY=v;},audioTest,sfxTest,get AC(){return AC;},get MUS(){return MUS;},sfx,audio,SFXR,claimAch,markSeen,get codexTab(){return codexTab;},set codexTab(v){codexTab=v;},get dexSel(){return dexSel;},set dexSel(v){dexSel=v;},get state(){return state;},get G(){return G;},newGame,update,renderWorld,renderHUD,choose,save,set state(v){state=v;},ACH,checkAch,openLevelUp,endRun,hasU,unlockAch,hurtPlayer,hurt,onKill};
+window.__nf={get pf(){return __pf;},get lastHitBy(){return lastHitBy;},spawnHunter,finishPick,RELICS,openChest,toasts,spawnFormation,startEvent,spawnBoss,addSummon,get scrollY(){return scrollY;},get scrollV(){return scrollV;},setBot:v=>{botMove=v;},spawnEnemy,makeElite,setScroll:v=>{scrollY=v;},audioTest,sfxTest,get AC(){return AC;},get MUS(){return MUS;},sfx,audio,SFXR,claimAch,markSeen,get codexTab(){return codexTab;},set codexTab(v){codexTab=v;},get dexSel(){return dexSel;},set dexSel(v){dexSel=v;},get state(){return state;},get G(){return G;},newGame,update,renderWorld,renderHUD,choose,save,set state(v){state=v;},ACH,checkAch,openLevelUp,endRun,hasU,unlockAch,hurtPlayer,hurt,onKill};
 })();
