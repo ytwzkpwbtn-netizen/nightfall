@@ -1,4 +1,4 @@
-const VERSION='0.74';
+const VERSION='0.75';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -1478,7 +1478,7 @@ function hurtPlayer(dmg,who){
 /* ================= WEAPONS ================= */
 function updBow(w,dt){
   const g=G,p=g.p,s=wst(w);
-  w.t-=dt;if(w.t>0&&w.t<Math.min(0.32,0.55*s.cd*p.cdMul))p.drawT=g.t;
+  w.t-=dt;if(w.t>0&&w.t<Math.min(0.32,0.55*s.cd*p.cdMul)&&nearest(p.x,p.y,440))p.drawT=g.t;
   if(w.t<=0){
     const t=nearest(p.x,p.y,440);
     if(!t){w.t=0.1;p.drawT=-9;}

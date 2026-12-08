@@ -291,3 +291,6 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 
 ## Design principle (owner, Dec 2026)
 - Each character's STARTER weapon is fully animated (draw, release, etc. tied to its fire cycle). Every other weapon just fires by itself with no character animation. Huntress = bow. CHARS table already holds each character's starter weapon, so new characters need only their own starter-weapon animation set.
+
+## Batch 49 (v0.75) - Opening-seconds glitch
+- Fixed: with no enemy in range the bow's retry loop kept triggering the draw pose, which overrode the run animation until enemies spawned. The draw pose now only plays when a target is in range.
