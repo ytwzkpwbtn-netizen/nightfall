@@ -270,3 +270,9 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 - Level-up cards: forms strip (Lv1 > Lv4 > Lv7 > evolution) with the new form highlighted, light sweep on special cards, picked card pops while others drop away.
 - Sounds: softer bow twang, three hit sounds (pierce / blunt / magic), no square or sawtooth tones on frequent weapon sounds, firefly chime, snare clank, new Elite cues.
 - Huntress: hit squash + white/red flash instead of blinking, 1.8s death fall (white flash, topples, soul motes), stays fallen behind the game-over stone.
+
+## Batch 45 (v0.71) - Recap screen, Huntress run/idle, hit and death feel, boss telegraphs
+- Game-over screen rebuilt as a recap: gold-earned hero panel (count-up, coin burst), six stat cards (survived + new best, kills, level, bosses slain, elites and champions, damage taken), loadout, most-damage bar, achievements earned, next unlock. New run stats: g.run.taken, champs, hunted.
+- Huntress: 6-frame run cycle (lean, long strides, streaming cloak, bob), 2 idle sway frames, shear-lean bow draw.
+- Enemies: hit squash on every hit; death animation by type (beasts and hunters flatten and slide, undead collapse, spirits dissolve upward).
+- Boss telegraphs: charge lanes (Boar King, Hound Master, Grave Knight) now a width-accurate filled lane with chevrons, sized to the real charge length, white lock in the last 0.2s; ground circles and arrow lines flash white at lock.

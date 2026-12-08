@@ -26,6 +26,15 @@ def move(g,x0,x1,y0,y1,dx,dy,keep_under=False):
     pix=region(g,x0,x1,y0,y1);clear(g,x0,x1,y0,y1);paste(g,pix,dx,dy,over=not keep_under)
 def shift_all(g,dx,dy):
     pix=region(g,0,W,0,H);n=[[None]*W for _ in range(H)];paste(n,pix,dx,dy);return n
+def shear(g,lean):
+    n=[[None]*W for _ in range(H)]
+    for y in range(H):
+        dx=round(lean*max(0,57-y)/57)
+        for x in range(W):
+            if g[y][x]:
+                nx=x+dx
+                if 0<=nx<W:n[y][nx]=g[y][x]
+    return n
 def walk(base,front_dx,back_dx,front_lift,back_lift,sway):
     g=copy(base)
     move(g,0,36,50,57,sway,0)   # cloak hem sways
@@ -40,13 +49,25 @@ def build():
     F.append(walk(b,-2,2,1,0,1))
     br=copy(b);move(br,0,34,0,30,0,1);F.append(br)       # breathe
     F.append(shift_all(b,-2,0))                            # hurt
-    d=copy(b);move(d,0,34,0,40,-1,0)                       # lean back, arrow nocked
+    d=shear(b,-2);move(d,0,34,0,40,-1,0)                       # lean back, arrow nocked
     for x in range(26,48):
         d[31][x]=(123,89,65)
     for x in range(26,30):d[31][x]=(229,223,183)
     d[31][47]=(192,190,176);d[31][46]=(192,190,176);d[30][26]=(229,223,183);d[32][26]=(229,223,183)
     F.append(d)
     r=shift_all(b,1,0);F.append(r)                         # release
+    import math
+    # 8-13: run cycle (leaning in, long strides, cloak streaming back, body bob)
+    for i in range(6):
+        ph=i/6*2*math.pi;s_=math.sin(ph);c_=math.cos(ph)
+        g=walk(b,round(4*s_),-round(4*s_),max(0,round(2.4*-s_)),max(0,round(2.4*s_)),-2+round(1.4*math.sin(ph+1)))
+        g=shear(g,2)
+        g=shift_all(g,1,-round(abs(c_)*1.6))
+        F.append(g)
+    # 14-15: idle sway (cloak hem and hair drift, shoulders settle)
+    for sw_ in (1,-1):
+        g=copy(b);move(g,0,36,50,57,sw_,0);move(g,0,34,0,24,0,0);move(g,12,34,0,18,sw_ if sw_>0 else 0,0)
+        F.append(g)
     return F
 def add(S):
     F=build();cols=[]
