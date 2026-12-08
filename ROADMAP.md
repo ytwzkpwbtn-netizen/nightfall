@@ -244,3 +244,9 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 - Huntress rebuilt from the approved SpriteCook base (src/huntress_base.png, hero_b.py): hooded green cloak, 48x64. Frames: stand, walk x3, idle breathe, hurt, bow drawn, release. Wired into drawPlayer.
 - Knife now a short airy swish, spear a low thrust-whoosh, sling a whirr-snap (were reusing the boss dash sound).
 - Not done: death frames, a unique run/idle for other characters.
+
+## Batch 42 (v0.68) - Performance
+- Frame cap 60 fps (120Hz phones no longer render double); optional Battery saver = 30 fps in Settings.
+- Pixel ratio capped at 1.5 (was 2.5); auto-drops to 1.0 plus low effects if the frame rate stays low for 4s.
+- All full-screen overlays (light pool, tints, darkness, vignette, hurt/fog/moon) now drawn once on a quarter-res layer and stretched: roughly 8 big fills down to 1.
+- Fewer ambient motes. Headless software-render test: 30 fps -> 70 fps with 180 enemies.

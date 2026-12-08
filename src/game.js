@@ -1,8 +1,13 @@
-const VERSION='0.67';
+const VERSION='0.68';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
-const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const cv=document.getElementById('c');let ctx=cv.getContext('2d');const MCTX=ctx;
+/* performance: frame cap, capped pixel ratio, auto-degrade when the phone struggles */
+let perfLvl=0,fpsEma=12,slowT=0;const LOWFX=()=>save.lowfx||perfLvl>0;
+const OVC=document.createElement('canvas'),OVX=OVC.getContext('2d');
+function beginOv(){const s=0.25,w=Math.max(8,Math.ceil(W*s)),h=Math.max(8,Math.ceil(H*s));if(OVC.width!==w||OVC.height!==h){OVC.width=w;OVC.height=h;}OVX.setTransform(1,0,0,1,0,0);OVX.clearRect(0,0,w,h);OVX.setTransform(w/W,0,0,h/H,0,0);ctx=OVX;}
+function endOv(){ctx=MCTX;ctx.imageSmoothingEnabled=true;ctx.drawImage(OVC,0,0,W,H);}
 let W=0,H=0,DPR=1,SAT=10,SAB=6,Z=1,VW=0,VH=0,U=1;
 const probe=document.createElement('div');
 probe.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
@@ -16,7 +21,7 @@ const fpx=s=>Math.max(12,Math.round(s*1.6));
 
 /* ================= SAVE ================= */
 const SAVE_KEY='nightfall_survivors_v2';
-const defSave=()=>({v:2,gold:0,best:0,bestEndless:0,lv2:{best:0,wins:0,bestEndless:0},runs:0,wins:0,mute:false,nomus:false,vmus:1,vsfx:1,noshake:false,nonums:false,lowfx:false,startW:'bow',wused:{},
+const defSave=()=>({v:2,gold:0,best:0,bestEndless:0,lv2:{best:0,wins:0,bestEndless:0},runs:0,wins:0,mute:false,nomus:false,vmus:1,vsfx:1,noshake:false,nonums:false,lowfx:false,fps30:false,startW:'bow',wused:{},
   stats:{kills:0,beasts:0,hunters:0,spirits:0,heal:0,elites:0,frenzies:0},
   ach:{},claimed:{},unl:{},seen:{w:{},p:{},k:{},r:{}},bes:{},elites:{},mods:{},shop:{hp:[0,0],dmg:[0,0],spd:[0,0],mag:[0,0],xp:[0,0],gold:[0,0],haste:[0,0],regen:[0,0],armor:[0,0],area:[0,0],crit:[0,0],fate:[0,0],loot:[0,0]}});
 let save=defSave();
@@ -564,7 +569,7 @@ function audioTest(seconds,intensity){
 const pixCache=new Map();
 let groundTile=null;
 function resize(){
-  DPR=Math.min(window.devicePixelRatio||1,2.5);
+  DPR=Math.min(window.devicePixelRatio||1,perfLvl>0?1:1.5);
   W=window.innerWidth||360;H=window.innerHeight||640;
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
   const cs=getComputedStyle(probe);
@@ -2237,7 +2242,7 @@ const fmtTime=t=>{t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String
 
 /* ================= WORLD RENDER ================= */
 let dapple=null,motes=null;
-const PC=()=>save.lowfx?50:150;
+const PC=()=>LOWFX()?50:150;
 let groundTile2=null;
 function getGround2(){
   if(!groundTile2){if(window.GROUND2){const im=new Image();im.src=window.GROUND2;groundTile2=im;}else groundTile2=makeGround();}
@@ -2733,11 +2738,9 @@ function renderWorld(){
   // atmosphere: warm light pool + drifting motes
   {
     const lx=(p.x-cam.x)*Z,ly=(p.y-cam.y)*Z,lr=Math.min(W,H)*0.62;
-    const lg=ctx.createRadialGradient(lx,ly,0,lx,ly,lr);
-    lg.addColorStop(0,'rgba(255,226,150,0.13)');lg.addColorStop(1,'rgba(255,226,150,0)');
-    ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=lg;ctx.fillRect(0,0,W,H);
+    ctx.save();
     if(!motes){motes=[];for(let i=0;i<26;i++)motes.push({x:Math.random(),y:Math.random(),ph:Math.random()*6,s:0.5+Math.random()});}
-    for(const f of (save.lowfx?motes.slice(0,8):motes)){
+    for(const f of (LOWFX()?motes.slice(0,6):motes.slice(0,14))){
       const mx=((f.x*W-cam.x*Z*0.35+Math.sin(g.t*0.5+f.ph)*18)%W+W)%W,my=((f.y*H-cam.y*Z*0.35+Math.cos(g.t*0.4+f.ph)*14-g.t*5*f.s)%H+H)%H;
       const a=0.35+0.35*Math.sin(g.t*2.2+f.ph*3);
       const m2=g.lv===2;ctx.fillStyle=m2?'rgba(130,190,255,'+(a*0.18)+')':'rgba(220,255,140,'+(a*0.18)+')';ctx.beginPath();ctx.arc(mx,my,5*f.s,0,TAU);ctx.fill();
@@ -2745,6 +2748,8 @@ function renderWorld(){
     }
     ctx.restore();
   }
+  beginOv();
+  {const lx=(p.x-cam.x)*Z,ly=(p.y-cam.y)*Z,lr=Math.min(W,H)*0.62,lg=ctx.createRadialGradient(lx,ly,0,lx,ly,lr);lg.addColorStop(0,'rgba(255,226,150,0.09)');lg.addColorStop(1,'rgba(255,226,150,0)');ctx.fillStyle=lg;ctx.fillRect(0,0,W,H);}
   {
     const t=g.t,l2=g.lv===2,night=clamp(t/840,0,1);
     if(!l2){
@@ -2774,6 +2779,7 @@ function renderWorld(){
     g.beatT=(g.beatT||0)-1/60;if(g.beatT<=0){g.beatT=0.83;sfx('beat');}}}
   if(g.hurtT>0){const hv=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.25,W/2,H/2,Math.max(W,H)*0.72);hv.addColorStop(0,'rgba(220,20,20,0)');hv.addColorStop(1,'rgba(220,20,20,'+(g.hurtT/0.4*0.5)+')');ctx.fillStyle=hv;ctx.fillRect(0,0,W,H);}
   if(p.hp/p.maxHp<0.3){ctx.fillStyle='rgba(200,0,0,'+(0.08+0.06*Math.sin(g.t*8))+')';ctx.fillRect(0,0,W,H);}
+  endOv();
   if(g.flash>0){ctx.fillStyle='rgba(255,255,255,'+clamp(g.flash*1.6,0,0.8)+')';ctx.fillRect(0,0,W,H);}
   if(g.cine>0){
     const k=Math.min(1,(2.8-g.cine)/0.35,g.cine/0.35),bh2=easeOutCubic(clamp(k,0,1))*58*U;
@@ -3140,6 +3146,7 @@ function renderSettings(){
   };
   tog('Music','Background music','nomus',1);tog('Sound effects','Hits, pickups and menus','mute',1);
   tog('Screen shake','Camera shake on hits and bosses','noshake',1);tog('Damage numbers','Turn off for a cleaner screen','nonums',1);
+  tog('Battery saver','30 frames per second: cooler and longer battery','fps30');
   tog('Low effects','Fewer particles, helps older phones','lowfx');
   y+=6*U;sect('HOW TO PLAY');
   for(const t of ['Drag anywhere to move. Your weapons fire on their own.','Collect gems to level up and pick new weapons.','Survive until dawn. Bosses arrive on a timer.','Max out a weapon and it may evolve into something fiercer.']){
@@ -3985,7 +3992,10 @@ function drawScrollbar(top,bottom,col){
 let last=0,lastState='',prevState='',stateT=0;
 function frame(ts){
   requestAnimationFrame(frame);
-  let dt=(ts-last)/1000;last=ts;
+  if(ts-last<(save.fps30?28:14.5))return;
+  const w0=performance.now();
+  const raw=ts-last;let dt=raw/1000;last=ts;
+  if(state==='play'&&perfLvl===0&&raw<250){fpsEma+=(raw-fpsEma)*0.05;const tg=save.fps30?33.3:16.7;if(fpsEma>tg*1.45){slowT+=raw/1000;if(slowT>4){perfLvl=1;resize();}}else slowT=Math.max(0,slowT-raw/500);}
   if(!(dt>0))dt=0.016;dt=Math.min(dt,0.05);
   menuT+=dt;
   if(state!==lastState){prevState=lastState;lastState=state;stateT=0;}stateT+=dt;
