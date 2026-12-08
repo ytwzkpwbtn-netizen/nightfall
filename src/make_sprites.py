@@ -936,6 +936,8 @@ icon('clover', dict(g='#2e7a3a', G='#6ad060', s='#7a5a2a'), [
 "gGGggGGg",
 ".gg.sg..",
 "....s..."])
+import hero_b
+hero_b.add(S)
 with open(os.path.join(SRC,'sprites.js'), 'w') as f:
     f.write('window.SPRITES=' + json.dumps(S, separators=(',', ':'), default=int) + ';\n')
     f.write('window.GROUND=' + json.dumps(GROUND) + ';\n')

@@ -1,4 +1,4 @@
-const VERSION='0.66';
+const VERSION='0.67';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -445,6 +445,9 @@ const SFXR={
   buy:[120,()=>{const t=AC.currentTime;tone(988,0.06,'square',0.03,0,t);tone(1319,0.14,'square',0.03,0,t+0.05);}],
   ui:[30,()=>{tone(520,0.05,'square',0.02,60);}],
   boss:[500,()=>{tone(82,1.1,'sawtooth',0.1,-24);tone(87,1.1,'sawtooth',0.07,-24);noise(1,0.06,200,80,'lowpass');}],
+  swish:[40,()=>{const j=jit();noise(0.09,0.07,2400*j,6500*j,'bandpass',0,0,0.7);noise(0.07,0.03,6000,9000,'highpass');}],
+  thrust:[70,()=>{const j=jit();noise(0.16,0.08,700*j,2600*j,'bandpass',0,0,0.8);tone(130*j,0.07,'triangle',0.025,-40);}],
+  sling:[90,()=>{const j=jit();noise(0.1,0.05,1200,3200*j,'bandpass',0,0,1.1);tone(240*j,0.05,'triangle',0.04,-100,AC.currentTime+0.06);}],
   dash:[300,()=>{noise(0.4,0.1,300,1400,'bandpass',0,0,1.6);tone(100,0.35,'sawtooth',0.07,60);}],
   pulse:[200,()=>{tone(90,0.35,'sine',0.14,-50);noise(0.3,0.08,1500,300,'bandpass');}],
   moon:[80,()=>{const t=AC.currentTime;tone(880,0.25,'sine',0.05,400);tone(1320,0.2,'triangle',0.025,0,t+0.04);}],
@@ -1323,7 +1326,7 @@ function hurtPlayer(dmg,who){
 /* ================= WEAPONS ================= */
 function updBow(w,dt){
   const g=G,p=g.p,s=wst(w);
-  w.t-=dt;
+  w.t-=dt;if(w.t>0&&w.t<0.12)p.drawT=g.t;
   if(w.t<=0){
     const t=nearest(p.x,p.y,440);
     if(!t)w.t=0.1;
@@ -1333,7 +1336,7 @@ function updBow(w,dt){
         const a=base+(i-(s.n-1)/2)*s.spread;
         g.proj.push({k:'arrow',tr:w.stage>0?0:wTier(w.lvl),ev:w.stage>0?wkey(w):null,x:p.x,y:p.y,vx:Math.cos(a)*s.spd,vy:Math.sin(a)*s.spd,dmg:s.dmg*p.dmgMul,pierce:s.pierce,life:1.2,hit:[],r:6,ang:a});
       }
-      w.t=s.cd*p.cdMul;sfx('bolt',620,0.08,'sine',0.04,-300);
+      w.t=s.cd*p.cdMul;p.shAt=g.t;sfx('bolt',620,0.08,'sine',0.04,-300);
     }
   }
   if(s.ring){
@@ -1355,7 +1358,7 @@ function updSpear(w,dt){
   const a=Math.atan2(t.y-p.y,t.x-p.x),nx=-Math.sin(a),ny=Math.cos(a),ev=w.stage>0;
   for(let i=0;i<s.n;i++){const off=(i-(s.n-1)/2)*(ev?22:16);
     g.proj.push({k:'arrow',sk:'spear',tr:ev?3:wTier(w.lvl),x:p.x+nx*off,y:p.y+ny*off,vx:Math.cos(a)*s.spd,vy:Math.sin(a)*s.spd,dmg:s.dmg*p.dmgMul,pierce:s.pierce,life:ev?1.6:1.35,hit:[],r:ev?11:7,ang:a,kb:ev?140:100});}
-  w.t=s.cd*p.cdMul;sfx('dash',300,0.1,'triangle',0.04,-120);
+  w.t=s.cd*p.cdMul;sfx('thrust');
 }
 function updKnife(w,dt){
   const g=G,p=g.p,s=wst(w),ev=w.stage>0;
@@ -1364,7 +1367,7 @@ function updKnife(w,dt){
   for(let i=0;i<s.n;i++){const aa=a+(i-(s.n-1)/2)*0.13+rnd(-0.04,0.04);
     g.proj.push({k:'arrow',sk:'knife',tr:ev?3:wTier(w.lvl),x:p.x,y:p.y-2,vx:Math.cos(aa)*s.spd,vy:Math.sin(aa)*s.spd,dmg:s.dmg*p.dmgMul,pierce:s.pierce,life:0.75,hit:[],r:5,ang:aa,kb:40});}
   if(s.ring){w.rc=(w.rc||0)+1;if(w.rc>=4){w.rc=0;const o=Math.random()*TAU;for(let i=0;i<s.ring;i++){const aa=o+i/s.ring*TAU;g.proj.push({k:'arrow',sk:'knife',tr:3,x:p.x,y:p.y-2,vx:Math.cos(aa)*s.spd*0.85,vy:Math.sin(aa)*s.spd*0.85,dmg:s.dmg*p.dmgMul,pierce:s.pierce,life:0.7,hit:[],r:5,ang:aa,kb:40});}}}
-  w.t=s.cd*p.cdMul;sfx('dash',700,0.05,'square',0.025,-200);
+  w.t=s.cd*p.cdMul;sfx('swish');
 }
 function updSling(w,dt){
   const g=G,p=g.p,s=wst(w),ev=w.stage>0;
@@ -1373,7 +1376,7 @@ function updSling(w,dt){
   const base=Math.atan2(t.y-p.y,t.x-p.x);
   for(let i=0;i<s.n;i++){const a=base+(i-(s.n-1)/2)*0.22;
     g.proj.push({k:'arrow',sk:'stone',tr:ev?3:wTier(w.lvl),x:p.x,y:p.y,vx:Math.cos(a)*s.spd,vy:Math.sin(a)*s.spd,dmg:s.dmg*p.dmgMul,pierce:0,rico:s.rico||0,blast:s.blast||0,life:1.1,hit:[],r:ev?8:6,ang:a,kb:s.kb,spin:0});}
-  w.t=s.cd*p.cdMul;sfx('lob',200,0.1,'sine',0.05,-60);
+  w.t=s.cd*p.cdMul;sfx('sling');
 }
 function updAxe(w,dt){
   const g=G,p=g.p;
@@ -2636,7 +2639,7 @@ function renderWorld(){
   function drawPlayer(){
     shadow(p.x,p.y,34,16);
     if(!(p.inv>0&&Math.floor(g.t*20)%2===0)){
-      const pf=p.moving?Math.floor(g.t*9)%4:0;
+      const sd=g.t-(p.shAt||-9),pf=g.hurtT>0.2?5:sd<0.12?7:g.t-(p.drawT||-9)<0.06?6:p.moving?[1,2,3,2][Math.floor(g.t*9)%4]:(Math.floor(g.t*1.6)%2?4:0);
       const bob=p.moving?-Math.abs(Math.sin(g.t*9*Math.PI/2))*1.8:Math.sin(g.t*2.4)*0.6;
       drawPix('huntress',pf,p.x,p.y-11+bob,44,p.face<0,false);if(p.inv>0.52&&p.inv<3){ctx.globalAlpha=0.75;drawPix('huntress',pf,p.x,p.y-11+bob,44,p.face<0,true);ctx.globalAlpha=1;}
     }

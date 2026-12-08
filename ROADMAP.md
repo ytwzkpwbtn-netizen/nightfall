@@ -239,3 +239,8 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 ## Batch 40 (v0.66) - Starting weapon per character
 - Removed the starting-weapon picker. CHARS table: the Huntress always starts with the bow; spear, knives, sling and the other free weapons are found by levelling up.
 - Huntress redesign started in SpriteCook (2 concept options generated, awaiting the owner's pick).
+
+## Batch 41 (v0.67) - New Huntress + weapon sounds
+- Huntress rebuilt from the approved SpriteCook base (src/huntress_base.png, hero_b.py): hooded green cloak, 48x64. Frames: stand, walk x3, idle breathe, hurt, bow drawn, release. Wired into drawPlayer.
+- Knife now a short airy swish, spear a low thrust-whoosh, sling a whirr-snap (were reusing the boss dash sound).
+- Not done: death frames, a unique run/idle for other characters.
