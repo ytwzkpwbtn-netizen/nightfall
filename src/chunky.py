@@ -1,7 +1,7 @@
 import os
 SRC=os.path.dirname(os.path.abspath(__file__))
 """Chunky (Vampire-Survivors / RotMG-like) sprite set: low-res, bold outline, flat 3-tone cel shading."""
-import art3, hero3, hero4, mobs3, mobs4, mobs5, env3, env4
+import art3, hero3, hero4, mobs3, mobs4, mobs5, env3, env4, elites
 
 
 def _with(k, fn, n=4):
@@ -38,6 +38,9 @@ def build_all():
     out['grave_knight'] = _with(0.55, mobs5.grave_knight)
     out['necromancer'] = _with(0.5, mobs5.necromancer)
     out['lich'] = _with(0.5, mobs5.lich)
+    out['nightstalker'] = _with(0.55, elites.nightstalker)
+    out['blood_witch'] = _with(0.55, elites.blood_witch)
+    out['iron_revenant'] = _with(0.55, elites.iron_revenant)
     art3.K = 0.5
     out['deadtree'] = art3.pack([env4.deadtree()])
     out['gravestone'] = art3.pack([env4.gravestone()])

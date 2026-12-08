@@ -259,3 +259,14 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 - Audio engine fully suspended when music and sound effects are both off.
 - Low-health heartbeat no longer assumes 60 fps (game speed is frame-rate independent).
 - Headless measure: work per frame about 1/5 of v0.67.
+
+## Batch 44 (v0.70) - Elites, level-up cards, sound pass, Huntress death
+- Old buffed enemies renamed CHAMPIONS (bestiary, achievements, stats, Blood Chalice / Hunter's Mark text).
+- New ELITES (src/elites.py sprites; huntAI in game.js): map-independent, from 5:00 a 42-80% roll every 75-115s, max 1 (2 after 12:00), never while a boss is alive. Never despawn, sprint when far, crimson aura + magic outline, name + health bar, off-screen skull pointers, red edge pulse + horn on arrival, music goes intense. Enrage under 50% HP.
+  - Nightstalker: cloaks while circling (half damage), red lunge line (tracks then locks 0.3s), 660 speed dash, exposed 0.8s after (+35% damage). Enraged: double dash.
+  - Blood Witch: keeps ~230 range, seeking blood bolts (5/7), hex circles on you and ahead of you (3/5), blinks away when you close in leaving a blast, heals 5% when she hits.
+  - Iron Revenant: 30% armour, no knockback, lane-telegraphed charge that shoves enemies and ends in a shockwave, 130-degree cleave arc up close, exposed after each.
+  - HP 1500/1500/2500 base. Bot test (mid build): Nightstalker ~30s to kill, Revenant killed the bot (it ignores lane/arc telegraphs). Achievements: Blood for Blood, Apex Predator.
+- Level-up cards: forms strip (Lv1 > Lv4 > Lv7 > evolution) with the new form highlighted, light sweep on special cards, picked card pops while others drop away.
+- Sounds: softer bow twang, three hit sounds (pierce / blunt / magic), no square or sawtooth tones on frequent weapon sounds, firefly chime, snare clank, new Elite cues.
+- Huntress: hit squash + white/red flash instead of blinking, 1.8s death fall (white flash, topples, soul motes), stays fallen behind the game-over stone.

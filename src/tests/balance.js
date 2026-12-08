@@ -61,7 +61,7 @@ function pickOpt(g){
   const score=x=>x.kind==='evo'?100:x.kind==='w'?(x.lvl===1?80:70)+Math.random():x.kind==='p'?50+Math.random():x.kind==='heal'?20:10;
   return o.slice().sort((a,b)=>score(b)-score(a))[0];
 }
-let deathInfo=null;let f=0,min=-1,errs=0,acc={hp:0,en:0,n:0};
+let deathInfo=null;const hunts={};let f=0,min=-1,errs=0,acc={hp:0,en:0,n:0};
 const maxFrames=60*60*MAXMIN;
 for(let s=0;s<maxFrames;s++){
   if(f++%per===0&&nf.state==='play')decide();
@@ -70,9 +70,12 @@ for(let s=0;s<maxFrames;s++){
   if(nf.state==='victory'){dead=-2;break;}
   if(nf.state==='over'){dead=nf.G.t;const g0=nf.G,c={};for(const e of g0.enemies){if(e.dead)continue;if(Math.hypot(e.x-g0.p.x,e.y-g0.p.y)<70){const k=(e.el?e.el+' ':'')+e.k;c[k]=(c[k]||0)+1;}}deathInfo={boss:!!(g0.boss&&!g0.boss.dead),bossName:g0.boss&&g0.boss.k,near:c,en:g0.enemies.length,frenzy:g0.frenzy>0,w:Object.values(g0.weapons).map(w=>w.id+w.stage+'.'+w.lvl).join(',')};break;}
   const g=nf.G;if(!g)continue;
+  if(process.env.FORCEHUNT){for(const[t0,k]of[[330,'nightstalker'],[470,'blood_witch'],[610,'iron_revenant']]){if(g.t>=t0&&!hunts[k]){hunts[k]={t:g.t,dmg:0};Object.defineProperty(hunts[k],'e',{value:nf.spawnHunter(k),enumerable:false});}}}
+  for(const k in hunts){const h=hunts[k];if(h.e&&h.e.dead&&!h.ttk)h.ttk=Math.round(g.t-h.t);if(h.e&&!h.ttk)h.hp=Math.round(h.e.hp/h.e.maxHp*100);}
+  if(lastHp!==null&&g.p.hp<lastHp){const hk=nf.lastHitBy;if(hunts[hk]&&!hunts[hk].ttk)hunts[hk].dmg+=lastHp-g.p.hp;}
   if(lastHp!==null&&g.p.hp<lastHp)hpLost+=lastHp-g.p.hp;lastHp=g.p.hp;
   acc.hp+=g.p.hp/g.p.maxHp;acc.en+=g.enemies.length;acc.n++;
   const m=Math.floor(g.t/60);
   if(m!==min&&m>0){rows.push({m,hp:acc.hp/acc.n,en:acc.en/acc.n,lvl:g.p.level,kills:g.kills,lost:hpLost,elites:nf.save.stats.elites,w:Object.values(g.weapons).map(w=>w.id+w.stage+'.'+w.lvl).join(',')});min=m;acc={hp:0,en:0,n:0};hpLost=0;}
 }
-console.log(JSON.stringify({deathInfo,seed:process.env.SEED,skill:SKILL,unl:UNL,dead:dead===-2?'WIN':dead.toFixed?dead.toFixed(0):dead,errs,rows}));
+console.log(JSON.stringify({hunts,killer:nf.lastHitBy,deathInfo,seed:process.env.SEED,skill:SKILL,unl:UNL,dead:dead===-2?'WIN':dead.toFixed?dead.toFixed(0):dead,errs,rows}));

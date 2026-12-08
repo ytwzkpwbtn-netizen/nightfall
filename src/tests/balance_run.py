@@ -10,6 +10,7 @@ def run(seed):
     except Exception:return {'dead':'ERR '+out.stderr[-200:],'rows':[],'errs':1}
 with ThreadPoolExecutor(6) as ex:res=list(ex.map(run,range(1,n+1)))
 deaths=[r['dead'] for r in res]
+for i,r in enumerate(res):print('seed',i+1,'hunts',json.dumps(r.get('hunts')),'killer',r.get('killer'))
 for i,r in enumerate(res):
     if r.get('deathInfo'):print('seed',i+1,'died',r['dead'],json.dumps(r['deathInfo']))
 print(unl,skill,'results:',deaths,'errs',sum(r['errs'] for r in res))
