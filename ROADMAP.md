@@ -284,3 +284,10 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 
 ## Batch 47 (v0.73) - Bow animation more visible
 - Draw pose now shows for the last 0.32s before each shot (was 0.2), release 0.2s after (was 0.14), upper body leans back 1px while drawing.
+
+## Batch 48 (v0.74) - Eyes, bow speed scaling
+- Huntress eyes are tagged in the source art and painted at a fixed low-res position in every frame (they were lost depending on pixel alignment). Draw string now passes behind the head instead of across the face.
+- Bow draw/release timing scales with attack speed: draw = min(0.32s, 55% of cooldown), release = min(0.2s, 35% of cooldown).
+
+## Design principle (owner, Dec 2026)
+- Each character's STARTER weapon is fully animated (draw, release, etc. tied to its fire cycle). Every other weapon just fires by itself with no character animation. Huntress = bow. CHARS table already holds each character's starter weapon, so new characters need only their own starter-weapon animation set.

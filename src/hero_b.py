@@ -11,6 +11,9 @@ def load():
         for x in range(W):
             r,gg,b,a=im.getpixel((x,y))
             if a>=128:g[y][x]=(r,gg,b)
+    # tag the eye pixels so they survive every shift and the half-size pass
+    for (x,y) in((24,13),(24,14)):g[y][x]=(251,250,249)
+    for (x,y) in((25,13),(26,13),(25,14),(26,14)):g[y][x]=(1,2,3)
     return g
 def copy(g):return [r[:] for r in g]
 def region(g,x0,x1,y0,y1):
@@ -69,17 +72,17 @@ def build():
         g=copy(b);move(g,0,36,50,57,sw_,0);move(g,0,34,0,24,0,0);move(g,12,34,0,18,sw_ if sw_>0 else 0,0)
         F.append(g)
     return F
-def line(g,x0,y0,x1,y1,c):
+def line(g,x0,y0,x1,y1,c,empty=False):
     n=max(abs(x1-x0),abs(y1-y0),1)
     for i in range(n+1):
         x=round(x0+(x1-x0)*i/n);y=round(y0+(y1-y0)*i/n)
-        if 0<=y<len(g) and 0<=x<len(g[0]):g[y][x]=c
+        if 0<=y<len(g) and 0<=x<len(g[0]) and (not empty or g[y][x] is None):g[y][x]=c
 def pose(base,kind):
     g=[r[:] for r in base]
     skin=(238,176,132);dark=(38,24,26);wood=(112,76,48);pale=(222,216,190);steel=(190,196,206);sleeve=(94,126,60)
     if kind=='draw':
         # string drawn back to the chin, arrow nocked, pulling arm bent
-        line(g,21,1,12,14,pale);line(g,12,14,21,27,pale)
+        line(g,21,1,12,14,pale,True);line(g,12,14,21,27,pale,True)
         line(g,12,14,22,14,wood);g[13][12]=pale;g[15][12]=pale;g[14][23]=steel
         line(g,8,10,11,14,sleeve);g[14][11]=skin;g[14][10]=skin;g[13][10]=dark
     else:
@@ -98,7 +101,6 @@ def lean(g,dx):
 def add(S):
     F=build();L=[ds(g) for g in F]
     L[6]=pose(L[0],'draw');L[7]=pose(L[0],'rel')
-    L[6]=lean(L[6],-1)
     L=quant(L,16)
     cols=[]
     for g in L:
@@ -121,25 +123,37 @@ if __name__=='__main__':
 # ---- low-res version: half size, chunkier, so animation reads cleanly ----
 def ds(g):
     h2,w2=H//2,W//2
-    n=[[None]*w2 for _ in range(h2)]
+    g=[r[:] for r in g]
+    ix=iy=n=0
+    SK=(240,182,144)
+    for y in range(H):
+        for x in range(W):
+            c=g[y][x]
+            if c==(1,2,3):ix+=x;iy+=y;n+=1;g[y][x]=SK
+            elif c==(251,250,249):g[y][x]=SK
+    out=[[None]*w2 for _ in range(h2)]
     for y in range(h2):
         for x in range(w2):
             px=[g[2*y+j][2*x+i] for j in (0,1) for i in (0,1) if g[2*y+j][2*x+i]]
             if len(px)>=2:
-                # keep outlines: prefer the darkest pixel when the block is mixed with dark colours
                 dk=min(px,key=lambda c:sum(c))
                 avg=tuple(sum(c[k] for c in px)//len(px) for k in range(3))
-                n[y][x]=dk if sum(dk)<110 and len(px)<4 else avg
-    return n
+                out[y][x]=dk if sum(dk)<110 and len(px)<4 else avg
+    if n:
+        ex,ey=int(ix/n/2),int(iy/n/2)
+        out[ey][ex]=(26,44,32)
+        if out[ey][ex-1]:out[ey][ex-1]=(240,234,214)
+    return out
 def quant(frames,ncol=15):
     cols=[]
+    must=[(26,44,32),(240,234,214)]
     for g in frames:
         for row in g:
             for c in row:
                 if c:cols.append(c)
     from collections import Counter
     cnt=Counter(cols)
-    pal=[]
+    pal=list(must)
     for c,_ in cnt.most_common():
         if all(sum(abs(c[k]-q[k]) for k in range(3))>34 for q in pal):pal.append(c)
         if len(pal)>=ncol:break
