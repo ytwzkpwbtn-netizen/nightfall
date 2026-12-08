@@ -1,4 +1,4 @@
-const VERSION='0.71';
+const VERSION='0.72';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -696,7 +696,7 @@ function audioTest(seconds,intensity){
 const pixCache=new Map();
 let groundTile=null;
 function resize(){
-  DPR=Math.min(window.devicePixelRatio||1,perfLvl>0?1:1.25);
+  DPR=Math.min(window.devicePixelRatio||1,perfLvl>0?1:1.5);
   W=window.innerWidth||360;H=window.innerHeight||640;
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
   const cs=getComputedStyle(probe);
@@ -1478,10 +1478,10 @@ function hurtPlayer(dmg,who){
 /* ================= WEAPONS ================= */
 function updBow(w,dt){
   const g=G,p=g.p,s=wst(w);
-  w.t-=dt;if(w.t>0&&w.t<0.12)p.drawT=g.t;
+  w.t-=dt;if(w.t>0&&w.t<0.2)p.drawT=g.t;
   if(w.t<=0){
     const t=nearest(p.x,p.y,440);
-    if(!t)w.t=0.1;
+    if(!t){w.t=0.1;p.drawT=-9;}
     else{
       const base=Math.atan2(t.y-p.y,t.x-p.x);
       for(let i=0;i<s.n;i++){
@@ -1766,7 +1766,7 @@ function update(dt){
   if(p.moving||g.t<60)g.still=0;else g.still+=dt;
   if(g.still>g.run.maxStill)g.run.maxStill=g.still;
   p.inv-=dt;
-  g.hurtT=Math.max(0,(g.hurtT||0)-dt);g.cb=Math.max(0,(g.cb||0)-dt);p.xf=Math.max(0,(p.xf||0)-dt);p.lvT=Math.max(0,(p.lvT||0)-dt);
+  p.healT=Math.max(0,(p.healT||0)-dt);g.hurtT=Math.max(0,(g.hurtT||0)-dt);g.cb=Math.max(0,(g.cb||0)-dt);p.xf=Math.max(0,(p.xf||0)-dt);p.lvT=Math.max(0,(p.lvT||0)-dt);
   g.dustT=(g.dustT||0)-dt;
   if(p.moving&&g.dustT<=0){g.dustT=0.12;g.parts.push({x:p.x-p.face*3+rnd(-3,3),y:p.y+14,vx:-mv.x*14+rnd(-6,6),vy:rnd(-16,-5),t:0.38,max:0.38,c:'#b8a47c',r:2.2});}
   if(p.hp>0&&p.regen>0&&p.hp<p.maxHp)healP(p.regen*dt);
@@ -2460,7 +2460,7 @@ function updFeats(dt){
     if(f.t==='bog'){g.zones.push(f);if(inn)slow=Math.min(slow,0.62);}
     else if(f.t==='cursed'){if(inn)slow=Math.min(slow,0.72);}
     else if(f.t==='thicket'){if(inn){g.thT=(g.thT||0)-dt;if(g.thT<=0){g.thT=0.7;if(p.inv<=0&&!(p.shield>0)){hurtPlayer(4+g.t/80,'thorns');}}}}
-    else if(f.t==='campfire'||f.t==='brazier'){if(inn&&p.hp<p.maxHp&&p.hp>0)healP(p.maxHp*0.025*dt);}
+    else if(f.t==='campfire'||f.t==='brazier'){if(inn&&p.hp<p.maxHp&&p.hp>0){healP(p.maxHp*0.025*dt);p.healT=0.3;if(Math.random()<dt*9&&g.parts.length<PC())g.parts.push({x:p.x+rnd(-11,11),y:p.y+rnd(0,12),vx:rnd(-4,4),vy:rnd(-42,-24),t:0.8,max:0.8,c:Math.random()<0.5?'#8dffb0':'#d8ffe4',r:1.8});}}
     else if(f.t==='stones'||f.t==='circle'){if(inn)haste=true;}
     else if(f.t==='fairy'){if(inn)xpz=true;}
     else if(f.t==='grave'&&!f.done&&dx*dx+dy*dy<(f.r+12)*(f.r+12)){
@@ -2888,13 +2888,15 @@ function renderWorld(){
       if(g.fallen||g.dying>1){ctx.globalAlpha=clamp(((g.dying||2)-1)/0.6,0,0.45);drawPix('huntress',5,0,-28,44,p.face<0,'#0a0612');}
       ctx.restore();ctx.globalAlpha=1;return;
     }
+    if(p.healT>0){const ha=Math.min(1,p.healT/0.3),o=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';glowAt(p.x,p.y-2,40,'70,255,130',0.6*ha*(0.82+0.18*Math.sin(g.t*7)));ctx.globalCompositeOperation=o;ctx.globalAlpha=0.55*ha;ctx.strokeStyle='#8dffb0';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(p.x,p.y+14,15+2*Math.sin(g.t*6),5.5,0,0,TAU);ctx.stroke();ctx.globalAlpha=1;}
     {
-      const sd=g.t-(p.shAt||-9),pf=g.hurtT>0.2?5:sd<0.12?7:g.t-(p.drawT||-9)<0.06?6:p.moving?8+Math.floor(g.t*11)%6:[0,4,14,4,0,4,15,4][Math.floor(g.t*2.4)%8];
+      const sd=g.t-(p.shAt||-9),pf=g.hurtT>0.2?5:sd<0.14?7:g.t-(p.drawT||-9)<0.06?6:p.moving?8+Math.floor(g.t*11)%6:[0,4,14,4,0,4,15,4][Math.floor(g.t*2.4)%8];
       const bob=p.moving?0:Math.sin(g.t*2.4)*0.4;
       const ht=g.hurtT||0,sq=ht>0.3?1+(ht-0.3)*1.2:1,fy=p.y+17;
       ctx.save();ctx.translate(p.x,fy);ctx.scale(sq,2-sq);ctx.translate(-p.x,-fy);
       if(p.inv>0&&p.inv<3&&ht<=0.2)ctx.globalAlpha=0.62+0.38*(0.5+0.5*Math.sin(g.t*26));
       drawPix('huntress',pf,p.x,p.y-11+bob,44,p.face<0,false);
+      if(p.healT>0&&ht<=0.1){ctx.globalAlpha=0.2*Math.min(1,p.healT/0.3)*(0.7+0.3*Math.sin(g.t*7));drawPix('huntress',pf,p.x,p.y-11+bob,44,p.face<0,'#7dffa8');ctx.globalAlpha=1;}
       if(ht>0.3){ctx.globalAlpha=1;drawPix('huntress',pf,p.x,p.y-11+bob,44,p.face<0,true);}
       else if(ht>0.1){ctx.globalAlpha=(ht-0.1)/0.2*0.7;drawPix('huntress',pf,p.x,p.y-11+bob,44,p.face<0,'#ff3a3a');}
       ctx.restore();ctx.globalAlpha=1;
@@ -4321,7 +4323,7 @@ function drawScrollbar(top,bottom,col){
 let FDT=1/60;let last=0,lastState='',prevState='',stateT=0;
 function frame(ts){
   requestAnimationFrame(frame);
-  if(ts-last<((save.fps30||state!=='play')?28:14.5))return;
+  if(ts-last<((save.fps30||state==='pause')?25:12))return;
   const w0=performance.now();
   const raw=ts-last;let dt=raw/1000;last=ts;FDT=Math.min(0.05,Math.max(0.001,dt));
   if(state==='play'&&perfLvl===0&&raw<250){fpsEma+=(raw-fpsEma)*0.05;const tg=save.fps30?33.3:16.7;if(fpsEma>tg*1.45){slowT+=raw/1000;if(slowT>4){perfLvl=1;resize();}}else slowT=Math.max(0,slowT-raw/500);}

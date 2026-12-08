@@ -69,17 +69,38 @@ def build():
         g=copy(b);move(g,0,36,50,57,sw_,0);move(g,0,34,0,24,0,0);move(g,12,34,0,18,sw_ if sw_>0 else 0,0)
         F.append(g)
     return F
+def line(g,x0,y0,x1,y1,c):
+    n=max(abs(x1-x0),abs(y1-y0),1)
+    for i in range(n+1):
+        x=round(x0+(x1-x0)*i/n);y=round(y0+(y1-y0)*i/n)
+        if 0<=y<len(g) and 0<=x<len(g[0]):g[y][x]=c
+def pose(base,kind):
+    g=[r[:] for r in base]
+    skin=(238,176,132);dark=(38,24,26);wood=(112,76,48);pale=(222,216,190);steel=(190,196,206);sleeve=(94,126,60)
+    if kind=='draw':
+        # string drawn back to the chin, arrow nocked, pulling arm bent
+        line(g,21,1,12,14,pale);line(g,12,14,21,27,pale)
+        line(g,12,14,22,14,wood);g[13][12]=pale;g[15][12]=pale;g[14][23]=steel
+        line(g,8,10,11,14,sleeve);g[14][11]=skin;g[14][10]=skin;g[13][10]=dark
+    else:
+        # released: string snaps straight, pulling hand flung back
+        line(g,20,1,20,27,pale)
+        line(g,8,10,6,13,sleeve);g[13][6]=skin;g[14][6]=skin;g[14][5]=skin
+    return g
 def add(S):
-    F=build();cols=[]
-    for g in F:
+    F=build();L=[ds(g) for g in F]
+    L[6]=pose(L[0],'draw');L[7]=pose(L[0],'rel')
+    L=quant(L,16)
+    cols=[]
+    for g in L:
         for row in g:
             for c in row:
                 if c and c not in cols:cols.append(c)
     chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
     pal={chars[i]:'#%02x%02x%02x'%c for i,c in enumerate(cols)}
     cm={c:chars[i] for i,c in enumerate(cols)}
-    fr=[[''.join(cm[c] if c else '.' for c in row) for row in g] for g in F]
-    S['huntress']={'w':W,'h':H,'pal':pal,'frames':fr}
+    fr=[[''.join(cm[c] if c else '.' for c in row) for row in g] for g in L]
+    S['huntress']={'w':W//2,'h':H//2,'pal':pal,'frames':fr}
 if __name__=='__main__':
     F=build();sheet=Image.new('RGBA',(W*len(F)+len(F)*2,H),(90,110,90,255))
     for i,g in enumerate(F):
@@ -87,3 +108,31 @@ if __name__=='__main__':
             for x in range(W):
                 if g[y][x]:sheet.putpixel((i*(W+2)+x,y),g[y][x]+(255,))
     sheet.resize((sheet.width*4,sheet.height*4),Image.NEAREST).save('/tmp/hb_sheet.png')
+
+# ---- low-res version: half size, chunkier, so animation reads cleanly ----
+def ds(g):
+    h2,w2=H//2,W//2
+    n=[[None]*w2 for _ in range(h2)]
+    for y in range(h2):
+        for x in range(w2):
+            px=[g[2*y+j][2*x+i] for j in (0,1) for i in (0,1) if g[2*y+j][2*x+i]]
+            if len(px)>=2:
+                # keep outlines: prefer the darkest pixel when the block is mixed with dark colours
+                dk=min(px,key=lambda c:sum(c))
+                avg=tuple(sum(c[k] for c in px)//len(px) for k in range(3))
+                n[y][x]=dk if sum(dk)<110 and len(px)<4 else avg
+    return n
+def quant(frames,ncol=15):
+    cols=[]
+    for g in frames:
+        for row in g:
+            for c in row:
+                if c:cols.append(c)
+    from collections import Counter
+    cnt=Counter(cols)
+    pal=[]
+    for c,_ in cnt.most_common():
+        if all(sum(abs(c[k]-q[k]) for k in range(3))>34 for q in pal):pal.append(c)
+        if len(pal)>=ncol:break
+    def near(c):return min(pal,key=lambda q:sum((c[k]-q[k])**2 for k in range(3)))
+    return [[[near(c) if c else None for c in row] for row in g] for g in frames]
