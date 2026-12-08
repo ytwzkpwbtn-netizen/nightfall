@@ -41,6 +41,9 @@ def build_all():
     out['nightstalker'] = _with(0.55, elites.nightstalker)
     out['blood_witch'] = _with(0.55, elites.blood_witch)
     out['iron_revenant'] = _with(0.55, elites.iron_revenant)
+    out['plague_doctor'] = _with(0.55, elites.plague_doctor)
+    out['shade'] = _with(0.55, elites.shade)
+    out['hex_hound'] = _with(0.5, elites.hex_hound)
     art3.K = 0.5
     out['deadtree'] = art3.pack([env4.deadtree()])
     out['gravestone'] = art3.pack([env4.gravestone()])

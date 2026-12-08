@@ -294,3 +294,11 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 
 ## Batch 49 (v0.75) - Opening-seconds glitch
 - Fixed: with no enemy in range the bow's retry loop kept triggering the draw pose, which overrode the run animation until enemies spawned. The draw pose now only plays when a target is in range.
+
+## Batch 50 (v0.76)
+- Three new Elites: Plague Doctor (poison vial pools), Shade (real + decoys), Hex Hound (pounce telegraph, revives once). Bestiary + Apex Predator now needs all six.
+- Boss telegraphs pt2: windup glow on shooters, light beam on ground casts.
+- Weapon hit feel: per-weapon impacts (sparks / dust ring + hitstop / magic ripple).
+- Level 2 ambience: fog banks, ghost lights, crow flocks.
+- Pause menu redesign (stat cards, loadout, quick toggles); damage numbers colour/size scaled, no combo counter.
+- Perf check of worst-case Elite fight: JS cost small (update ~4%, GC ~3%), no trims needed.

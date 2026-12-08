@@ -1,5 +1,6 @@
 """Elites: magically enhanced hunters that appear in any level. Nightstalker, Blood Witch, Iron Revenant."""
 import numpy as np
+import art3
 from art3 import *
 
 R = lambda c, n=5, **k: ramp(c, n, **k)
@@ -154,4 +155,111 @@ def iron_revenant(frame):
     s.line(cx, hy + 2, cx, hy + 7, IRON2[1], 1.0)
     for sgn in (-1, 1): s.line(cx + sgn * 6, hy - 5, cx + sgn * 10, hy - 13, '#2a2a34', 1.8)
     s.outline(0.3)
+    return s
+
+
+def plague_doctor(frame):
+    s = Sprite(60, 70)
+    ph = frame / 4 * 2 * np.pi
+    cx = 28
+    bob = -abs(np.sin(ph)) * 1.2
+    sw = np.sin(ph) * 2.8
+    gy = 66
+    COAT = R('#2e3a2a', 5, shadow_hue=0.06, dark=0.3, light=1.8)
+    COAT2 = R('#161e16', 5, dark=0.4, light=1.8)
+    LEATH = R('#4a3a2a', 5, dark=0.35, light=1.6)
+    MASK = R('#cfc8b0', 4, dark=0.5, light=1.15)
+    GLOW = '#9aff3a'
+    top = 26 + bob
+    # long coat with tattered hem
+    hem = [(cx + 13 - i * 26 / 7, gy - 3 + np.sin(ph + i * 1.3) * 1.2 + (3 if i % 2 else 0)) for i in range(8)]
+    m, h = s.m_poly([(cx - 7, top + 2), (cx + 7, top + 2), (cx + 13, gy - 12)] + hem + [(cx - 13, gy - 12)], soft=2.2); s.paint(m, h, COAT, bump=(noise(s.w, s.h, 3, 41) - 0.5) * 0.2)
+    s.line(cx, top + 4, cx, gy - 8, COAT2[1], 1.2)
+    for i in range(4): s.px(cx + (-2 if i % 2 else 2), top + 8 + i * 6, LEATH[3])
+    # legs peeking
+    for far in (True, False):
+        o = -sw if far else sw
+        fx = cx + (-3 if far else 3) + o
+        m, h = s.m_capsule(fx, gy - 8, fx, gy - 1, 2.0, 1.8); s.paint(m, h, COAT2 if far else LEATH)
+    # belt of vials
+    s.line(cx - 7, top + 15, cx + 7, top + 15, LEATH[2], 1.6)
+    for i in range(3):
+        s.solid(s.m_ellipse(cx - 4 + i * 4, top + 17.5, 1.3, 1.8)[0], GLOW if (i + frame) % 2 else '#5aa020')
+    # far arm
+    m, h = s.m_capsule(cx - 5, top + 5, cx - 10, top + 13 + np.sin(ph) * 1.2, 2.0, 1.6); s.paint(m, h, COAT2)
+    # near arm holding a glowing vial up
+    ay = top + 3 + np.sin(ph + 1) * 1.3
+    m, h = s.m_capsule(cx + 5, top + 5, cx + 14, ay, 2.2, 1.7); s.paint(m, h, COAT)
+    s.solid(s.m_ellipse(cx + 14.5, ay - 0.5, 1.7, 1.7)[0], LEATH[3])
+    s.solid(s.m_ellipse(cx + 15.5, ay - 4.2, 2.6, 3.4)[0], '#2a6a10'); s.solid(s.m_ellipse(cx + 15.5, ay - 3.6, 1.7, 2.4)[0], GLOW)
+    s.px(cx + 15.5, ay - 8, '#d0ff90'); s.px(cx + 17.5, ay - 6.5, GLOW)
+    # head: wide hat, beaked mask, glowing lenses
+    hy = top - 5
+    m, h = s.m_ellipse(cx + 0.5, hy + 1, 5.4, 5.8); s.paint(m, h, COAT2)
+    m, h = s.m_poly([(cx + 3, hy - 1), (cx + 5, hy + 1), (cx + 15, hy + 7), (cx + 4, hy + 5)], soft=0.8); s.paint(m, h, MASK)
+    s.line(cx + 4, hy + 3, cx + 13, hy + 6.4, MASK[1], 0.8)
+    for ex in (1.2, 4.2):
+        s.solid(s.m_ellipse(cx + ex, hy - 0.4, 1.7, 1.7)[0], '#0a1008'); s.px(cx + ex, hy - 0.6, GLOW); s.px(cx + ex + 0.4, hy - 0.8, '#e8ffc0')
+    m, h = s.m_ellipse(cx + 0.5, hy - 4.6, 11, 1.8); s.paint(m, h, COAT2)
+    m, h = s.m_poly([(cx - 5, hy - 4.5), (cx + 6, hy - 4.5), (cx + 4, hy - 11), (cx - 3, hy - 11)], soft=0.8); s.paint(m, h, COAT2)
+    s.line(cx - 5, hy - 5.8, cx + 6, hy - 5.8, LEATH[2], 1.0)
+    s.outline(0.3)
+    return s
+
+
+def shade(frame):
+    s = Sprite(56, 72)
+    ph = frame / 4 * 2 * np.pi
+    cx = 26
+    bob = np.sin(ph) * 1.8
+    BODY = R('#1c1230', 5, shadow_hue=0.08, dark=0.35, light=2.6)
+    BODY2 = R('#0c0818', 5, dark=0.5, light=2.4)
+    MIST = R('#5a3a8a', 4, dark=0.5, light=1.5)
+    top = 14 + bob
+    # wispy tapering body ending in ragged tendrils
+    tails = []
+    for i in range(7):
+        tails.append((cx + 12 - i * 24 / 6, 64 + bob + np.sin(ph * 1.2 + i * 1.5) * 3.2 + (7 if i % 2 else 0)))
+    m, h = s.m_poly([(cx - 5, top + 2), (cx + 5, top + 2), (cx + 12, 44 + bob)] + tails + [(cx - 12, 44 + bob)], soft=3.0); s.paint(m, h, BODY, bump=(noise(s.w, s.h, 3, 53) - 0.5) * 0.35)
+    for i in range(5):
+        x = cx - 8 + i * 4
+        s.line(x, 46 + bob, x + np.sin(ph + i) * 2, 62 + bob + (i % 2) * 4, BODY2[1], 1.1)
+    # long clawed arms
+    for sgn, ph2 in ((-1, 0.0), (1, 1.4)):
+        ex = cx + sgn * 18; ey = top + 24 + np.sin(ph + ph2) * 3
+        m, h = s.m_capsule(cx + sgn * 5, top + 9, ex, ey, 2.4, 1.2); s.paint(m, h, BODY)
+        for k in (-1, 0, 1): s.line(ex, ey, ex + sgn * 4 + k * 0.5, ey + 5 + k * 2, MIST[3], 0.8)
+    # hollow head, hood point, glowing eyes
+    hy = top + 2
+    m, h = s.m_poly([(cx - 7, hy + 9), (cx - 6, hy - 3), (cx, hy - 11), (cx + 6, hy - 3), (cx + 7, hy + 9)], soft=1.8); s.paint(m, h, BODY)
+    s.solid(s.m_ellipse(cx, hy + 2.5, 4.6, 5.6)[0], '#05030a')
+    for ex in (-1.9, 1.9):
+        s.solid(s.m_ellipse(cx + ex, hy + 1.4, 1.2, 1.7)[0], '#e8e0ff'); s.px(cx + ex, hy + 1.2, '#ffffff')
+    s.line(cx - 2, hy + 6.4, cx + 2, hy + 6.4, '#3a2a58', 0.8)
+    # drifting motes
+    for i in range(5):
+        a = i / 5 * 2 * np.pi + ph
+        s.px(cx + np.cos(a) * 16, top + 28 + np.sin(a) * 18, MIST[3])
+    s.outline(0.3)
+    return s
+
+
+def hex_hound(frame):
+    import mobs3
+    s = mobs3.wolf(frame)
+    rgb = s.rgb; a = s.a
+    for y in range(s.h):
+        for x in range(s.w):
+            if not a[y, x]: continue
+            r, g, b = rgb[y, x]
+            if r > 200 and g > 150 and b < 110:
+                rgb[y, x] = hex2rgb('#ff3a6a'); continue
+            l = (0.3 * r + 0.59 * g + 0.11 * b) / 255.0
+            lo = np.array(hex2rgb('#0a0612')); hi = np.array(hex2rgb('#6a44a8'))
+            rgb[y, x] = lo + (hi - lo) * min(1, (l ** 2.2) * 1.5)
+    # glowing runes along the body, brightening with the stride
+    ph = frame / 4 * 2 * np.pi
+    for i, (x, y) in enumerate([(15, 11), (20, 9), (25, 9), (30, 11), (22, 14), (18, 15)]):
+        x, y = int(x * art3.K), int(y * art3.K)
+        if 0 <= y < s.h and 0 <= x < s.w and a[y, x]: rgb[y, x] = hex2rgb('#d8a8ff' if (i + frame) % 2 else '#a060ff')
     return s
