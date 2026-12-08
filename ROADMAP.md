@@ -250,3 +250,12 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 - Pixel ratio capped at 1.5 (was 2.5); auto-drops to 1.0 plus low effects if the frame rate stays low for 4s.
 - All full-screen overlays (light pool, tints, darkness, vignette, hurt/fog/moon) now drawn once on a quarter-res layer and stretched: roughly 8 big fills down to 1.
 - Fewer ambient motes. Headless software-render test: 30 fps -> 70 fps with 180 enemies.
+
+## Batch 43 (v0.69) - Heat (iPhone 14)
+- Opaque canvas (alpha:false): cheaper compositing on iOS.
+- Pixel ratio 1.25 (was 1.5); auto-drops to 1.0 if frames struggle.
+- Menus, pause, level-up, game over run at 30 fps; gameplay 60 (or 30 with Battery saver).
+- Per-object glows and shadows now one cached image each instead of a new gradient/ellipse path per object per frame.
+- Audio engine fully suspended when music and sound effects are both off.
+- Low-health heartbeat no longer assumes 60 fps (game speed is frame-rate independent).
+- Headless measure: work per frame about 1/5 of v0.67.
