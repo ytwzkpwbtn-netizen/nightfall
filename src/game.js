@@ -1,4 +1,4 @@
-const VERSION='0.77';
+const VERSION='0.78';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -1165,6 +1165,40 @@ function eShot(x,y,ang,spd,dmg,col,r,web){
 }
 function teleShot(e,ang,offs,o){e.aim=o.t;addSummon(e.x,e.y-4,{line:1,arrow:1,q:1,src:e,ang,offs,t:o.t,len:o.len||420,spd:o.spd||300,dmg:o.dmg,col:o.col||'#e0c070',sr:o.sr||5,web:!!o.web,r:0});}
 function addSummon(x,y,o){o.x=x;o.y=y;o.max=o.t;G.summons.push(o);if(!o.q)sfx('pwr',120,0.5,'sine',0.06,200);}
+function updWeb(dt){
+  const w=G.web;if(!w)return;
+  w.r=Math.min(w.r+dt*900,4000);
+  if(w.boss.dead||!G.enemies.includes(w.boss)){w.a-=dt;if(w.a<=0)G.web=null;}
+}
+function drawWeb(cam){
+  const w=G.web;if(!w)return;
+  const cx=w.x,cy=w.y,vx0=cam.x,vy0=cam.y,vx1=cam.x+VW,vy1=cam.y+VH;
+  const far=Math.max(Math.hypot(vx0-cx,vy0-cy),Math.hypot(vx1-cx,vy0-cy),Math.hypot(vx0-cx,vy1-cy),Math.hypot(vx1-cx,vy1-cy));
+  const near=(cx>vx0&&cx<vx1&&cy>vy0&&cy<vy1)?0:Math.max(0,Math.min(Math.abs(cx-(vx0+vx1)/2)-VW/2,9999)*0.0)+0;
+  const R=Math.min(far,w.r),step=70,low=LOWFX();
+  ctx.save();ctx.lineCap='round';
+  // sticky sheet tint
+  ctx.globalAlpha=0.07*w.a;ctx.fillStyle='#e8e8f0';
+  ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.fill();
+  ctx.strokeStyle='#e8ecf4';
+  // rings (sagging between spokes look comes from the spoke density)
+  ctx.lineWidth=1;ctx.globalAlpha=0.46*w.a;ctx.beginPath();
+  const r0=Math.max(step,Math.floor(Math.max(0,Math.min(Math.abs(cx-(vx0+vx1)/2),9999)-VW)/step)*step);
+  for(let r=step;r<=R;r+=step*(r>900?2:1)){
+    // skip rings entirely outside the view
+    const dmin=Math.max(0,Math.hypot(Math.max(vx0-cx,0,cx-vx1),Math.max(vy0-cy,0,cy-vy1)));
+    if(r<dmin-2||r>far+2)continue;
+    ctx.moveTo(cx+r,cy);ctx.arc(cx,cy,r,0,TAU);
+  }
+  ctx.stroke();
+  // spokes
+  const n=low?28:44;ctx.lineWidth=1.6;ctx.globalAlpha=0.55*w.a;ctx.beginPath();
+  for(let i=0;i<n;i++){const a=i/n*TAU+w.seed;ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);}
+  ctx.stroke();
+  // dewy highlights
+  if(!low){ctx.globalAlpha=0.7*w.a;ctx.fillStyle='#ffffff';for(let r=step*2;r<=Math.min(R,far);r+=step*2){const dmin=Math.hypot(Math.max(vx0-cx,0,cx-vx1),Math.max(vy0-cy,0,cy-vy1));if(r<dmin-2)continue;for(let i=0;i<n;i+=3){const a=i/n*TAU+w.seed,x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;if(x>vx0&&x<vx1&&y>vy0&&y<vy1)ctx.fillRect(Math.round(x)-1,Math.round(y)-1,3,3);}}}
+  ctx.restore();
+}
 function updHazards(dt){
   const g=G,p=g.p,hz=g.hazards;if(!hz||!hz.length)return;
   for(const h of hz){
@@ -1331,7 +1365,7 @@ function spawnFormation(t,force){
 const P2={
   boarking:{t:'THE BOAR KING IS ENRAGED',f(e){e.sp*=1.08;addSummon(e.x,e.y,{n:3,keys:['boar'],r:80,t:1.2,col:'#c9a070',hm:1+G.t/260});}},
   captain:{t:'THE CAPTAIN CALLS HIS ARCHERS',f(e){addSummon(e.x,e.y,{n:4,keys:['archer'],r:90,t:1.0,col:'#ff9a5a',hm:1+G.t/260});}},
-  queen:{t:'THE SPIDER QUEEN SWARMS',f(e){addSummon(e.x,e.y,{n:6,keys:['spider'],r:80,t:1.0,col:'#c27aff',hm:1+G.t/260});}},
+  queen:{t:'THE SPIDER QUEEN SWARMS',f(e){addSummon(e.x,e.y,{n:6,keys:['spider'],r:80,t:1.0,col:'#c27aff',hm:1+G.t/260});G.web={x:e.x,y:e.y,r:0,a:1,boss:e,seed:Math.random()*6};G.banner={text:'THE WEB SPREADS',t:2.4,col:'#e8e8f0'};}},
   hound:{t:'THE HOUNDS ARE LOOSED',f(e){addSummon(e.x,e.y,{n:5,keys:['wolf'],r:90,t:1.0,col:'#c9a070',hm:1+G.t/260});}},
   stag:{t:'THE ELDER STAG AWAKENS',f(e){e.sp*=1.25;addSummon(e.x,e.y,{n:8,keys:['wisp'],r:110,t:1.2,col:'#8ee8ff',hm:1+G.t/220});}},
   gknight:{t:'THE GRAVE KNIGHT RISES',f(e){e.sp*=1.15;addSummon(e.x,e.y,{n:6,keys:['skeleton','skeleton_knight'],r:90,t:1.0,col:'#d8d0b0',hm:1+G.t/260});}}
@@ -1852,7 +1886,7 @@ function update(dt){
   }
   g.t+=dt;
   const mv=moveVec();
-  const msp=(g.zSlow||1)*(p.rootT>0?0:(p.slowT>0?0.5:1))*(p.rush>0?1+0.1*(p.fang||0):1);if(p.rush>0)p.rush-=dt;if(p.slowT>0)p.slowT-=dt;if(p.rootT>0)p.rootT-=dt;
+  const wb=g.web,onWeb=wb&&wb.a>0.3&&Math.hypot(p.x-wb.x,p.y-wb.y)<wb.r;p.onWeb=!!onWeb;const msp=(g.zSlow||1)*(onWeb?0.68:1)*(p.rootT>0?0:(p.slowT>0?0.5:1))*(p.rush>0?1+0.1*(p.fang||0):1);if(p.rush>0)p.rush-=dt;if(p.slowT>0)p.slowT-=dt;if(p.rootT>0)p.rootT-=dt;
   p.x+=mv.x*p.speed*msp*dt;p.y+=mv.y*p.speed*msp*dt;
   {const ml=Math.hypot(mv.x,mv.y);if(ml>0.2){p.ldx=mv.x/ml;p.ldy=mv.y/ml;}}
   p.moving=(Math.abs(mv.x)+Math.abs(mv.y)>0.05)?1:0;
@@ -2160,7 +2194,7 @@ function update(dt){
     const dx=p.x-q.x,dy=p.y-q.y,rr=q.r+p.r;
     if(dx*dx+dy*dy<rr*rr&&(p.inv<=0||q.web)){if(q.web){p.slowT=2.4;addFloat(p.x,p.y-24,q.nt||'WEBBED!','#e8e8f0');q.life=0;if(p.inv<=0)hurtPlayer(q.dmg,q.src);}else{hurtPlayer(q.dmg,q.src);q.life=0;}}
   }
-  updSummons(dt);updHazards(dt);
+  updSummons(dt);updHazards(dt);updWeb(dt);
   compact(g.enemies,e=>!e.dead);
   compact(g.proj,pr=>pr.life>0);
   compact(g.eproj,q=>q.life>0);
@@ -2736,7 +2770,7 @@ function renderWorld(){
   ctx.scale(Z,Z);
   ctx.translate(-cam.x+sx,-cam.y+sy);
   const decor=drawWorldBg(cam,g.t);
-  drawFeats(cam);
+  drawFeats(cam);drawWeb(cam);
   const L=cam.x-50,R=cam.x+VW+50,T=cam.y-50,B=cam.y+VH+50;
   const af=Math.floor(g.t*8)%2;
   // thorn patches

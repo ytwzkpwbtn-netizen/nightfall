@@ -305,3 +305,6 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 
 ## Batch 51 (v0.77)
 - Perf report: per-second frame/update/render times, entity counts, heap and quality-drop events recorded during play; "COPY PERF REPORT" on pause and recap screens (also autosaved to localStorage every 30s).
+
+## Batch 52 (v0.78)
+- Spider Queen phase 2 (half HP): a map-wide web spreads from her, slowing the player ~32% while on it; lasts until she dies, then fades.
