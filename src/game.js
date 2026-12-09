@@ -1,4 +1,4 @@
-const VERSION='0.76';
+const VERSION='0.77';
 (()=>{
 'use strict';
 const SPR=window.SPRITES;
@@ -4240,6 +4240,7 @@ function renderPause(){
     pdisc(lx,ly,lr+p,'#0a0812');pdisc(lx,ly,lr,on?'#ffb347':'#4a4046');
     txt(q[0],x+qw/2+6*U,ly,6.4*U,on?'#f1e6cf':'#7d7274');
   });
+  perfLink(qy+qh+16*U);
   const by=H*0.8;
   inBegin(stateT-0.3,4,20);
   discBtn(W*0.26,by+8*U,32*U,DISC.rose,()=>endRun(false),(cx,cy,r)=>{icon('skull',cx,cy,r*1.15);},'END RUN',{size:8.5*U});
@@ -4399,6 +4400,7 @@ function renderOver(){
     ctx.fillStyle='#e0903f';ctx.fillRect(bx,by2,bw2*nu.f*k,7*U);ctx.fillStyle='#ffc477';ctx.fillRect(bx,by2,bw2*nu.f*k,2*U);
     ctx.restore();y+=24*U;}
   const by=Math.min(Math.max(y+8*U,H*0.66),H-SAB-118*U);
+  perfLink(H-SAB-10*U);
   resultPlanks(by,()=>newGame(g.endless,g.lv),'PLAY AGAIN',hasU('shop'),()=>{state='shop';scrollY=0;},()=>{state='menu';},stateT>1.0);
 }
 
@@ -4465,11 +4467,43 @@ function drawScrollbar(top,bottom,col){
 }
 /* ================= MAIN LOOP ================= */
 let FDT=1/60;let last=0,lastState='',prevState='',stateT=0;
+const PF={u:0,r:0,n:0,sum:0,max:0,wk:0,log:[],ev:[],lv:0,t0:0,lastT:-1,sv:0};
+function perfSample(raw,w0){
+  if(state!=='play'||!G||raw>1000){PF.u=PF.r=0;return;}
+  if(PF.G!==G){PF.G=G;PF.log=[];PF.ev=[];PF.n=PF.sum=PF.max=PF.wk=PF.u=PF.r=0;PF.lv=perfLvl;PF.lastT=-1;}
+  PF.n++;PF.sum+=raw;if(raw>PF.max)PF.max=raw;PF.wk+=w0-(PF.w0||w0);
+  if(perfLvl!==PF.lv){PF.lv=perfLvl;PF.ev.push('t='+Math.round(G.t)+'s auto quality dropped to level '+perfLvl+' (fpsEma '+fpsEma.toFixed(1)+'ms)');}
+  const s=Math.floor(G.t);
+  if(s!==PF.lastT&&PF.n>3){
+    PF.lastT=s;const n=PF.n,m=performance&&performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):-1;
+    if(PF.log.length<2400)PF.log.push([s,+(PF.sum/n).toFixed(1),+PF.max.toFixed(0),+(PF.u/n).toFixed(1),+(PF.r/n).toFixed(1),G.enemies.length,G.proj.length,G.eproj.length,G.parts.length,G.fx.length,G.floats.length,G.gems.length,G.summons.length,(G.hazards||[]).length,m,perfLvl]);
+    PF.n=PF.sum=PF.max=PF.u=PF.r=0;
+    if(s%30===0)try{localStorage.setItem('nightfall_perf',perfReport());}catch(e){}
+  }
+}
+function perfReport(){
+  const g=G||{},rows=PF.log.map(r=>r.join(',')).join('\n');
+  const ua=navigator.userAgent,sc=screen.width+'x'+screen.height;
+  return 'NIGHTFALL PERF REPORT v'+VERSION+'\ndevice: '+ua+'\nscreen '+sc+' dpr '+(window.devicePixelRatio||1)+' canvasDPR '+DPR+' view '+W+'x'+H+'\nlevel '+(g.lv||'?')+' time '+Math.round(g.t||0)+'s kills '+(g.kills||0)+' hunters '+(g.huntN||0)+'\nsettings: fps30='+(save.fps30?1:0)+' lowfx='+(save.lowfx?1:0)+' perfLvl='+perfLvl+' nonums='+(save.nonums?1:0)+'\nevents:\n'+(PF.ev.join('\n')||'none')+'\ncolumns: t,avgFrameMs,maxFrameMs,updateMs,renderMs,enemies,proj,eproj,parts,fx,floats,gems,summons,hazards,heapMB,perfLvl\n'+rows;
+}
+function copyPerf(){
+  const t=perfReport();let ok=false;
+  try{localStorage.setItem('nightfall_perf',t);}catch(e){}
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t);ok=true;}}catch(e){}
+  if(!ok)try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.appendChild(a);a.focus();a.select();ok=document.execCommand('copy');a.remove();}catch(e){}
+  PF.msg=ok?'COPIED':'COPY FAILED';PF.msgT=menuT;
+}
+function perfLink(y){
+  const w=150*U,x=W/2-w/2,h=22*U;
+  hitRow(x,y-h/2,w,h,copyPerf);
+  const ok=PF.msg&&menuT-PF.msgT<2;
+  txt(ok?PF.msg:'COPY PERF REPORT',W/2,y,6*U,ok?'#9be37a':'#8a84a3');
+}
 function frame(ts){
   requestAnimationFrame(frame);
   if(ts-last<((save.fps30||state==='pause')?25:12))return;
   const w0=performance.now();
-  const raw=ts-last;let dt=raw/1000;last=ts;FDT=Math.min(0.05,Math.max(0.001,dt));
+  const raw=ts-last;perfSample(raw,w0);let dt=raw/1000;last=ts;FDT=Math.min(0.05,Math.max(0.001,dt));
   if(state==='play'&&perfLvl===0&&raw<250){fpsEma+=(raw-fpsEma)*0.05;const tg=save.fps30?33.3:16.7;if(fpsEma>tg*1.45){slowT+=raw/1000;if(slowT>4){perfLvl=1;resize();}}else slowT=Math.max(0,slowT-raw/500);}
   if(!(dt>0))dt=0.016;dt=Math.min(dt,0.05);
   menuT+=dt;
@@ -4482,7 +4516,7 @@ function frame(ts){
   if(state==='play'&&G){
     if(G.hitstop>0){G.hitstop-=dt;dt=0;}
     else if(G.slowT>0){G.slowT-=dt;dt*=0.35;}
-    if(dt>0)update(dt);
+    if(dt>0){const u0=performance.now();update(dt);PF.u+=performance.now()-u0;}
   }else if(state==='play')update(dt);
   else{
     for(let i=toasts.length-1;i>=0;i--){const q=toasts[i];if(q.out){q.oa+=dt;if(q.oa>=0.3)toasts.splice(i,1);}else{q.t-=dt;if(q.t<=0)toasts.splice(i,1);}}
@@ -4499,7 +4533,7 @@ function frame(ts){
   else if(state==='shop')renderShop();
   else if(state==='codex')renderCodex();
   else if(G){
-    renderWorld();renderHUD();
+    {const r0=performance.now();renderWorld();renderHUD();PF.r+=performance.now()-r0;}
     if(state==='levelup')renderLevelUp();
     else if(state==='pause')renderPause();
     else if(state==='victory')renderVictory();

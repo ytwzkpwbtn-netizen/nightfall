@@ -302,3 +302,6 @@ Proposed order: (1) pressure curve, (2) off-screen indicators, (3) xp curve smoo
 - Level 2 ambience: fog banks, ghost lights, crow flocks.
 - Pause menu redesign (stat cards, loadout, quick toggles); damage numbers colour/size scaled, no combo counter.
 - Perf check of worst-case Elite fight: JS cost small (update ~4%, GC ~3%), no trims needed.
+
+## Batch 51 (v0.77)
+- Perf report: per-second frame/update/render times, entity counts, heap and quality-drop events recorded during play; "COPY PERF REPORT" on pause and recap screens (also autosaved to localStorage every 30s).
